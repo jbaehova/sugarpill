@@ -6,6 +6,8 @@ export type Lang = 'en' | 'ko';
 
 const en = {
   brand: 'sugarpill',
+  /** Unit for percentage-point effects: "+6 pts" in English, "+6%p" in Korean. */
+  ptsUnit: ' pts',
   tagline: 'Does your AI beat a sugar pill?',
   langToggle: '한국어',
   navVote: 'Vote',
@@ -160,6 +162,7 @@ const en = {
 export type Dict = typeof en;
 
 const ko: Dict = {
+  ptsUnit: '%p',
   brand: 'sugarpill',
   tagline: '당신의 AI는 가짜 약보다 나은가?',
   langToggle: 'English',

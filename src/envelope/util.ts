@@ -59,9 +59,9 @@ export function pct(x: number, digits = 0): string {
   return `${(x * 100).toFixed(digits)}%`;
 }
 
-export function signedPts(x: number): string {
+export function signedPts(x: number, unit = ' pts'): string {
   const r = Math.round(x);
-  return `${r > 0 ? '+' : r < 0 ? '−' : '±'}${Math.abs(r)}%p`;
+  return `${r > 0 ? '+' : r < 0 ? '−' : '±'}${Math.abs(r)}${unit}`;
 }
 
 export function fmtMultiple(x: number): string {

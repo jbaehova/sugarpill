@@ -31,7 +31,7 @@ export function buildShareText(t: Dict, trial: Trial, r: TrialResult): string {
   lines.push(
     `💊 ${trial.treatment.label} ${r.votes.treatment} · 🍬 ${trial.placebo.label} ${r.votes.placebo} · ⬜ ${r.votes.tie} · ⬛ ${r.votes.neither} (${t.shareBallots(r.ballots)})`,
   );
-  if (r.effectPts !== null && r.ci) lines.push(t.shareEffect(signedPts(r.effectPts), pct(r.ci.low), pct(r.ci.high)));
+  if (r.effectPts !== null && r.ci) lines.push(t.shareEffect(signedPts(r.effectPts, t.ptsUnit), pct(r.ci.low), pct(r.ci.high)));
   lines.push(`${t.shareItems}: ${r.items.map((i) => winnerEmoji(i.winner)).join('')}`);
   if (r.costMultiple !== null) lines.push(t.costMultiple(fmtMultiple(r.costMultiple)));
   if (r.prediction) lines.push(t.sharePred(r.prediction.predicted, r.prediction.of, r.prediction.actual));
@@ -163,7 +163,7 @@ function Results({ trial, counted }: { trial: Trial; counted: Counted }) {
               <span class="effect-label" title={t.effectHelp}>
                 {t.effect}
               </span>
-              <strong>{signedPts(r.effectPts)}</strong>
+              <strong>{signedPts(r.effectPts, t.ptsUnit)}</strong>
               {r.ci && (
                 <span class="effect-ci" data-testid="ci" data-method={r.ci.method}>
                   {t.ci(pct(r.ci.low), pct(r.ci.high))} · {t.ciMethod[r.ci.method] ?? r.ci.method}
