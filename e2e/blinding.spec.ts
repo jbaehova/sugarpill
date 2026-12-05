@@ -21,8 +21,10 @@ test('an immediate-reveal ballot is locked before the reveal and cannot be chang
   await page.getByTestId('lock-reveal').click();
   await expect(page.getByTestId('reveal-list')).toBeVisible();
   const ballot = await page.getByTestId('ballot-text').innerText();
-  expect(ballot).toMatch(/SP2\.[0-9a-f]{6}\.[a-z2-7]{4}\.[ab]{10}\.[abu-]{10}\.[0-9a-z]{2}/);
-  expect(ballot.match(/\.([abu-]{10})\.[0-9a-z]{2}/)![1]!.replace(/-/g, '')).toHaveLength(5);
+  // Anchor on the whole code: the choices ("abba…") would also match a bare guesses pattern.
+  const code = ballot.match(/SP2\.[0-9a-f]{6}\.[a-z2-7]{4}\.[ab]{10}\.([abu-]{10})\.[0-9a-z]{2}/);
+  expect(code, 'an SP2 code with 10 choices and 10 guess slots').not.toBeNull();
+  expect(code![1]!.replace(/-/g, '')).toHaveLength(5);
   await expect(page.getByTestId('edit-ballot')).toHaveCount(0);
 
   // Going back to the vote screen by URL lands on the locked ballot, unchanged, even after a reload.

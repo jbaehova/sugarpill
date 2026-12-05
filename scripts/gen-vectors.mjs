@@ -2,8 +2,11 @@
 /**
  * Regenerate the language-neutral test vectors in spec/vectors/*.json from the TypeScript core.
  *
- *   node scripts/gen-vectors.mjs          write the files (and delete stale ones)
+ *   node scripts/gen-vectors.mjs          write the files that changed (and delete stale ones)
  *   node scripts/gen-vectors.mjs --check  exit 1 if any file would change
+ *
+ * A file "changes" only beyond spec/README.md's number tolerance, so the result is the same on
+ * every platform.
  *
  * The generator (scripts/vectors/build.ts) is loaded through Vite's SSR module loader, so it
  * runs against src/core exactly as the tests do: no build step and no TypeScript runner needed.
@@ -39,12 +42,43 @@ try {
   await server.close();
 }
 
+// Floating-point results can differ in the last bits between platforms: macOS on arm64 and Linux
+// on x64 disagree on a few interval ends. So a file counts as unchanged when it matches under the
+// comparison rule in spec/README.md: numbers within 1e-9 relative, except in the files that hold
+// 32-bit words, which compare exactly. Key order and everything else must still match.
+const EXACT_FILES = new Set(['util.json', 'ballot-encode.json']);
+
+function sameValue(a, b, exact) {
+  if (typeof a === 'number' && typeof b === 'number') {
+    return exact ? Object.is(a, b) : Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => sameValue(x, b[i], exact));
+  }
+  if (a !== null && b !== null && typeof a === 'object' && typeof b === 'object') {
+    const ka = Object.keys(a);
+    const kb = Object.keys(b);
+    return ka.length === kb.length && ka.every((k, i) => k === kb[i] && sameValue(a[k], b[k], exact));
+  }
+  return a === b;
+}
+
+function sameFile(file, current, text) {
+  if (current === text) return true;
+  if (current === null) return false;
+  try {
+    return sameValue(JSON.parse(current), JSON.parse(text), EXACT_FILES.has(file));
+  } catch {
+    return false;
+  }
+}
+
 const existing = new Set((await readdir(outDir).catch(() => [])).filter((f) => f.endsWith('.json')));
 const changed = [];
 for (const { file, text } of rendered) {
   existing.delete(file);
   const current = await readFile(path.join(outDir, file), 'utf8').catch(() => null);
-  if (current !== text) changed.push(file);
+  if (!sameFile(file, current, text)) changed.push(file);
 }
 const stale = [...existing].sort();
 
