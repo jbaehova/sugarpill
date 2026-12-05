@@ -1,6 +1,6 @@
 # Trial format, version 1
 
-This page describes what a sugarpill envelope contains and how it is sealed, so other tools can read, write, and check trials. The reference implementation is in [`src/core`](../src/core).
+This page describes what a sugarpill envelope contains and how it is sealed, so other tools can read, write, and check trials. The reference implementation is in [`src/core`](../src/core). For other implementations, [`spec/README.md`](../spec/README.md) has test vectors to check against.
 
 ## Envelope
 
@@ -11,7 +11,7 @@ An envelope is a self-contained HTML file. The trial lives in one tag:
 ```
 
 - The content is a `Trial` object as JSON, or `null` for a blank envelope.
-- When the JSON is embedded, `<` is written as `<`, and U+2028 and U+2029 are written as ` ` and ` `. Answer text therefore cannot close the script tag. `JSON.parse` restores the original characters.
+- When the JSON is embedded, `<` is written as `\u003c`, and U+2028 and U+2029 are written as `\u2028` and `\u2029`. Answer text therefore cannot close the script tag. `JSON.parse` restores the original characters.
 - Readers use the first `<script>` tag whose `id` is `sugarpill-trial`.
 - `sugarpill seal --json <file>` writes the same `Trial` object to a standalone file. `sugarpill tally` accepts either form.
 
@@ -102,35 +102,56 @@ Interfaces display the first 8 characters. Ballots carry the first 6.
 
 ## Ballot code
 
+Two versions are accepted. Current envelopes write `SP2`, which adds the voter's blinding-check guesses. `SP1` codes from older envelopes have no guesses and are still counted.
+
 ```
-ballot  = "SP1." fp "." voter "." choices "." check
+ballot1 = "SP1." fp "." voter "." choices "." check
+ballot2 = "SP2." fp "." voter "." choices "." guesses "." check
 fp      = 6 lowercase hex characters           ; first 6 of the trial fingerprint
 voter   = 4 characters from a-z and 2-7        ; random per voter
 choices = 1 or more of "a" "b" "t" "n" "-"     ; one per item, in item order
+guesses = 1 or more of "a" "b" "u" "-"         ; one per item, same length as choices
 check   = 2 characters from 0-9 and a-z
 ```
 
 | Choice character | Meaning |
 |---|---|
-| `a` | picked answer A |
-| `b` | picked answer B |
-| `t` | about the same |
+| `a` | picked answer A (A is usable) |
+| `b` | picked answer B (B is usable) |
+| `t` | both fine (both are usable) |
 | `n` | neither usable |
 | `-` | skipped |
 
-Choices refer to sides A and B, not to arms, so a ballot reveals nothing without the mapping.
+| Guess character | Meaning |
+|---|---|
+| `a` | guessed that the treatment's answer was A |
+| `b` | guessed that the treatment's answer was B |
+| `u` | can't tell |
+| `-` | not asked |
 
-**Checksum:** compute FNV-1a (32-bit, offset basis `0x811c9dc5`, prime `0x01000193`, over UTF-16 code units) of the body, which is everything before the last dot. Take that value modulo 1296, write it in base 36, and left-pad it with `0` to 2 characters.
+Envelopes ask each voter for a guess on up to 3 randomly chosen items (`GUESS_ITEMS`), after all the votes. See [method.md](method.md#blinding-check) for how guesses are scored.
 
-Example: `SP1.3f9a2c.k7xq.abbatbnaba.8i`
+Choices and guesses refer to sides A and B, not to arms, so a ballot reveals nothing without the mapping.
 
-**Parsing** finds every match in arbitrary text, such as a whole exported chat. Matching is case-insensitive: the prefix is normalized to `SP1` and the rest to lowercase. A code is rejected for one of three reasons:
+**Checksum:** compute FNV-1a (32-bit, offset basis `0x811c9dc5`, prime `0x01000193`, over UTF-16 code units) of the body, which is everything before the last dot. For `SP2`, the body includes the guesses. Take that value modulo 1296, write it in base 36, and left-pad it with `0` to 2 characters.
 
+Examples:
+
+```
+SP1.3f9a2c.k7xq.abbatbnaba.8i
+SP2.3f9a2c.k7xq.abbatbnaba.-a---u--b-.rk
+```
+
+The second code picked A on items 1, 4, 8 and 10, B on items 2, 3, 6 and 9, both fine on item 5, and neither on item 7. Asked about items 2, 6 and 9, the voter guessed A, couldn't tell, and guessed B.
+
+**Parsing** finds every match in arbitrary text, such as a whole exported chat. Matching is case-insensitive, fields are normalized to lowercase, and a code followed by a period still matches. A code is rejected for one of four reasons, checked in this order:
+
+- `malformed`: an `SP1` code with guesses, an `SP2` code without them, or guesses whose length differs from the choices
 - `checksum`: the checksum doesn't match
 - `other-trial`: `fp` doesn't match the trial
 - `length`: the number of choices differs from the item count
 
-When the same voter id appears more than once, the last occurrence is kept and the rest are counted as duplicates.
+When the same voter id appears more than once, the last occurrence is kept and the rest are counted as duplicates. A parsed `SP2` code becomes a ballot with `version: 2` and a `guesses` array, where `null` means not asked. A parsed `SP1` code has `version: 1` and no `guesses` field.
 
 ## Emoji line
 
@@ -140,11 +161,13 @@ Voters see an emoji line above their code. It is for people to read and share. O
 |---|---|
 | 💊 | picked the treatment (your AI) |
 | 🍬 | picked the sugar pill |
-| ⬜ | about the same |
+| ⬜ | both fine |
 | ⬛ | neither usable |
 | ▫️ | skipped |
 | 🔒 | voted, but the trial is sealed until the creator reveals it (creator mode) |
 
+Guesses are not shown in the emoji line.
+
 ## Versioning
 
-Trials carry `format: "sugarpill"` and `version: 1`. Ballot codes start with `SP1.`. Any change to canonical JSON, sealing, or the ballot grammar will bump both.
+Trials carry `format: "sugarpill"` and `version: 1`. Ballot codes start with `SP1.` or `SP2.`. `SP2` added guesses without changing the trial format, so both kinds are read for any version-1 trial. A change to canonical JSON or sealing will bump the trial version. A change to the ballot grammar will use a new ballot prefix.
