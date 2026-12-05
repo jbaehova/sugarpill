@@ -1,4 +1,4 @@
-import { expect, fileUrl, sealExample, tempDir, test, voteThrough } from './helpers';
+import { answerGuesses, expect, fileUrl, sealExample, tempDir, test, voteThrough } from './helpers';
 
 test('an immediate-reveal ballot is locked before the reveal and cannot be changed after it', async ({ guard }) => {
   const envelope = sealExample(tempDir());
@@ -7,17 +7,22 @@ test('an immediate-reveal ballot is locked before the reveal and cannot be chang
   // Before locking, the voter can still go back and change answers, and nothing is revealed.
   await page.getByTestId('start-vote').click();
   for (let i = 0; i < 10; i++) await page.getByTestId('pick-1').click();
+  // The blinding check comes right after voting: three "which one was the real AI?" guesses.
+  await expect(page.getByTestId('screen-guess')).toBeVisible();
+  expect(await answerGuesses(page, (s) => (s.position === 0 ? 'guess-1' : s.position === 1 ? 'guess-2' : 'guess-unsure'))).toBe(3);
   await expect(page.getByTestId('lock-reveal')).toBeVisible();
   await expect(page.getByTestId('ballot-text')).toHaveCount(0);
   await expect(page.getByTestId('reveal-list')).toHaveCount(0);
   await page.getByTestId('edit-ballot').click();
   await expect(page.getByTestId('screen-vote')).toBeVisible();
 
-  // Finish again, lock, and see the reveal.
+  // Finish again (guesses are kept, so no second check), lock, and see the reveal.
   for (let i = 0; i < 10; i++) await page.getByTestId('pick-2').click();
   await page.getByTestId('lock-reveal').click();
   await expect(page.getByTestId('reveal-list')).toBeVisible();
   const ballot = await page.getByTestId('ballot-text').innerText();
+  expect(ballot).toMatch(/SP2\.[0-9a-f]{6}\.[a-z2-7]{4}\.[ab]{10}\.[abu-]{10}\.[0-9a-z]{2}/);
+  expect(ballot.match(/\.([abu-]{10})\.[0-9a-z]{2}/)![1]!.replace(/-/g, '')).toHaveLength(3);
   await expect(page.getByTestId('edit-ballot')).toHaveCount(0);
 
   // Going back to the vote screen by URL lands on the locked ballot, unchanged, even after a reload.

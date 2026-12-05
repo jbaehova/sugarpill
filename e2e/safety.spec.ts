@@ -26,11 +26,11 @@ const HOSTILE = [
 test('hostile answers render as text, never execute, and cannot break out of the file', async ({ guard }) => {
   const dir = tempDir();
   const creator = await guard.open(fileUrl(BLANK));
-  await creator.getByTestId('create-title').fill('Hostile input');
+  await creator.getByTestId('create-title').locator('input').fill('Hostile input');
   for (const [i, item] of HOSTILE.entries()) {
-    await creator.getByTestId(`create-question-${i}`).fill(item.question);
-    await creator.getByTestId(`create-treatment-${i}`).fill(item.treatment);
-    await creator.getByTestId(`create-placebo-${i}`).fill(item.placebo);
+    await creator.getByTestId(`create-question-${i}`).locator('textarea').fill(item.question);
+    await creator.getByTestId(`create-treatment-${i}`).locator('textarea').fill(item.treatment);
+    await creator.getByTestId(`create-placebo-${i}`).locator('textarea').fill(item.placebo);
   }
   const download = creator.waitForEvent('download');
   await creator.getByTestId('create-seal').click();

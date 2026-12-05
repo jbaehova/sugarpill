@@ -1,21 +1,31 @@
-import { useEffect, useState } from 'preact/hooks';
+import Alert from '@cloudscape-design/components/alert';
+import Badge from '@cloudscape-design/components/badge';
+import Box from '@cloudscape-design/components/box';
+import Button from '@cloudscape-design/components/button';
+import Container from '@cloudscape-design/components/container';
+import ContentLayout from '@cloudscape-design/components/content-layout';
+import CopyToClipboard from '@cloudscape-design/components/copy-to-clipboard';
+import Header from '@cloudscape-design/components/header';
+import SpaceBetween from '@cloudscape-design/components/space-between';
+import Spinner from '@cloudscape-design/components/spinner';
+import StatusIndicator from '@cloudscape-design/components/status-indicator';
+import Table from '@cloudscape-design/components/table';
+import { useEffect, useState } from 'react';
 import { emojiLine, encodeBallot, unsealMapping } from '../../core';
-import type { Choice, Mapping, Trial } from '../../core';
-import { navigate } from '../app';
-import { CopyButton } from '../components';
-import { useT } from '../i18n';
-import type { Dict } from '../i18n';
-import { truncate } from '../util';
-import type { Voter } from '../voter';
+import type { Choice, Guess, Mapping, Side, Trial } from '../../core';
+import { useT, type Dict } from '../i18n';
+import { navigate } from '../route';
+import { nextStep, type Voter } from '../voter';
 
 type Pick = 'treatment' | 'placebo' | 'tie' | 'neither' | 'skipped';
 
-function outcome(choice: Choice | null, treatmentSide: string | undefined): Pick {
+function outcome(choice: Choice | null, treatmentSide: Side | undefined): Pick {
   if (choice === null) return 'skipped';
   if (choice === 'tie' || choice === 'neither') return choice;
   return choice === treatmentSide ? 'treatment' : 'placebo';
 }
 
+/** The text a voter sends back: header, emoji line, caption, ballot code. */
 export function buildBallotText(
   t: Dict,
   trial: Trial,
@@ -27,17 +37,11 @@ export function buildBallotText(
   if (mapping) {
     lines.push(emojiLine(choices, mapping));
     const picks = choices.map((c, i) => outcome(c, mapping.treatment[i]));
-    lines.push(
-      t.ballotCaption({
-        t: picks.filter((p) => p === 'treatment').length,
-        p: picks.filter((p) => p === 'placebo').length,
-        tie: picks.filter((p) => p === 'tie').length,
-        n: picks.filter((p) => p === 'neither').length,
-      }),
-    );
+    const count = (p: Pick) => picks.filter((x) => x === p).length;
+    lines.push(t.voter.ballotCaption({ t: count('treatment'), p: count('placebo'), tie: count('tie'), n: count('neither') }));
   } else {
     lines.push(emojiLine(choices));
-    lines.push(t.ballotSealedCaption);
+    lines.push(t.voter.ballotSealedCaption);
   }
   lines.push(code);
   return lines.join('\n');
@@ -45,26 +49,32 @@ export function buildBallotText(
 
 export function DoneScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
   const { t } = useT();
+  const step = nextStep(voter);
+  const immediate = trial.reveal === 'immediate';
+  const locked = !!voter.state.locked;
+  const revealing = immediate && locked;
+
+  useEffect(() => {
+    if (step !== 'done') navigate(step);
+  }, [step]);
+
+  // Immediate mode: unseal only after the voter locked the ballot.
   const [mapping, setMapping] = useState<Mapping | null>(null);
-  const [mappingReady, setMappingReady] = useState(trial.reveal !== 'immediate');
-
+  const [unsealed, setUnsealed] = useState(false);
   useEffect(() => {
-    if (!voter.complete) navigate('vote');
-  }, [voter.complete]);
-
-  useEffect(() => {
-    if (trial.reveal !== 'immediate') return;
+    if (!revealing) return;
     let live = true;
     unsealMapping(trial)
       .then((m) => live && setMapping(m))
       .catch((e) => console.error('sugarpill: could not unseal', e))
-      .finally(() => live && setMappingReady(true));
+      .finally(() => live && setUnsealed(true));
     return () => {
       live = false;
     };
-  }, [trial]);
+  }, [trial, revealing]);
 
   if (!voter.ballot) return null;
+
   const editBallot = () => {
     voter.update({ ...voter.state, pos: 0 });
     navigate('vote');
@@ -72,100 +82,194 @@ export function DoneScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
 
   // Immediate reveal: lock the ballot first. Seeing which answer was which and then
   // changing votes would make those votes unblinded.
-  if (trial.reveal === 'immediate' && !voter.state.locked) {
+  if (immediate && !locked) {
     return (
-      <section class="done" data-testid="screen-done">
-        <div class="card">
-          <h1 class="title">{t.lockTitle}</h1>
-          <p class="lead">{t.lockBody}</p>
-          <div class="actions">
-            <button
-              type="button"
-              class="btn btn-primary btn-lg"
-              data-testid="lock-reveal"
-              onClick={() => voter.update({ ...voter.state, locked: true })}
-            >
-              {t.lockButton}
-            </button>
-            <button type="button" class="btn btn-ghost" data-testid="edit-ballot" onClick={editBallot}>
-              {t.editBallot}
-            </button>
-          </div>
-        </div>
-      </section>
+      <div data-testid="screen-done">
+        <ContentLayout header={<Header variant="h1">{t.voter.doneTitle}</Header>}>
+          <Container
+            header={<Header variant="h2" description={t.voter.lockBody}>{t.voter.lockTitle}</Header>}
+            footer={
+              <Box float="right">
+                <SpaceBetween direction="horizontal" size="xs">
+                  <Button data-testid="edit-ballot" onClick={editBallot}>
+                    {t.voter.editBallot}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    data-testid="lock-reveal"
+                    onClick={() => voter.update({ ...voter.state, locked: true })}
+                  >
+                    {t.voter.lockButton}
+                  </Button>
+                </SpaceBetween>
+              </Box>
+            }
+          />
+        </ContentLayout>
+      </div>
     );
   }
+
+  if (revealing && !unsealed) {
+    return (
+      <Box textAlign="center" padding="xxl" data-testid="screen-done">
+        <Spinner size="large" />
+      </Box>
+    );
+  }
+
   const code = encodeBallot(voter.ballot);
   const text = buildBallotText(t, trial, voter.ballot.choices, code, mapping);
-  const picks = mapping ? voter.ballot.choices.map((c, i) => outcome(c, mapping.treatment[i])) : null;
   const n = trial.items.length;
 
   return (
-    <section class="done" data-testid="screen-done">
-      <div class="card">
-        <h1 class="title">{t.doneTitle}</h1>
-        <p class="lead">{t.doneSend}</p>
-        {mappingReady && (
-          <pre class="ballot" data-testid="ballot-text">
-            {text}
-          </pre>
-        )}
-        <div class="actions">
-          <CopyButton text={text} testid="copy-ballot" />
-          <span class="mono code-chip" data-testid="ballot-code">
-            {code}
-          </span>
-        </div>
-      </div>
+    <div data-testid="screen-done">
+      <ContentLayout
+        header={
+          <Header
+            variant="h1"
+            description={t.voter.doneSend}
+            actions={
+              <SpaceBetween direction="horizontal" size="xs">
+                {!immediate && (
+                  <Button data-testid="edit-ballot" onClick={editBallot}>
+                    {t.voter.editBallot}
+                  </Button>
+                )}
+                <Button href="#tally">{t.common.navTally}</Button>
+                <Button href="#create">{t.common.navCreate}</Button>
+              </SpaceBetween>
+            }
+          >
+            {t.voter.doneTitle}
+          </Header>
+        }
+      >
+        <SpaceBetween size="l">
+          <Container
+            footer={
+              <SpaceBetween direction="horizontal" size="s" alignItems="center">
+                <div data-testid="copy-ballot">
+                  <CopyToClipboard
+                    variant="button"
+                    textToCopy={text}
+                    copyButtonText={t.voter.copyBallot}
+                    copySuccessText={t.voter.copySuccess}
+                    copyErrorText={t.voter.copyError}
+                  />
+                </div>
+                <Box color="text-body-secondary" fontSize="body-s">
+                  {t.voter.ballotCodeLabel}{' '}
+                  <Box variant="code" display="inline" data-testid="ballot-code">
+                    {code}
+                  </Box>
+                </Box>
+              </SpaceBetween>
+            }
+          >
+            <Box variant="pre" margin="n" data-testid="ballot-text">
+              {text}
+            </Box>
+          </Container>
 
-      {picks && mapping ? (
-        <div class="card">
-          <h2 class="subtitle">{t.revealTitle}</h2>
-          <p class="personal" data-testid="personal-line">
-            <strong>{t.personal(picks.filter((p) => p === 'placebo').length, n)}</strong>{' '}
-            {t.personalT(picks.filter((p) => p === 'treatment').length, n)}
-          </p>
-          <ol class="reveal-list" data-testid="reveal-list">
-            {trial.items.map((item, i) => {
-              const p = picks[i]!;
-              return (
-                <li key={item.id} class={`reveal-row pick-${p}`}>
-                  <span class="reveal-q">{truncate(item.question, 90)}</span>
-                  <span class="reveal-pick">
-                    {p === 'treatment'
-                      ? `💊 ${trial.treatment.label}`
-                      : p === 'placebo'
-                        ? `🍬 ${trial.placebo.label}`
-                        : p === 'tie'
-                          ? `⬜ ${t.pickTie}`
-                          : p === 'neither'
-                            ? `⬛ ${t.pickNeither}`
-                            : `▫️ ${t.pickSkipped}`}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      ) : trial.reveal === 'creator' ? (
-        <div class="card muted" data-testid="sealed-note">
-          🔒 {t.sealedNote}
-        </div>
-      ) : null}
+          {mapping ? (
+            <Reveal trial={trial} mapping={mapping} choices={voter.ballot.choices} guesses={voter.ballot.guesses} n={n} />
+          ) : !immediate ? (
+            <div data-testid="sealed-note">
+              <Alert type="info">
+                🔒 {t.voter.sealedNote}
+              </Alert>
+            </div>
+          ) : null}
+        </SpaceBetween>
+      </ContentLayout>
+    </div>
+  );
+}
 
-      <div class="actions">
-        {trial.reveal !== 'immediate' && (
-          <button type="button" class="btn btn-ghost" data-testid="edit-ballot" onClick={editBallot}>
-            {t.editBallot}
-          </button>
-        )}
-        <a class="btn btn-ghost" href="#tally">
-          {t.navTally}
-        </a>
-        <a class="btn btn-ghost" href="#create">
-          {t.navCreate}
-        </a>
-      </div>
-    </section>
+interface RevealRow {
+  id: string;
+  question: string;
+  pick: Pick;
+  guess: Guess | null;
+  treatmentSide: Side;
+}
+
+function Reveal({
+  trial,
+  mapping,
+  choices,
+  guesses,
+  n,
+}: {
+  trial: Trial;
+  mapping: Mapping;
+  choices: (Choice | null)[];
+  guesses: (Guess | null)[] | undefined;
+  n: number;
+}) {
+  const { t } = useT();
+  const rows: RevealRow[] = trial.items.map((item, i) => ({
+    id: item.id,
+    question: item.question,
+    pick: outcome(choices[i] ?? null, mapping.treatment[i]),
+    guess: guesses?.[i] ?? null,
+    treatmentSide: mapping.treatment[i]!,
+  }));
+  const count = (p: Pick) => rows.filter((r) => r.pick === p).length;
+  const asked = rows.filter((r) => r.guess !== null);
+  const right = asked.filter((r) => r.guess === r.treatmentSide).length;
+
+  const pickCell = (r: RevealRow) => {
+    switch (r.pick) {
+      case 'treatment':
+        return <Badge color="blue">💊 {trial.treatment.label}</Badge>;
+      case 'placebo':
+        return <Badge color="grey">🍬 {trial.placebo.label}</Badge>;
+      case 'tie':
+        return <StatusIndicator type="success">{t.voter.pickBoth}</StatusIndicator>;
+      case 'neither':
+        return <StatusIndicator type="error">{t.voter.pickNeither}</StatusIndicator>;
+      default:
+        return <StatusIndicator type="stopped">{t.voter.pickSkipped}</StatusIndicator>;
+    }
+  };
+  const guessCell = (r: RevealRow) => {
+    if (r.guess === null) return null;
+    if (r.guess === 'unsure') return <StatusIndicator type="info">{t.voter.guessNone}</StatusIndicator>;
+    return r.guess === r.treatmentSide ? (
+      <StatusIndicator type="success">{t.voter.guessRight}</StatusIndicator>
+    ) : (
+      <StatusIndicator type="warning">{t.voter.guessWrong}</StatusIndicator>
+    );
+  };
+
+  return (
+    <div data-testid="reveal-list">
+      <Table<RevealRow>
+        variant="container"
+        wrapLines
+        trackBy="id"
+        items={rows}
+        header={
+          <Header
+            variant="h2"
+            description={
+              <span data-testid="personal-line">
+                <strong>{t.voter.personal(count('placebo'), n)}</strong> {t.voter.personalT(count('treatment'), n)}
+                {asked.length > 0 ? ` ${t.voter.personalGuess(right, asked.length)}` : ''}
+              </span>
+            }
+          >
+            {t.voter.revealTitle}
+          </Header>
+        }
+        columnDefinitions={[
+          { id: 'question', header: t.voter.colQuestion, cell: (r) => r.question, width: '60%' },
+          { id: 'pick', header: t.voter.colPick, cell: pickCell },
+          { id: 'guess', header: t.voter.colGuess, cell: guessCell },
+        ]}
+      />
+    </div>
   );
 }

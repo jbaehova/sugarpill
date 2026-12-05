@@ -1,9 +1,16 @@
-import { useEffect, useRef } from 'preact/hooks';
+import Box from '@cloudscape-design/components/box';
+import Button from '@cloudscape-design/components/button';
+import ContentLayout from '@cloudscape-design/components/content-layout';
+import Header from '@cloudscape-design/components/header';
+import ProgressBar from '@cloudscape-design/components/progress-bar';
+import SpaceBetween from '@cloudscape-design/components/space-between';
+import { useEffect } from 'react';
 import type { Choice, Side, Trial } from '../../core';
-import { navigate } from '../app';
-import { AnswerBody } from '../components';
 import { useT } from '../i18n';
+import { navigate } from '../route';
 import type { Voter } from '../voter';
+import { AnswerPair } from './voter/AnswerPair';
+import { useKeys } from './voter/useKeys';
 
 export function VoteScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
   const { t } = useT();
@@ -15,119 +22,103 @@ export function VoteScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
   const first: Side = state.flips[idx] ? 'B' : 'A';
   const second: Side = first === 'A' ? 'B' : 'A';
   const current = state.choices[idx] ?? null;
+  const locked = !!state.locked;
+
+  // A locked ballot (answers already revealed) can't be changed.
+  useEffect(() => {
+    if (locked) navigate('done');
+  }, [locked]);
 
   const choose = (choice: Choice) => {
-    if (state.locked) return;
+    if (locked) return;
     const choices = state.choices.slice();
     choices[idx] = choice;
-    const nextPos = pos + 1;
-    const allDone = choices.every((c) => c !== null);
-    if (nextPos >= n) {
-      update({ ...state, choices, pos: n - 1 });
-      if (allDone) navigate('done');
+    if (pos + 1 < n) {
+      update({ ...state, choices, pos: pos + 1 });
       return;
     }
-    update({ ...state, choices, pos: nextPos });
+    update({ ...state, choices, pos: n - 1 });
+    if (choices.every((c) => c !== null)) {
+      const guessed = state.guessItems.every((i) => state.guesses[i] != null);
+      navigate(guessed ? 'done' : 'guess');
+    }
   };
   const back = () => {
     if (pos > 0) update({ ...state, pos: pos - 1 });
     else navigate('intro');
   };
 
-  // Latest handlers for the key listener without re-binding every render.
-  const handlers = useRef({ choose, back, first, second });
-  handlers.current = { choose, back, first, second };
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const h = handlers.current;
-      if (e.key === '1' || e.key === 'ArrowLeft') h.choose(h.first);
-      else if (e.key === '2' || e.key === 'ArrowRight') h.choose(h.second);
-      else if (e.key === '3') h.choose('tie');
-      else if (e.key === '4') h.choose('neither');
-      else if (e.key === 'Backspace') h.back();
-      else return;
-      e.preventDefault();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  useKeys((key) => {
+    if (key === '1' || key === 'ArrowLeft') choose(first);
+    else if (key === '2' || key === 'ArrowRight') choose(second);
+    else if (key === '3') choose('tie');
+    else if (key === '4') choose('neither');
+    else if (key === 'Backspace') back();
+    else return false;
+    return true;
+  });
 
-  const answerCard = (side: Side, num: number) => (
-    <article
-      class={`answer${current === side ? ' picked' : ''}`}
-      data-testid={`answer-${num}`}
-      aria-label={t.answer(num)}
-    >
-      <div class="answer-head">
-        <span class="answer-num">{num}</span>
-        <span class="answer-title">{t.answer(num)}</span>
-      </div>
-      <AnswerBody text={item.answers[side]} />
-      <button
-        type="button"
-        class="btn btn-pick"
-        data-testid={`pick-${num}`}
-        aria-pressed={current === side}
-        onClick={() => choose(side)}
-      >
-        <kbd>{num}</kbd> {t.useThis}
-      </button>
-    </article>
-  );
+  if (locked) return null;
 
-  // A locked ballot (answers already revealed) can't be changed.
-  if (state.locked) {
-    navigate('done');
-    return null;
-  }
+  const pick = (choice: Choice) => (current === choice ? 'primary' : 'normal');
 
   return (
-    <section class="vote" data-testid="screen-vote" data-item-id={item.id}>
-      <div class="vote-top">
-        <button type="button" class="btn btn-ghost btn-sm" data-testid="vote-back" onClick={back}>
-          ← {t.back}
-        </button>
-        <div class="progress" aria-label={t.progress(pos + 1, n)}>
-          <div class="progress-bar" style={{ width: `${(voter.answered / n) * 100}%` }} />
-        </div>
-        <span class="progress-text mono" data-testid="vote-progress">
-          {t.progress(pos + 1, n)}
-        </span>
-      </div>
-      <div class="question-card">
-        <div class="question-label">{t.question}</div>
-        <div class="question-text" data-testid="vote-question">
-          {item.question}
-        </div>
-      </div>
-      <div class="answers" key={item.id}>
-        {answerCard(first, 1)}
-        {answerCard(second, 2)}
-      </div>
-      <div class="vote-alt">
-        <button
-          type="button"
-          class={`btn btn-outline${current === 'tie' ? ' picked' : ''}`}
-          data-testid="pick-same"
-          aria-pressed={current === 'tie'}
-          onClick={() => choose('tie')}
-        >
-          <kbd>3</kbd> {t.same}
-        </button>
-        <button
-          type="button"
-          class={`btn btn-outline${current === 'neither' ? ' picked' : ''}`}
-          data-testid="pick-neither"
-          aria-pressed={current === 'neither'}
-          onClick={() => choose('neither')}
-        >
-          <kbd>4</kbd> {t.neither}
-        </button>
-      </div>
-      <p class="hint">{t.keysHint}</p>
-    </section>
+    <div data-testid="screen-vote" data-item-id={item.id}>
+      <ContentLayout
+        header={
+          <Header
+            variant="h1"
+            description={t.voter.questionOf(pos + 1, n)}
+            actions={
+              <Button data-testid="vote-back" iconName="angle-left" onClick={back}>
+                {t.voter.back}
+              </Button>
+            }
+          >
+            <span data-testid="vote-question">{item.question}</span>
+          </Header>
+        }
+      >
+        <SpaceBetween size="l">
+          <ProgressBar
+            value={Math.round((voter.answered / n) * 100)}
+            label={t.voter.progressLabel}
+            description={<span data-testid="vote-progress">{t.voter.progress(pos + 1, n)}</span>}
+          />
+          {/* key: remount per item so each question starts scrolled and unpicked-looking */}
+          <AnswerPair
+            key={item.id}
+            item={item}
+            first={first}
+            footer={(side, num) => (
+              <Button
+                fullWidth
+                variant={pick(side)}
+                data-testid={`pick-${num}`}
+                ariaLabel={`${t.voter.useThis} (${t.voter.answer(num)})`}
+                onClick={() => choose(side)}
+              >
+                {t.voter.useThis}
+              </Button>
+            )}
+          />
+          <Box textAlign="center">
+            <Box display="inline-block">
+              <SpaceBetween direction="horizontal" size="s" alignItems="center">
+                <Button variant={pick('tie')} data-testid="pick-same" onClick={() => choose('tie')}>
+                  {t.voter.bothFine}
+                </Button>
+                <Button variant={pick('neither')} data-testid="pick-neither" onClick={() => choose('neither')}>
+                  {t.voter.neither}
+                </Button>
+              </SpaceBetween>
+            </Box>
+          </Box>
+          <Box textAlign="center" color="text-body-secondary" fontSize="body-s">
+            {t.voter.keysHint}
+          </Box>
+        </SpaceBetween>
+      </ContentLayout>
+    </div>
   );
 }

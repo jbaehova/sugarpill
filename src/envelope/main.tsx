@@ -1,4 +1,7 @@
-import { render } from 'preact';
+import '@cloudscape-design/global-styles/index.css';
+import { applyMode, Mode } from '@cloudscape-design/global-styles';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 import { injectTrial, parseTrial, TRIAL_SCRIPT_ID } from '../core';
 import type { Trial } from '../core';
 import { App } from './app';
@@ -27,10 +30,17 @@ function readEmbedded(): { trial: Trial | null; error: string | null } {
   }
 }
 
+// Follow the system light/dark setting with Cloudscape's visual modes.
+const dark = window.matchMedia?.('(prefers-color-scheme: dark)');
+const syncMode = () => applyMode(dark?.matches ? Mode.Dark : Mode.Light);
+syncMode();
+dark?.addEventListener?.('change', syncMode);
+
 const { trial, error } = readEmbedded();
 const demo = !trial && !error && new URLSearchParams(location.search).has('demo');
 
-render(
-  <App embedded={trial} embeddedError={error} demo={demo} getBlankTemplate={blankTemplate} />,
-  document.getElementById('app')!,
+createRoot(document.getElementById('app')!).render(
+  <StrictMode>
+    <App embedded={trial} embeddedError={error} demo={demo} getBlankTemplate={blankTemplate} />
+  </StrictMode>,
 );

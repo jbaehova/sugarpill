@@ -14,20 +14,20 @@ test('no-code path: create a sealed trial in the blank envelope, vote, reveal wi
   // Creator: blank envelope → Create.
   const creator = await guard.open(fileUrl(BLANK));
   await expect(creator.getByTestId('screen-create')).toBeVisible();
-  await creator.getByTestId('create-title').fill('HR bot vs a sugar pill');
-  await creator.getByTestId('create-treatment-label').fill('HR bot');
-  await creator.getByTestId('create-placebo-label').fill('Small model');
-  await creator.getByTestId('create-treatment-cost').fill('0.05');
-  await creator.getByTestId('create-placebo-cost').fill('0.001');
+  await creator.getByTestId('create-title').locator('input').fill('HR bot vs a sugar pill');
+  await creator.getByTestId('create-treatment-label').locator('input').fill('HR bot');
+  await creator.getByTestId('create-placebo-label').locator('input').fill('Small model');
+  await creator.getByTestId('create-treatment-cost').locator('input').fill('0.05');
+  await creator.getByTestId('create-placebo-cost').locator('input').fill('0.001');
   // The blank form has three rows; add one more.
   await creator.getByTestId('create-add-item').click();
   for (const [i, [question, treatment, placebo]] of ITEMS.entries()) {
-    await creator.getByTestId(`create-question-${i}`).fill(question);
-    await creator.getByTestId(`create-treatment-${i}`).fill(treatment);
-    await creator.getByTestId(`create-placebo-${i}`).fill(placebo);
+    await creator.getByTestId(`create-question-${i}`).locator('textarea').fill(question);
+    await creator.getByTestId(`create-treatment-${i}`).locator('textarea').fill(treatment);
+    await creator.getByTestId(`create-placebo-${i}`).locator('textarea').fill(placebo);
   }
-  await creator.getByTestId('create-prediction').fill('3');
-  await creator.getByTestId('create-reveal-creator').check();
+  await creator.getByTestId('create-prediction').locator('input').fill('3');
+  await creator.getByTestId('create-reveal-creator').click();
 
   const download = creator.waitForEvent('download');
   await creator.getByTestId('create-seal').click();

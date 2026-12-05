@@ -1,13 +1,29 @@
-import { useEffect, useState } from 'preact/hooks';
-import { injectTrial, sealTrial } from '../../core';
-import type { RevealMode, Trial, TrialDraft } from '../../core';
-import { CopyButton, Field } from '../components';
-import { useT } from '../i18n';
-import type { Dict } from '../i18n';
+import Alert from '@cloudscape-design/components/alert';
+import Box from '@cloudscape-design/components/box';
+import Button from '@cloudscape-design/components/button';
+import ColumnLayout from '@cloudscape-design/components/column-layout';
+import Container from '@cloudscape-design/components/container';
+import ContentLayout from '@cloudscape-design/components/content-layout';
+import CopyToClipboard from '@cloudscape-design/components/copy-to-clipboard';
+import ExpandableSection from '@cloudscape-design/components/expandable-section';
+import Form from '@cloudscape-design/components/form';
+import FormField from '@cloudscape-design/components/form-field';
+import Header from '@cloudscape-design/components/header';
+import Input from '@cloudscape-design/components/input';
+import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
+import Link from '@cloudscape-design/components/link';
+import SpaceBetween from '@cloudscape-design/components/space-between';
+import Textarea from '@cloudscape-design/components/textarea';
+import Tiles from '@cloudscape-design/components/tiles';
+import { useEffect, useMemo, useState } from 'react';
+import { detectTells, injectTrial, sealTrial } from '../../core';
+import type { RevealMode, Tell, Trial, TrialDraft } from '../../core';
+import { useT, type Dict } from '../i18n';
 import { storage } from '../storage';
 import { downloadText, slugify } from '../util';
 
 interface FormItem {
+  id: number;
   question: string;
   treatment: string;
   placebo: string;
@@ -33,16 +49,15 @@ interface Sealed {
 }
 
 const DRAFT_KEY = 'sugarpill:draft';
-const emptyItem = (): FormItem => ({ question: '', treatment: '', placebo: '' });
+let nextId = 1;
+const emptyItem = (): FormItem => ({ id: nextId++, question: '', treatment: '', placebo: '' });
 
-function initialForm(t: Dict): FormState {
-  const saved = storage.getJSON<FormState>(DRAFT_KEY);
-  if (saved && Array.isArray(saved.items) && saved.items.length > 0) return saved;
+function freshForm(t: Dict): FormState {
   return {
     title: '',
-    tLabel: t.defaultTreatment,
+    tLabel: t.create.defaultTreatment,
     tCost: '',
-    pLabel: t.defaultPlacebo,
+    pLabel: t.create.defaultPlacebo,
     pCost: '',
     currency: 'USD',
     reveal: 'immediate',
@@ -51,47 +66,132 @@ function initialForm(t: Dict): FormState {
   };
 }
 
-function parseCost(s: string): number | undefined {
+function initialForm(t: Dict): FormState {
+  const saved = storage.getJSON<FormState>(DRAFT_KEY);
+  if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
+    // Older drafts have no row ids; give every row a fresh one.
+    return {
+      ...freshForm(t),
+      ...saved,
+      items: saved.items.map((i) => ({
+        id: nextId++,
+        question: String(i.question ?? ''),
+        treatment: String(i.treatment ?? ''),
+        placebo: String(i.placebo ?? ''),
+      })),
+    };
+  }
+  return freshForm(t);
+}
+
+const isEmpty = (i: FormItem) => !i.question.trim() && !i.treatment.trim() && !i.placebo.trim();
+const isFilled = (i: FormItem) => !!(i.question.trim() && i.treatment.trim() && i.placebo.trim());
+
+function parseCost(s: string): number | undefined | null {
+  if (s.trim() === '') return undefined;
   const x = Number(s.replace(',', '.').trim());
-  return s.trim() !== '' && Number.isFinite(x) && x >= 0 ? x : undefined;
+  return Number.isFinite(x) && x >= 0 ? x : null; // null = invalid
+}
+
+function parsePrediction(s: string, n: number): number | undefined | null {
+  if (s.trim() === '') return undefined;
+  const x = Number(s.trim());
+  return Number.isInteger(x) && x >= 0 && x <= n ? x : null;
 }
 
 function toDraft(f: FormState, items: FormItem[]): TrialDraft {
-  const pred = f.prediction.trim() === '' ? undefined : Number.parseInt(f.prediction, 10);
   return {
     title: f.title.trim(),
-    treatment: { label: f.tLabel.trim() || 'Treatment', costPerAnswer: parseCost(f.tCost) },
-    placebo: { label: f.pLabel.trim() || 'Sugar pill', costPerAnswer: parseCost(f.pCost) },
+    treatment: { label: f.tLabel.trim() || 'Treatment', costPerAnswer: parseCost(f.tCost) ?? undefined },
+    placebo: { label: f.pLabel.trim() || 'Sugar pill', costPerAnswer: parseCost(f.pCost) ?? undefined },
     currency: f.currency.trim().toUpperCase() || 'USD',
-    prediction: pred !== undefined && Number.isFinite(pred) ? Math.min(Math.max(pred, 0), items.length) : undefined,
+    prediction: parsePrediction(f.prediction, items.length) ?? undefined,
     reveal: f.reveal,
     items: items.map((i) => ({ question: i.question.trim(), treatment: i.treatment.trim(), placebo: i.placebo.trim() })),
   };
 }
 
+/** Style differences that could unblind voters; empty until the core provides detectTells. */
+function safeTells(items: FormItem[]): Tell[] {
+  if (items.length < 2) return [];
+  try {
+    return detectTells(items.map((i) => ({ treatment: i.treatment.trim(), placebo: i.placebo.trim() })));
+  } catch {
+    return [];
+  }
+}
+
+function tellText(t: Dict, tell: Tell, tName: string, pName: string): string {
+  const c = t.create;
+  switch (tell.code) {
+    case 'length': {
+      const a = Math.round(tell.treatment);
+      const b = Math.round(tell.placebo);
+      return a >= b
+        ? c.tellLength(tName, pName, b > 0 ? a / b : a, a, b)
+        : c.tellLength(pName, tName, a > 0 ? b / a : b, b, a);
+    }
+    case 'formatting':
+      return c.tellFormatting(tName, pName, tell.treatment, tell.placebo);
+    case 'citations':
+      return c.tellCitations(tName, pName, tell.treatment, tell.placebo);
+    case 'links':
+      return c.tellLinks(tName, pName, tell.treatment, tell.placebo);
+    case 'self-reference':
+      return c.tellSelfReference(tName, pName, tell.treatment, tell.placebo);
+    default:
+      return String((tell as Tell).code);
+  }
+}
+
 export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: () => string; canDemo: boolean }) {
   const { t } = useT();
+  const c = t.create;
   const [form, setForm] = useState<FormState>(() => initialForm(t));
-  const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [sealError, setSealError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sealed, setSealed] = useState<Sealed | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importNote, setImportNote] = useState<string | null>(null);
 
   useEffect(() => {
     storage.setJSON(DRAFT_KEY, form);
   }, [form]);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const setItem = (i: number, k: keyof FormItem, v: string) =>
-    setForm((f) => ({ ...f, items: f.items.map((it, j) => (j === i ? { ...it, [k]: v } : it)) }));
+  const setItem = (id: number, k: 'question' | 'treatment' | 'placebo', v: string) =>
+    setForm((f) => ({ ...f, items: f.items.map((it) => (it.id === id ? { ...it, [k]: v } : it)) }));
   const addItem = () => setForm((f) => ({ ...f, items: [...f.items, emptyItem()] }));
-  const removeItem = (i: number) =>
-    setForm((f) => ({ ...f, items: f.items.length > 2 ? f.items.filter((_, j) => j !== i) : f.items }));
+  const removeItem = (id: number) =>
+    setForm((f) => ({ ...f, items: f.items.length > 2 ? f.items.filter((it) => it.id !== id) : f.items }));
 
-  const filled = form.items.filter((i) => i.question.trim() && i.treatment.trim() && i.placebo.trim());
+  const filled = form.items.filter(isFilled);
+  const partial = form.items.filter((i) => !isEmpty(i) && !isFilled(i));
+  const tells = useMemo(() => safeTells(filled), [filled.map((i) => `${i.treatment}\u0000${i.placebo}`).join('\u0001')]);
+  const tName = form.tLabel.trim() || c.defaultTreatment;
+  const pName = form.pLabel.trim() || c.defaultPlacebo;
+  const predictionMax = Math.max(filled.length, 2);
+
+  const errors = {
+    title: !form.title.trim() ? c.needTitle : null,
+    tCost: parseCost(form.tCost) === null ? c.badCost : null,
+    pCost: parseCost(form.pCost) === null ? c.badCost : null,
+    prediction: parsePrediction(form.prediction, filled.length) === null ? c.badPrediction(filled.length) : null,
+    items: filled.length < 2 ? c.needItems : null,
+    partial: partial.length > 0,
+  };
+  const hasErrors = !!(errors.title || errors.tCost || errors.pCost || errors.prediction || errors.items || errors.partial);
+  const onlyItemsMissing = !!errors.items && !(errors.title || errors.tCost || errors.pCost || errors.prediction || errors.partial);
+  // Validation messages follow the form live once the user has tried to seal; they clear when fixed.
+  const formError = submitted && hasErrors ? (onlyItemsMissing ? c.needItems : c.fixErrors) : sealError;
+  const show = (msg: string | null) => (submitted ? (msg ?? undefined) : undefined);
 
   const doImport = () => {
+    setImportError(null);
+    setImportNote(null);
     try {
       const data = JSON.parse(importText);
       const arr: unknown[] = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : [];
@@ -99,25 +199,24 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
         .map((x) => x as Record<string, unknown>)
         .filter((x) => x && typeof x.question === 'string')
         .map((x) => ({
+          id: nextId++,
           question: String(x.question ?? ''),
           treatment: String(x.treatment ?? ''),
           placebo: String(x.placebo ?? ''),
         }));
       if (items.length === 0) throw new Error('empty');
-      const kept = form.items.filter((i) => i.question.trim() || i.treatment.trim() || i.placebo.trim());
-      setForm((f) => ({ ...f, items: [...kept, ...items] }));
+      setForm((f) => ({ ...f, items: [...f.items.filter((i) => !isEmpty(i)), ...items] }));
       setImportText('');
-      setImportOpen(false);
-      setError(null);
+      setImportNote(c.importDone(items.length));
     } catch {
-      setError(t.importBad);
+      setImportError(c.importBad);
     }
   };
 
   const seal = async () => {
-    setError(null);
-    if (!form.title.trim()) return setError(t.needTitle);
-    if (filled.length < 2) return setError(t.needItems);
+    setSubmitted(true);
+    setSealError(null);
+    if (hasErrors) return;
     setBusy(true);
     try {
       const { trial, revealCode } = await sealTrial(toDraft(form, filled));
@@ -127,7 +226,7 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
       setSealed({ trial, revealCode, html, filename });
       window.scrollTo(0, 0);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setSealError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }
@@ -135,260 +234,377 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
 
   if (sealed) {
     return (
-      <section class="create" data-testid="screen-sealed">
-        <div class="card sealed">
-          <div class="kicker">🔏 {t.sealedTitle}</div>
-          <h1 class="title">{sealed.trial.title}</h1>
-          <div class="meta">
-            <span class="mono" data-testid="sealed-fingerprint">
-              #{sealed.trial.fingerprint.slice(0, 8)}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{t.introItems(sealed.trial.items.length)}</span>
-          </div>
-          <p class="lead">{t.sealedDownloaded(sealed.filename)}</p>
-          {sealed.revealCode && (
-            <div class="reveal-code-box">
-              <div class="field-label">🔑 {t.sealedRevealCode}</div>
-              <div class="reveal-code mono" data-testid="sealed-reveal-code">
-                {sealed.revealCode}
-              </div>
-              <p class="warn">{t.sealedRevealWarn}</p>
-              <CopyButton text={sealed.revealCode} testid="copy-reveal-code" />
-            </div>
-          )}
-          <p class="muted">{t.sealedNoVote}</p>
-          <div class="actions">
-            <button
-              type="button"
-              class="btn btn-primary"
-              data-testid="download-again"
-              onClick={() => downloadText(sealed.filename, sealed.html)}
-            >
-              ⬇ {t.downloadAgain}
-            </button>
-            <button
-              type="button"
-              class="btn btn-ghost"
-              data-testid="new-draft"
-              onClick={() => {
-                setSealed(null);
-                setForm({ ...initialForm(t), items: [emptyItem(), emptyItem(), emptyItem()], title: '' });
-              }}
-            >
-              {t.newDraft}
-            </button>
-          </div>
-        </div>
-      </section>
+      <SealedView
+        sealed={sealed}
+        onNew={() => {
+          setSealed(null);
+          setSubmitted(false);
+          setSealError(null);
+          setForm(freshForm(t));
+        }}
+      />
     );
   }
 
   return (
-    <section class="create" data-testid="screen-create">
-      <div class="card">
-        <h1 class="title">{t.createTitle}</h1>
-        <p class="lead">{t.createIntro}</p>
-        {canDemo && (
-          <p>
-            <a class="link" href="?demo#intro" data-testid="try-demo">
-              ▶ {t.tryDemo}
-            </a>
-          </p>
-        )}
-        <Field label={t.fTitle}>
-          <input
-            class="input"
-            value={form.title}
-            placeholder={t.fTitlePh}
-            data-testid="create-title"
-            onInput={(e) => set('title', e.currentTarget.value)}
-          />
-        </Field>
-        <div class="arms">
-          <fieldset class="arm arm-treatment">
-            <legend>{t.fTreatment}</legend>
-            <Field label={t.fLabel}>
-              <input
-                class="input"
-                value={form.tLabel}
-                data-testid="create-treatment-label"
-                onInput={(e) => set('tLabel', e.currentTarget.value)}
-              />
-            </Field>
-            <Field label={t.fCost}>
-              <input
-                class="input"
-                inputMode="decimal"
-                value={form.tCost}
-                placeholder="0.04"
-                data-testid="create-treatment-cost"
-                onInput={(e) => set('tCost', e.currentTarget.value)}
-              />
-            </Field>
-          </fieldset>
-          <fieldset class="arm arm-placebo">
-            <legend>{t.fPlacebo}</legend>
-            <Field label={t.fLabel}>
-              <input
-                class="input"
-                value={form.pLabel}
-                data-testid="create-placebo-label"
-                onInput={(e) => set('pLabel', e.currentTarget.value)}
-              />
-            </Field>
-            <Field label={t.fCost}>
-              <input
-                class="input"
-                inputMode="decimal"
-                value={form.pCost}
-                placeholder="0.0003"
-                data-testid="create-placebo-cost"
-                onInput={(e) => set('pCost', e.currentTarget.value)}
-              />
-            </Field>
-          </fieldset>
-        </div>
-        <div class="row">
-          <Field label={t.fCurrency} class="narrow">
-            <input
-              class="input mono"
-              value={form.currency}
-              maxLength={6}
-              data-testid="create-currency"
-              onInput={(e) => set('currency', e.currentTarget.value)}
-            />
-          </Field>
-          <Field label={t.fPrediction(Math.max(filled.length, form.items.length))}>
-            <input
-              class="input"
-              type="number"
-              min={0}
-              max={form.items.length}
-              value={form.prediction}
-              data-testid="create-prediction"
-              onInput={(e) => set('prediction', e.currentTarget.value)}
-            />
-          </Field>
-        </div>
-        <fieldset class="radio-group">
-          <legend class="field-label">{t.fReveal}</legend>
-          <label class="radio">
-            <input
-              type="radio"
-              name="reveal"
-              checked={form.reveal === 'immediate'}
-              data-testid="create-reveal-immediate"
-              onChange={() => set('reveal', 'immediate')}
-            />
-            {t.fRevealImmediate}
-          </label>
-          <label class="radio">
-            <input
-              type="radio"
-              name="reveal"
-              checked={form.reveal === 'creator'}
-              data-testid="create-reveal-creator"
-              onChange={() => set('reveal', 'creator')}
-            />
-            🔒 {t.fRevealCreator}
-          </label>
-        </fieldset>
-      </div>
-
-      <div class="items-head">
-        <h2 class="subtitle">
-          {t.fItems} <span class="muted">({filled.length})</span>
-        </h2>
-        <button type="button" class="btn btn-ghost btn-sm" data-testid="import-toggle" onClick={() => setImportOpen(!importOpen)}>
-          {t.importJson}
-        </button>
-      </div>
-      {importOpen && (
-        <div class="card">
-          <p class="field-hint">{t.importJsonHelp}</p>
-          <textarea
-            class="input textarea mono"
-            rows={6}
-            value={importText}
-            data-testid="import-text"
-            placeholder='[{"question": "…", "treatment": "…", "placebo": "…"}]'
-            onInput={(e) => setImportText(e.currentTarget.value)}
-          />
-          <div class="actions">
-            <button type="button" class="btn btn-outline" data-testid="import-apply" onClick={doImport}>
-              {t.importApply}
-            </button>
-          </div>
-        </div>
-      )}
-      {form.items.map((item, i) => (
-        <div class="card item-editor" key={i} data-testid={`create-item-${i}`}>
-          <div class="item-editor-head">
-            <span class="item-num mono">Q{i + 1}</span>
-            {form.items.length > 2 && (
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm"
-                data-testid={`create-item-remove-${i}`}
-                onClick={() => removeItem(i)}
-              >
-                {t.removeItem}
-              </button>
-            )}
-          </div>
-          <Field label={t.fQuestion}>
-            <textarea
-              class="input textarea"
-              rows={2}
-              value={item.question}
-              data-testid={`create-question-${i}`}
-              onInput={(e) => setItem(i, 'question', e.currentTarget.value)}
-            />
-          </Field>
-          <div class="arms">
-            <Field label={t.fTreatmentAnswer}>
-              <textarea
-                class="input textarea"
-                rows={5}
-                value={item.treatment}
-                data-testid={`create-treatment-${i}`}
-                onInput={(e) => setItem(i, 'treatment', e.currentTarget.value)}
-              />
-            </Field>
-            <Field label={t.fPlaceboAnswer}>
-              <textarea
-                class="input textarea"
-                rows={5}
-                value={item.placebo}
-                data-testid={`create-placebo-${i}`}
-                onInput={(e) => setItem(i, 'placebo', e.currentTarget.value)}
-              />
-            </Field>
-          </div>
-        </div>
-      ))}
-      <div class="actions">
-        <button type="button" class="btn btn-outline" data-testid="create-add-item" onClick={addItem}>
-          + {t.addItem}
-        </button>
-      </div>
-      <div class="card seal-bar">
-        {error && (
-          <p class="error" role="alert" data-testid="create-error">
-            {error}
-          </p>
-        )}
-        <button
-          type="button"
-          class="btn btn-primary btn-lg"
-          disabled={busy}
-          data-testid="create-seal"
-          onClick={seal}
+    <ContentLayout
+      header={
+        <Header
+          variant="h1"
+          description={c.intro}
+          actions={
+            canDemo ? (
+              <Link href="?demo#intro" data-testid="try-demo">
+                {c.tryDemo}
+              </Link>
+            ) : undefined
+          }
         >
-          🔏 {busy ? t.sealing : t.seal}
-        </button>
+          {c.title}
+        </Header>
+      }
+    >
+      <div data-testid="screen-create">
+        <Form
+          actions={
+            <Button variant="primary" iconName="lock-private" loading={busy} onClick={seal} data-testid="create-seal">
+              {busy ? c.sealing : c.seal}
+            </Button>
+          }
+          errorText={formError ? <span data-testid="create-error">{formError}</span> : undefined}
+        >
+          <SpaceBetween size="l">
+            <Container header={<Header variant="h2" description={c.trialSectionDesc}>{c.trialSection}</Header>}>
+              <FormField label={c.fTitle} errorText={show(errors.title)} stretch>
+                <Input
+                  value={form.title}
+                  placeholder={c.fTitlePh}
+                  data-testid="create-title"
+                  onChange={({ detail }) => set('title', detail.value)}
+                />
+              </FormField>
+            </Container>
+
+            <Container header={<Header variant="h2" description={c.armsSectionDesc}>{c.armsSection}</Header>}>
+              <ColumnLayout columns={2} variant="text-grid">
+                <SpaceBetween size="m">
+                  <Header variant="h3" description={c.fTreatmentDesc}>
+                    {c.fTreatment}
+                  </Header>
+                  <FormField label={c.fLabel}>
+                    <Input
+                      value={form.tLabel}
+                      data-testid="create-treatment-label"
+                      onChange={({ detail }) => set('tLabel', detail.value)}
+                    />
+                  </FormField>
+                  <FormField
+                    label={
+                      <span>
+                        {c.fCost} <i>- {c.optional}</i>
+                      </span>
+                    }
+                    constraintText={c.fCostHint}
+                    errorText={show(errors.tCost)}
+                  >
+                    <Input
+                      value={form.tCost}
+                      inputMode="decimal"
+                      placeholder="0.04"
+                      data-testid="create-treatment-cost"
+                      onChange={({ detail }) => set('tCost', detail.value)}
+                    />
+                  </FormField>
+                </SpaceBetween>
+                <SpaceBetween size="m">
+                  <Header variant="h3" description={c.fPlaceboDesc}>
+                    {c.fPlacebo}
+                  </Header>
+                  <FormField label={c.fLabel}>
+                    <Input
+                      value={form.pLabel}
+                      data-testid="create-placebo-label"
+                      onChange={({ detail }) => set('pLabel', detail.value)}
+                    />
+                  </FormField>
+                  <FormField
+                    label={
+                      <span>
+                        {c.fCost} <i>- {c.optional}</i>
+                      </span>
+                    }
+                    constraintText={c.fCostHint}
+                    errorText={show(errors.pCost)}
+                  >
+                    <Input
+                      value={form.pCost}
+                      inputMode="decimal"
+                      placeholder="0.0003"
+                      data-testid="create-placebo-cost"
+                      onChange={({ detail }) => set('pCost', detail.value)}
+                    />
+                  </FormField>
+                </SpaceBetween>
+              </ColumnLayout>
+            </Container>
+
+            <Container header={<Header variant="h2">{c.settingsSection}</Header>}>
+              <SpaceBetween size="l">
+                <ColumnLayout columns={2}>
+                  <FormField label={c.fCurrency}>
+                    <Input
+                      value={form.currency}
+                      data-testid="create-currency"
+                      onChange={({ detail }) => set('currency', detail.value.slice(0, 6))}
+                    />
+                  </FormField>
+                  <FormField
+                    label={
+                      <span>
+                        {c.fPrediction} <i>- {c.optional}</i>
+                      </span>
+                    }
+                    constraintText={c.fPredictionHint(predictionMax)}
+                    errorText={show(errors.prediction)}
+                  >
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      value={form.prediction}
+                      data-testid="create-prediction"
+                      onChange={({ detail }) => set('prediction', detail.value)}
+                    />
+                  </FormField>
+                </ColumnLayout>
+                <FormField label={c.fReveal} stretch>
+                  <Tiles
+                    value={form.reveal}
+                    columns={2}
+                    onChange={({ detail }) => set('reveal', detail.value as RevealMode)}
+                    items={[
+                      {
+                        value: 'immediate',
+                        controlId: 'create-reveal-immediate',
+                        label: <span data-testid="create-reveal-immediate">{c.fRevealImmediate}</span>,
+                        description: c.fRevealImmediateDesc,
+                      },
+                      {
+                        value: 'creator',
+                        controlId: 'create-reveal-creator',
+                        label: <span data-testid="create-reveal-creator">{c.fRevealCreator}</span>,
+                        description: c.fRevealCreatorDesc,
+                      },
+                    ]}
+                  />
+                </FormField>
+              </SpaceBetween>
+            </Container>
+
+            <SpaceBetween size="s">
+              <Header variant="h2" counter={`(${filled.length})`} description={c.itemsSectionDesc}>
+                {c.itemsSection}
+              </Header>
+              <ExpandableSection
+                variant="container"
+                headerText={c.importJson}
+                headerDescription={c.importJsonHelp}
+                expanded={importOpen}
+                onChange={({ detail }) => setImportOpen(detail.expanded)}
+                data-testid="import-toggle"
+              >
+                <SpaceBetween size="s">
+                  <FormField stretch errorText={importError ?? undefined}>
+                    <Textarea
+                      rows={6}
+                      value={importText}
+                      placeholder='[{"question": "…", "treatment": "…", "placebo": "…"}]'
+                      data-testid="import-text"
+                      onChange={({ detail }) => setImportText(detail.value)}
+                    />
+                  </FormField>
+                  {importNote && (
+                    <Alert type="success" dismissible onDismiss={() => setImportNote(null)}>
+                      {importNote}
+                    </Alert>
+                  )}
+                  <Button onClick={doImport} data-testid="import-apply">
+                    {c.importApply}
+                  </Button>
+                </SpaceBetween>
+              </ExpandableSection>
+
+              {form.items.map((item, i) => {
+                const incomplete = submitted && !isEmpty(item) && !isFilled(item);
+                const req = (v: string) => (incomplete && !v.trim() ? c.required : undefined);
+                return (
+                  <Container
+                    key={item.id}
+                    data-testid={`create-item-${i}`}
+                    header={
+                      <Header
+                        variant="h3"
+                        actions={
+                          form.items.length > 2 ? (
+                            <Button
+                              variant="normal"
+                              iconName="remove"
+                              data-testid={`create-item-remove-${i}`}
+                              onClick={() => removeItem(item.id)}
+                            >
+                              {c.removeItem}
+                            </Button>
+                          ) : undefined
+                        }
+                      >
+                        {c.itemHeader(i + 1)}
+                      </Header>
+                    }
+                  >
+                    <SpaceBetween size="m">
+                      {incomplete && <Alert type="error">{c.needAll}</Alert>}
+                      <FormField label={c.fQuestion} errorText={req(item.question)} stretch>
+                        <Textarea
+                          rows={2}
+                          value={item.question}
+                          data-testid={`create-question-${i}`}
+                          onChange={({ detail }) => setItem(item.id, 'question', detail.value)}
+                        />
+                      </FormField>
+                      <ColumnLayout columns={2}>
+                        <FormField label={c.fTreatmentAnswer} errorText={req(item.treatment)} stretch>
+                          <Textarea
+                            rows={6}
+                            value={item.treatment}
+                            data-testid={`create-treatment-${i}`}
+                            onChange={({ detail }) => setItem(item.id, 'treatment', detail.value)}
+                          />
+                        </FormField>
+                        <FormField label={c.fPlaceboAnswer} errorText={req(item.placebo)} stretch>
+                          <Textarea
+                            rows={6}
+                            value={item.placebo}
+                            data-testid={`create-placebo-${i}`}
+                            onChange={({ detail }) => setItem(item.id, 'placebo', detail.value)}
+                          />
+                        </FormField>
+                      </ColumnLayout>
+                    </SpaceBetween>
+                  </Container>
+                );
+              })}
+
+              <Button iconName="add-plus" onClick={addItem} data-testid="create-add-item">
+                {c.addItem}
+              </Button>
+            </SpaceBetween>
+
+            {tells.length > 0 && (
+              <Alert type="warning" header={c.tellsHeader} data-testid="create-tells">
+                <SpaceBetween size="xs">
+                  <Box variant="p">{c.tellsIntro}</Box>
+                  <ul>
+                    {tells.map((tell) => (
+                      <li key={tell.code}>{tellText(t, tell, tName, pName)}</li>
+                    ))}
+                  </ul>
+                  <Box variant="p">{c.tellsHint}</Box>
+                </SpaceBetween>
+              </Alert>
+            )}
+          </SpaceBetween>
+        </Form>
       </div>
-    </section>
+    </ContentLayout>
+  );
+}
+
+function SealedView({ sealed, onNew }: { sealed: Sealed; onNew: () => void }) {
+  const { t } = useT();
+  const c = t.create;
+  const { trial, revealCode, filename, html } = sealed;
+  return (
+    <ContentLayout
+      header={
+        <Header variant="h1" description={c.sealedSuccess(filename)}>
+          {c.sealedTitle}: {trial.title}
+        </Header>
+      }
+    >
+      <SpaceBetween size="l" data-testid="screen-sealed">
+        <Container
+          header={
+            <Header
+              variant="h2"
+              actions={
+                <SpaceBetween direction="horizontal" size="xs">
+                  <Button onClick={onNew} data-testid="new-draft">
+                    {c.newDraft}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    iconName="download"
+                    onClick={() => downloadText(filename, html)}
+                    data-testid="download-again"
+                  >
+                    {c.downloadAgain}
+                  </Button>
+                </SpaceBetween>
+              }
+            >
+              {c.sealedSummary}
+            </Header>
+          }
+        >
+          <KeyValuePairs
+            columns={4}
+            items={[
+              {
+                label: c.kvFingerprint,
+                value: (
+                  <Box variant="code" data-testid="sealed-fingerprint">
+                    #{trial.fingerprint.slice(0, 8)}
+                  </Box>
+                ),
+              },
+              { label: c.kvFile, value: filename },
+              { label: c.kvQuestions, value: String(trial.items.length) },
+              {
+                label: c.kvReveal,
+                value: trial.reveal === 'creator' ? c.revealCreatorShort : c.revealImmediateShort,
+              },
+            ]}
+          />
+        </Container>
+
+        {revealCode && (
+          <Container header={<Header variant="h2" description={c.sealedRevealCodeDesc}>{c.sealedRevealCode}</Header>}>
+            <SpaceBetween size="m">
+              <Alert type="warning" header={c.sealedRevealWarnHeader}>
+                {c.sealedRevealWarn}
+              </Alert>
+              <Box fontSize="heading-l" fontWeight="bold">
+                <CopyToClipboard
+                  variant="inline"
+                  data-testid="copy-reveal-code"
+                  textToCopy={revealCode}
+                  textToDisplay={
+                    <Box variant="code" fontSize="heading-l" display="inline" data-testid="sealed-reveal-code">
+                      {revealCode}
+                    </Box>
+                  }
+                  copyButtonAriaLabel={t.common.copy}
+                  copySuccessText={t.common.copied}
+                  copyErrorText={t.common.copyFailed}
+                />
+              </Box>
+            </SpaceBetween>
+          </Container>
+        )}
+
+        <Alert type="info" header={c.sealedNoVoteHeader}>
+          {c.sealedNoVote}
+        </Alert>
+      </SpaceBetween>
+    </ContentLayout>
   );
 }

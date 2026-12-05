@@ -56,7 +56,8 @@ test('CLI-sealed envelope: three blind voters, tally in the browser and in the C
   const undecidedLine = emojiLineOf(ballots[2]!);
   expect(countOf(undecidedLine, '⬜')).toBe(5);
   expect(countOf(undecidedLine, '⬛')).toBe(5);
-  for (const b of ballots) expect(b).toMatch(/SP1\.[0-9a-f]{6}\.[a-z2-7]{4}\.[abtn-]{10}\.[0-9a-z]{2}/);
+  // Ballots carry the three blinding-check guesses (all "can't tell" here).
+  for (const b of ballots) expect(b).toMatch(/SP2\.[0-9a-f]{6}\.[a-z2-7]{4}\.[abtn-]{10}\.(?=[u-]{10}\.)(?:-*u){3}-*\.[0-9a-z]{2}/);
 
   // A ballot for some other trial, with a valid checksum.
   const core = await import(pathToFileURL(join(ROOT, 'dist', 'index.js')).href);
@@ -86,6 +87,12 @@ test('CLI-sealed envelope: three blind voters, tally in the browser and in the C
   await expect(page.getByTestId('warnings')).toContainText('1 duplicate(s) ignored');
   await expect(page.getByTestId('cost-multiple')).toContainText('150');
   await expect(page.getByTestId('prediction')).toContainText('predicted 8 of 10');
+  await expect(page.getByTestId('ci')).toHaveAttribute('data-method', /^(anytime|two-way-bootstrap)$/);
+  await expect(page.getByTestId('usable')).toBeVisible();
+  await expect(page.getByTestId('cost-per-usable')).toContainText('Acme Assistant');
+  // 9 guesses, all "can't tell": Bang's index is 0, and too few named guesses to judge the blind.
+  await expect(page.getByTestId('blinding')).toBeVisible();
+  await expect(page.getByTestId('blinding-index')).toHaveText('0.00');
 
   // Tally the same text with the CLI.
   const ballotFile = join(dir, 'chat.txt');
@@ -95,6 +102,7 @@ test('CLI-sealed envelope: three blind voters, tally in the browser and in the C
   expect(json.decisive).toBe(20);
   expect(json.verdict).toBe('treatment');
   expect(json.votes).toMatchObject({ treatment: 20, placebo: 0, tie: 5, neither: 5, total: 30 });
+  expect(json.blinding).toMatchObject({ named: 0, unsure: 9, status: 'too-few' });
 
   const human = cli(['tally', envelope, ballotFile], dir);
   expect(human).toMatch(/beats the sugar pill/i);

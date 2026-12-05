@@ -40,16 +40,19 @@
     "rag",
     "ax"
   ],
-  "dependencies": {
-    "markdown-it": "^15.0.3",
-    "preact": "^11.3.0"
-  },
   "devDependencies": {
+    "@cloudscape-design/components": "^3.0.1433",
+    "@cloudscape-design/global-styles": "^1.0.72",
     "@playwright/test": "^1.65.2",
-    "@preact/preset-vite": "^2.10.6",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@typescript/typescript6": "^6.0.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "markdown-it": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

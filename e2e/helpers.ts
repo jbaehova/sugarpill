@@ -110,12 +110,18 @@ export interface Shown {
   answer2: string;
 }
 
-/** Click Start and answer every card; `decide` sees what is on screen. Returns the ballot text. */
+export type GuessAction = 'guess-1' | 'guess-2' | 'guess-unsure';
+
+/**
+ * Click Start and answer every card; `decide` sees what is on screen. After voting,
+ * answer the blinding-check guesses with `guess` (default: can't tell). Returns the ballot text.
+ */
 export async function voteThrough(
   page: Page,
   count: number,
   decide: (shown: Shown) => Action,
   inspect?: (shown: Shown) => Promise<void>,
+  guess: (shown: Shown) => GuessAction = () => 'guess-unsure',
 ): Promise<string> {
   await page.getByTestId('start-vote').click();
   for (let position = 0; position < count; position++) {
@@ -138,6 +144,7 @@ export async function voteThrough(
       id,
     );
   }
+  await answerGuesses(page, guess);
   await expect(page.getByTestId('screen-done')).toBeVisible();
   // Immediate-reveal trials ask the voter to lock the ballot before revealing.
   const lock = page.getByTestId('lock-reveal');
@@ -145,6 +152,30 @@ export async function voteThrough(
   await expect(lock.or(text)).toBeVisible();
   if (await lock.isVisible()) await lock.click();
   return (await text.innerText()).trim();
+}
+
+/** Answer every blinding-check guess (GUESS_ITEMS cards) until the done screen shows. */
+export async function answerGuesses(page: Page, guess: (shown: Shown) => GuessAction): Promise<number> {
+  const screen = page.getByTestId('screen-guess');
+  const done = page.getByTestId('screen-done');
+  let answered = 0;
+  for (;;) {
+    await expect(screen.or(done)).toBeVisible();
+    if (await done.isVisible()) return answered;
+    const id = (await screen.getAttribute('data-item-id')) ?? '';
+    const shown: Shown = {
+      index: Number(id.replace(/^q/, '')) - 1,
+      position: answered,
+      answer1: await page.getByTestId('answer-1').locator('.answer-body').innerText(),
+      answer2: await page.getByTestId('answer-2').locator('.answer-body').innerText(),
+    };
+    await page.getByTestId(guess(shown)).click();
+    answered++;
+    await page.waitForFunction(
+      (prev) => document.querySelector('[data-testid="screen-guess"]')?.getAttribute('data-item-id') !== prev,
+      id,
+    );
+  }
 }
 
 const words = (s: string) => new Set(s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
