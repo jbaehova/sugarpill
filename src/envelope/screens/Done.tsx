@@ -1,9 +1,5 @@
-import Alert from '@cloudscape-design/components/alert';
-import Badge from '@cloudscape-design/components/badge';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
-import Container from '@cloudscape-design/components/container';
-import ContentLayout from '@cloudscape-design/components/content-layout';
 import CopyToClipboard from '@cloudscape-design/components/copy-to-clipboard';
 import Header from '@cloudscape-design/components/header';
 import SpaceBetween from '@cloudscape-design/components/space-between';
@@ -13,6 +9,7 @@ import Table from '@cloudscape-design/components/table';
 import { useEffect, useState } from 'react';
 import { emojiLine, encodeBallot, unsealMapping } from '../../core';
 import type { Choice, Guess, Mapping, Side, Trial } from '../../core';
+import { Note, Section } from '../components/Section';
 import { useT, type Dict } from '../i18n';
 import { navigate } from '../route';
 import { nextStep, type Voter } from '../voter';
@@ -85,27 +82,27 @@ export function DoneScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
   if (immediate && !locked) {
     return (
       <div data-testid="screen-done">
-        <ContentLayout header={<Header variant="h1">{t.voter.doneTitle}</Header>}>
-          <Container
-            header={<Header variant="h2" description={t.voter.lockBody}>{t.voter.lockTitle}</Header>}
-            footer={
-              <Box float="right">
-                <SpaceBetween direction="horizontal" size="xs">
-                  <Button data-testid="edit-ballot" onClick={editBallot}>
-                    {t.voter.editBallot}
-                  </Button>
-                  <Button
-                    variant="primary"
-                    data-testid="lock-reveal"
-                    onClick={() => voter.update({ ...voter.state, locked: true })}
-                  >
-                    {t.voter.lockButton}
-                  </Button>
-                </SpaceBetween>
-              </Box>
+        <SpaceBetween size="xl">
+          <Header variant="h1">{t.voter.doneTitle}</Header>
+          <Section
+            title={t.voter.lockTitle}
+            description={t.voter.lockBody}
+            actions={
+              <SpaceBetween direction="horizontal" size="xs">
+                <Button data-testid="edit-ballot" onClick={editBallot}>
+                  {t.voter.editBallot}
+                </Button>
+                <Button
+                  variant="primary"
+                  data-testid="lock-reveal"
+                  onClick={() => voter.update({ ...voter.state, locked: true })}
+                >
+                  {t.voter.lockButton}
+                </Button>
+              </SpaceBetween>
             }
           />
-        </ContentLayout>
+        </SpaceBetween>
       </div>
     );
   }
@@ -124,65 +121,53 @@ export function DoneScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
 
   return (
     <div data-testid="screen-done">
-      <ContentLayout
-        header={
-          <Header
-            variant="h1"
-            description={t.voter.doneSend}
-            actions={
-              <SpaceBetween direction="horizontal" size="xs">
-                {!immediate && (
-                  <Button data-testid="edit-ballot" onClick={editBallot}>
-                    {t.voter.editBallot}
-                  </Button>
-                )}
-                <Button href="#tally">{t.common.navTally}</Button>
-                <Button href="#create">{t.common.navCreate}</Button>
-              </SpaceBetween>
-            }
-          >
-            {t.voter.doneTitle}
-          </Header>
-        }
-      >
-        <SpaceBetween size="l">
-          <Container
-            footer={
-              <SpaceBetween direction="horizontal" size="s" alignItems="center">
-                <div data-testid="copy-ballot">
-                  <CopyToClipboard
-                    variant="button"
-                    textToCopy={text}
-                    copyButtonText={t.voter.copyBallot}
-                    copySuccessText={t.voter.copySuccess}
-                    copyErrorText={t.voter.copyError}
-                  />
-                </div>
-                <Box color="text-body-secondary" fontSize="body-s">
-                  {t.voter.ballotCodeLabel}{' '}
-                  <Box variant="code" display="inline" data-testid="ballot-code">
-                    {code}
-                  </Box>
-                </Box>
-              </SpaceBetween>
-            }
-          >
+      <SpaceBetween size="xl">
+        <Header
+          variant="h1"
+          description={t.voter.doneSend}
+          actions={
+            !immediate ? (
+              <Button data-testid="edit-ballot" onClick={editBallot}>
+                {t.voter.editBallot}
+              </Button>
+            ) : undefined
+          }
+        >
+          {t.voter.doneTitle}
+        </Header>
+        <SpaceBetween size="m">
+          <div className="sp-wash">
             <Box variant="pre" margin="n" data-testid="ballot-text">
               {text}
             </Box>
-          </Container>
-
-          {mapping ? (
-            <Reveal trial={trial} mapping={mapping} choices={voter.ballot.choices} guesses={voter.ballot.guesses} n={n} />
-          ) : !immediate ? (
-            <div data-testid="sealed-note">
-              <Alert type="info">
-                🔒 {t.voter.sealedNote}
-              </Alert>
+          </div>
+          <SpaceBetween direction="horizontal" size="s" alignItems="center">
+            <div data-testid="copy-ballot">
+              <CopyToClipboard
+                variant="button"
+                textToCopy={text}
+                copyButtonText={t.voter.copyBallot}
+                copySuccessText={t.voter.copySuccess}
+                copyErrorText={t.voter.copyError}
+              />
             </div>
-          ) : null}
+            <Box color="text-body-secondary" fontSize="body-s">
+              {t.voter.ballotCodeLabel}{' '}
+              <Box variant="code" display="inline" data-testid="ballot-code">
+                {code}
+              </Box>
+            </Box>
+          </SpaceBetween>
         </SpaceBetween>
-      </ContentLayout>
+
+        {mapping ? (
+          <Reveal trial={trial} mapping={mapping} choices={voter.ballot.choices} guesses={voter.ballot.guesses} n={n} />
+        ) : !immediate ? (
+          <Section data-testid="sealed-note">
+            <Note type="info" header={t.voter.sealedNote} />
+          </Section>
+        ) : null}
+      </SpaceBetween>
     </div>
   );
 }
@@ -220,23 +205,24 @@ function Reveal({
   const asked = rows.filter((r) => r.guess !== null);
   const right = asked.filter((r) => r.guess === r.treatmentSide).length;
 
+  // The same four marks as in the ballot's emoji line.
   const pickCell = (r: RevealRow) => {
     switch (r.pick) {
       case 'treatment':
-        return <Badge color="blue">💊 {trial.treatment.label}</Badge>;
+        return `💊 ${trial.treatment.label}`;
       case 'placebo':
-        return <Badge color="grey">🍬 {trial.placebo.label}</Badge>;
+        return `🍬 ${trial.placebo.label}`;
       case 'tie':
-        return <StatusIndicator type="success">{t.voter.pickBoth}</StatusIndicator>;
+        return `⬜ ${t.voter.pickBoth}`;
       case 'neither':
-        return <StatusIndicator type="error">{t.voter.pickNeither}</StatusIndicator>;
+        return `⬛ ${t.voter.pickNeither}`;
       default:
-        return <StatusIndicator type="stopped">{t.voter.pickSkipped}</StatusIndicator>;
+        return <Box color="text-status-inactive">{t.voter.pickSkipped}</Box>;
     }
   };
   const guessCell = (r: RevealRow) => {
     if (r.guess === null) return null;
-    if (r.guess === 'unsure') return <StatusIndicator type="info">{t.voter.guessNone}</StatusIndicator>;
+    if (r.guess === 'unsure') return <Box color="text-status-inactive">{t.voter.guessNone}</Box>;
     return r.guess === r.treatmentSide ? (
       <StatusIndicator type="success">{t.voter.guessRight}</StatusIndicator>
     ) : (
@@ -245,9 +231,9 @@ function Reveal({
   };
 
   return (
-    <div data-testid="reveal-list">
+    <section className="sp-section" data-testid="reveal-list">
       <Table<RevealRow>
-        variant="container"
+        variant="embedded"
         wrapLines
         trackBy="id"
         items={rows}
@@ -256,7 +242,7 @@ function Reveal({
             variant="h2"
             description={
               <span data-testid="personal-line">
-                <strong>{t.voter.personal(count('placebo'), n)}</strong> {t.voter.personalT(count('treatment'), n)}
+                {t.voter.personal(count('placebo'), n)} {t.voter.personalT(count('treatment'), n)}
                 {asked.length > 0 ? ` ${t.voter.personalGuess(right, asked.length)}` : ''}
               </span>
             }
@@ -265,11 +251,11 @@ function Reveal({
           </Header>
         }
         columnDefinitions={[
-          { id: 'question', header: t.voter.colQuestion, cell: (r) => r.question, width: '60%' },
+          { id: 'question', header: t.voter.colQuestion, cell: (r) => r.question, width: '55%' },
           { id: 'pick', header: t.voter.colPick, cell: pickCell },
           { id: 'guess', header: t.voter.colGuess, cell: guessCell },
         ]}
       />
-    </div>
+    </section>
   );
 }

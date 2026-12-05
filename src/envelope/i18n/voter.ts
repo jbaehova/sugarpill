@@ -20,7 +20,6 @@ export const en = {
 
   // Vote
   questionOf: (i: number, n: number) => `Question ${i} of ${n}`,
-  progress: (i: number, n: number) => `${i} / ${n}`,
   progressLabel: 'Progress',
   questionLabel: 'Question',
   answer: (n: number) => `Answer ${n}`,
@@ -28,8 +27,7 @@ export const en = {
   bothFine: 'Both are fine',
   neither: 'Neither is usable',
   back: 'Back',
-  keysHint: 'Keys: 1 or ← first · 2 or → second · 3 both fine · 4 neither · Backspace back',
-  pickedNow: 'Your current pick',
+  keysHint: 'The keys shown on the buttons work too. So do ← and →. Backspace goes back.',
 
   // Guess (blinding check)
   guessTitle: (label: string) => `Which answer do you think came from ${label}?`,
@@ -37,7 +35,6 @@ export const en = {
     'A quick check that the test was really blind. If people can tell the answers apart by style, preferences may reflect expectations instead of quality.',
   guessThis: 'This one',
   guessUnsure: "Can't tell",
-  guessKeysHint: 'Keys: 1 or ← answer 1 · 2 or → answer 2 · 3 can’t tell · Backspace back',
 
   // Done
   lockTitle: 'All done. Lock in your answers?',

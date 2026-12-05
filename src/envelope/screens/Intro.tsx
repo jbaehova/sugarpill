@@ -1,13 +1,12 @@
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
-import Container from '@cloudscape-design/components/container';
-import ContentLayout from '@cloudscape-design/components/content-layout';
 import Header from '@cloudscape-design/components/header';
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import TextContent from '@cloudscape-design/components/text-content';
 import { GUESS_ITEMS } from '../../core';
 import type { Trial } from '../../core';
+import { Section } from '../components/Section';
 import { useT } from '../i18n';
 import { navigate } from '../route';
 import { nextStep, type Voter } from '../voter';
@@ -31,53 +30,37 @@ export function IntroScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
 
   return (
     <div data-testid="screen-intro">
-      <ContentLayout
-        header={
-          <Header
-            variant="h1"
-            description={t.voter.introKicker}
-            actions={
-              <SpaceBetween direction="horizontal" size="xs">
-                <Button href="#tally" data-testid="go-tally">
-                  {t.common.navTally}
-                </Button>
-                {primary}
-              </SpaceBetween>
-            }
-          >
-            <span data-testid="trial-title">{trial.title}</span>
-          </Header>
-        }
-      >
-        <SpaceBetween size="l">
-          <Container>
-            <KeyValuePairs
-              columns={3}
-              items={[
-                { label: t.voter.introItems, value: t.voter.introItemsValue(n) },
-                { label: t.voter.introTime, value: t.voter.introTimeValue(minutes) },
-                {
-                  label: t.voter.introFingerprint,
-                  value: (
-                    <Box variant="code" display="inline">
-                      #{trial.fingerprint.slice(0, 8)}
-                    </Box>
-                  ),
-                },
-              ]}
-            />
-          </Container>
-          <Container header={<Header variant="h2">{t.voter.introHowTitle}</Header>}>
-            <TextContent>
-              <ol>
-                <li>{t.voter.introHow1(trial.treatment.label, trial.placebo.label)}</li>
-                <li>{t.voter.introHow2}</li>
-                <li>{t.voter.introHow3}</li>
-              </ol>
-            </TextContent>
-          </Container>
-        </SpaceBetween>
-      </ContentLayout>
+      <SpaceBetween size="xl">
+        <Header variant="h1" description={t.voter.introKicker} actions={primary}>
+          <span data-testid="trial-title">{trial.title}</span>
+        </Header>
+        <Section>
+          <KeyValuePairs
+            columns={3}
+            items={[
+              { label: t.voter.introItems, value: t.voter.introItemsValue(n) },
+              { label: t.voter.introTime, value: t.voter.introTimeValue(minutes) },
+              {
+                label: t.voter.introFingerprint,
+                value: (
+                  <Box variant="code" display="inline">
+                    #{trial.fingerprint.slice(0, 8)}
+                  </Box>
+                ),
+              },
+            ]}
+          />
+        </Section>
+        <Section title={t.voter.introHowTitle}>
+          <TextContent>
+            <ol>
+              <li>{t.voter.introHow1(trial.treatment.label, trial.placebo.label)}</li>
+              <li>{t.voter.introHow2}</li>
+              <li>{t.voter.introHow3}</li>
+            </ol>
+          </TextContent>
+        </Section>
+      </SpaceBetween>
     </div>
   );
 }

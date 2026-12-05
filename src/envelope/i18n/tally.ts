@@ -55,11 +55,9 @@ export const en = {
   } satisfies Record<'anytime' | 'two-way-bootstrap', string>,
   pValue: 'p-value',
   pValueHelp: 'Anytime-valid: you can count as often as you like without inflating it.',
-  chartLabel: 'Real AI share of decisive votes, with its 95% range',
-  chartCategory: 'Decisive votes',
-  chartNoDiff: '50% = no difference',
-  chartLow: '95% range, low end',
-  chartHigh: '95% range, high end',
+  shareOfDecisive: (T: string, share: string, lo: string, hi: string) =>
+    `${T} got ${share} of the decisive votes (95% range ${lo} to ${hi})`,
+  chartNoDiff: '50%: no difference',
 
   // Vote counts
   votesTitle: 'Votes',
@@ -82,7 +80,7 @@ export const en = {
   priceLabel: 'Price per answer',
   latencyLabel: 'Response time',
   predictionLabel: 'Prediction',
-  predicted: (p: number, n: number, a: number) => `Creator predicted ${p} of ${n} wins · actual ${a}`,
+  predicted: (p: number, n: number, a: number) => `Creator predicted ${p} of ${n} wins, actual ${a}`,
 
   // Blinding
   blindingTitle: 'Blinding check',
@@ -105,7 +103,7 @@ export const en = {
   blindingIndexHelp: '0 = voters could not tell, 1 = they always knew, below 0 = they guessed the opposite.',
   guesses: 'Guesses',
   guessesValue: (named: number, unsure: number, need: number) =>
-    `${named} named · ${unsure} unsure (judged from ${need})`,
+    `${named} named, ${unsure} unsure (judged from ${need})`,
   noGuesses: 'No guesses yet. Ballots from older envelopes (SP1.) carry no guesses.',
 
   // Style tells

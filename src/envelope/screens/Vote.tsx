@@ -1,11 +1,10 @@
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
-import ContentLayout from '@cloudscape-design/components/content-layout';
 import Header from '@cloudscape-design/components/header';
-import ProgressBar from '@cloudscape-design/components/progress-bar';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useEffect } from 'react';
 import type { Choice, Side, Trial } from '../../core';
+import { Key } from '../components/Section';
 import { useT } from '../i18n';
 import { navigate } from '../route';
 import type { Voter } from '../voter';
@@ -64,61 +63,67 @@ export function VoteScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
 
   return (
     <div data-testid="screen-vote" data-item-id={item.id}>
-      <ContentLayout
-        header={
-          <Header
-            variant="h1"
-            description={t.voter.questionOf(pos + 1, n)}
-            actions={
-              <Button data-testid="vote-back" iconName="angle-left" onClick={back}>
-                {t.voter.back}
-              </Button>
-            }
-          >
-            <span data-testid="vote-question">{item.question}</span>
-          </Header>
-        }
-      >
-        <SpaceBetween size="l">
-          <ProgressBar
-            value={Math.round((voter.answered / n) * 100)}
-            label={t.voter.progressLabel}
-            description={<span data-testid="vote-progress">{t.voter.progress(pos + 1, n)}</span>}
-          />
-          {/* key: remount per item so each question starts scrolled and unpicked-looking */}
-          <AnswerPair
-            key={item.id}
-            item={item}
-            first={first}
-            footer={(side, num) => (
+      <SpaceBetween size="l">
+        <Header
+          variant="h1"
+          description={<span data-testid="vote-progress">{t.voter.questionOf(pos + 1, n)}</span>}
+          actions={
+            <Button data-testid="vote-back" iconName="angle-left" onClick={back}>
+              {t.voter.back}
+            </Button>
+          }
+        >
+          <span data-testid="vote-question">{item.question}</span>
+        </Header>
+        {/* key: remount per item so each question starts scrolled and unpicked-looking */}
+        <AnswerPair
+          progress={{ value: voter.answered, of: n, label: t.voter.progressLabel }}
+          key={item.id}
+          item={item}
+          first={first}
+          footer={(side, num) => (
+            <Button
+              fullWidth
+              variant={pick(side)}
+              data-testid={`pick-${num}`}
+              ariaLabel={`${t.voter.useThis} (${t.voter.answer(num)})`}
+              onClick={() => choose(side)}
+            >
+              {t.voter.useThis}
+              <Key>{String(num)}</Key>
+            </Button>
+          )}
+        />
+        <Box textAlign="center">
+          <Box display="inline-block">
+            <SpaceBetween direction="horizontal" size="s" alignItems="center">
               <Button
-                fullWidth
-                variant={pick(side)}
-                data-testid={`pick-${num}`}
-                ariaLabel={`${t.voter.useThis} (${t.voter.answer(num)})`}
-                onClick={() => choose(side)}
+                variant={pick('tie')}
+                data-testid="pick-same"
+                ariaLabel={t.voter.bothFine}
+                onClick={() => choose('tie')}
               >
-                {t.voter.useThis}
+                {t.voter.bothFine}
+                <Key>3</Key>
               </Button>
-            )}
-          />
-          <Box textAlign="center">
-            <Box display="inline-block">
-              <SpaceBetween direction="horizontal" size="s" alignItems="center">
-                <Button variant={pick('tie')} data-testid="pick-same" onClick={() => choose('tie')}>
-                  {t.voter.bothFine}
-                </Button>
-                <Button variant={pick('neither')} data-testid="pick-neither" onClick={() => choose('neither')}>
-                  {t.voter.neither}
-                </Button>
-              </SpaceBetween>
-            </Box>
+              <Button
+                variant={pick('neither')}
+                data-testid="pick-neither"
+                ariaLabel={t.voter.neither}
+                onClick={() => choose('neither')}
+              >
+                {t.voter.neither}
+                <Key>4</Key>
+              </Button>
+            </SpaceBetween>
           </Box>
+        </Box>
+        <div className="sp-keys">
           <Box textAlign="center" color="text-body-secondary" fontSize="body-s">
             {t.voter.keysHint}
           </Box>
-        </SpaceBetween>
-      </ContentLayout>
+        </div>
+      </SpaceBetween>
     </div>
   );
 }

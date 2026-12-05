@@ -1,11 +1,10 @@
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
-import Container from '@cloudscape-design/components/container';
-import ContentLayout from '@cloudscape-design/components/content-layout';
 import Header from '@cloudscape-design/components/header';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import { useEffect } from 'react';
 import type { Guess, Side, Trial } from '../../core';
+import { Key } from '../components/Section';
 import { useT } from '../i18n';
 import { navigate } from '../route';
 import type { Voter } from '../voter';
@@ -65,48 +64,59 @@ export function GuessScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
 
   return (
     <div data-testid="screen-guess" data-item-id={item.id}>
-      <ContentLayout
-        header={
-          <Header
-            variant="h1"
-            counter={`(${gpos + 1}/${k})`}
-            description={t.voter.guessWhy}
-            actions={
-              <Button data-testid="guess-back" iconName="angle-left" onClick={back}>
-                {t.voter.back}
-              </Button>
-            }
-          >
-            {t.voter.guessTitle(trial.treatment.label)}
-          </Header>
-        }
-      >
-        <SpaceBetween size="l">
-          <Container header={<Header variant="h3">{t.voter.questionLabel}</Header>}>
-            <Box variant="h2" tagOverride="p" data-testid="guess-question">
-              {item.question}
-            </Box>
-          </Container>
-          <AnswerPair
-            key={item.id}
-            item={item}
-            first={first}
-            footer={(side, num) => (
-              <Button fullWidth variant={variant(side)} data-testid={`guess-${num}`} onClick={() => guess(side)}>
-                {t.voter.guessThis}
-              </Button>
-            )}
-          />
-          <Box textAlign="center">
-            <Button variant={variant('unsure')} data-testid="guess-unsure" onClick={() => guess('unsure')}>
-              {t.voter.guessUnsure}
+      <SpaceBetween size="l">
+        <Header
+          variant="h1"
+          counter={`(${gpos + 1}/${k})`}
+          description={t.voter.guessWhy}
+          actions={
+            <Button data-testid="guess-back" iconName="angle-left" onClick={back}>
+              {t.voter.back}
             </Button>
+          }
+        >
+          {t.voter.guessTitle(trial.treatment.label)}
+        </Header>
+        <div className="sp-quote">
+          <Box variant="awsui-key-label">{t.voter.questionLabel}</Box>
+          <Box variant="h2" tagOverride="p" data-testid="guess-question">
+            {item.question}
           </Box>
+        </div>
+        <AnswerPair
+          key={item.id}
+          item={item}
+          first={first}
+          footer={(side, num) => (
+            <Button
+              fullWidth
+              variant={variant(side)}
+              data-testid={`guess-${num}`}
+              ariaLabel={`${t.voter.guessThis} (${t.voter.answer(num)})`}
+              onClick={() => guess(side)}
+            >
+              {t.voter.guessThis}
+              <Key>{String(num)}</Key>
+            </Button>
+          )}
+        />
+        <Box textAlign="center">
+          <Button
+            variant={variant('unsure')}
+            data-testid="guess-unsure"
+            ariaLabel={t.voter.guessUnsure}
+            onClick={() => guess('unsure')}
+          >
+            {t.voter.guessUnsure}
+            <Key>3</Key>
+          </Button>
+        </Box>
+        <div className="sp-keys">
           <Box textAlign="center" color="text-body-secondary" fontSize="body-s">
-            {t.voter.guessKeysHint}
+            {t.voter.keysHint}
           </Box>
-        </SpaceBetween>
-      </ContentLayout>
+        </div>
+      </SpaceBetween>
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import '@cloudscape-design/global-styles/index.css';
-import { applyMode, Mode } from '@cloudscape-design/global-styles';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { injectTrial, parseTrial, TRIAL_SCRIPT_ID } from '../core';
 import type { Trial } from '../core';
 import { App } from './app';
 import './styles.css';
+import { applyInkTheme } from './theme';
 
 // Capture the untouched page source before anything renders. A new trial is
 // this same file with a different JSON payload, so the envelope can copy itself.
@@ -30,11 +30,9 @@ function readEmbedded(): { trial: Trial | null; error: string | null } {
   }
 }
 
-// Follow the system light/dark setting with Cloudscape's visual modes.
-const dark = window.matchMedia?.('(prefers-color-scheme: dark)');
-const syncMode = () => applyMode(dark?.matches ? Mode.Dark : Mode.Light);
-syncMode();
-dark?.addEventListener?.('change', syncMode);
+// Always light, in black ink on white: the envelope does not follow the system's dark setting.
+// This runs after `pristine` is taken, so the theme's style element is not copied into new files.
+applyInkTheme();
 
 const { trial, error } = readEmbedded();
 const demo = !trial && !error && new URLSearchParams(location.search).has('demo');
