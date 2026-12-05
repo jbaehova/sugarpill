@@ -1,7 +1,7 @@
 import { extname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { extractTrial, parseBallots, parseTrial, tally, unsealMapping, verifyTrial } from '../core';
-import type { Trial } from '../core';
+import type { Mapping, Trial } from '../core';
 import { type CliIO, UsageError, readText } from './io';
 import { formatReport } from './report';
 
@@ -52,15 +52,7 @@ export async function tallyCommand(argv: string[], io: CliIO): Promise<number> {
     throw new UsageError('No ballots: pass ballot files or pipe the ballot lines into stdin');
   }
 
-  if (trial.reveal === 'creator' && !values.code?.trim()) {
-    throw new UsageError('This trial is sealed by its creator: pass --code <reveal code>');
-  }
-  let mapping;
-  try {
-    mapping = await unsealMapping(trial, values.code?.trim() || undefined);
-  } catch {
-    throw new Error(values.code ? 'Wrong reveal code: could not unseal the answer key' : 'Could not unseal the answer key');
-  }
+  const mapping = await unsealWithCode(trial, values.code);
 
   const fp = trial.fingerprint.slice(0, 6);
   const parsedBallots = parseBallots(ballotText, { fp, itemCount: trial.items.length });
@@ -77,7 +69,20 @@ export async function tallyCommand(argv: string[], io: CliIO): Promise<number> {
   return 0;
 }
 
-async function loadTrial(path: string): Promise<Trial> {
+/** Unseal the answer key, with the reveal code for creator-sealed trials. */
+export async function unsealWithCode(trial: Trial, code: string | undefined): Promise<Mapping> {
+  if (trial.reveal === 'creator' && !code?.trim()) {
+    throw new UsageError('This trial is sealed by its creator: pass --code <reveal code>');
+  }
+  try {
+    return await unsealMapping(trial, code?.trim() || undefined);
+  } catch {
+    throw new Error(code ? 'Wrong reveal code: could not unseal the answer key' : 'Could not unseal the answer key');
+  }
+}
+
+/** Read a trial from an envelope (.html) or a trial (.json) file. */
+export async function loadTrial(path: string): Promise<Trial> {
   const text = await readText(path, 'Trial file');
   if (extname(path).toLowerCase() === '.json') {
     let value: unknown;

@@ -44,15 +44,29 @@ export function judgePrompt(question: string, first: string, second: string): st
   ].join('\n');
 }
 
-/** Read the judge's verdict from its reply: the last standalone 1 / 2 / BOTH / NEITHER wins. null if absent. */
+const VERDICT_RE = /\b(1|2|BOTH|NEITHER)\b/g;
+/** A line that is only a verdict, allowing markdown, punctuation and a short label ("Verdict: 2", "**BOTH**"). */
+const VERDICT_LINE_RE = /^(?:(?:FINAL\s+)?(?:VERDICT|ANSWER|CHOICE|DECISION)\s*[:=-]?\s*)?(?:ANSWER\s*)?(1|2|BOTH|NEITHER)$/;
+
+/**
+ * Read the judge's verdict from its reply. The prompt asks for one word on the last line, so:
+ *   1. the lowest line that is only a verdict wins ("2", "**BOTH**", "Verdict: 1");
+ *   2. otherwise the last non-empty line counts if it names exactly one verdict ("The better answer is 2.");
+ *   3. otherwise null (unreadable; the item is skipped rather than guessed).
+ */
 export function parseJudgeReply(text: string): JudgeReply | null {
-  const tokens = text.toUpperCase().match(/\b(1|2|BOTH|NEITHER)\b/g);
-  const last = tokens?.at(-1);
-  if (last === '1') return 'first';
-  if (last === '2') return 'second';
-  if (last === 'BOTH') return 'both';
-  if (last === 'NEITHER') return 'neither';
-  return null;
+  const lines = text
+    .toUpperCase()
+    .split(/\r?\n/)
+    .map((l) => l.replace(/[*_`#>"'“”‘’()[\].!]/g, '').trim())
+    .filter(Boolean);
+  let token: string | undefined;
+  for (let i = lines.length - 1; i >= 0 && !token; i--) token = lines[i]!.match(VERDICT_LINE_RE)?.[1];
+  if (!token) {
+    const named = new Set(lines.at(-1)?.match(VERDICT_RE) ?? []);
+    if (named.size === 1) token = [...named][0];
+  }
+  return token === '1' ? 'first' : token === '2' ? 'second' : token === 'BOTH' ? 'both' : token === 'NEITHER' ? 'neither' : null;
 }
 
 /** Translate a reply into a canonical Choice, given which side was shown first. */

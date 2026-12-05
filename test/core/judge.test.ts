@@ -39,6 +39,16 @@ describe('judge helpers', () => {
     expect(parseJudgeReply('no idea')).toBeNull();
   });
 
+  it('prefers a verdict-only line and refuses to guess from prose', () => {
+    expect(parseJudgeReply('Answer 1 is vague.\n\n**Verdict:** 2')).toBe('second');
+    expect(parseJudgeReply('2\n\nLet me know if you need more detail on answer 1.')).toBe('second');
+    expect(parseJudgeReply('Final answer: BOTH.')).toBe('both');
+    expect(parseJudgeReply('The better answer is 2.')).toBe('second');
+    // Prose naming several options is not a verdict.
+    expect(parseJudgeReply('Hard to say: answers 1 and 2 both have merits.')).toBeNull();
+    expect(parseJudgeReply('Answer 1 is fine, answer 2 is not.')).toBeNull();
+  });
+
   it('maps replies back to canonical sides and drops position-biased readings', () => {
     expect(replyToChoice('first', 'B')).toBe('B');
     expect(replyToChoice('second', 'B')).toBe('A');

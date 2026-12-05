@@ -7,8 +7,14 @@ export interface ParseNotes {
   duplicates: number;
 }
 
+export interface ReportOptions {
+  /** The ballots come from a model judge (one per run), not people: adjust the wording, skip the blinding check. */
+  judge?: boolean;
+}
+
 /** Human-readable tally report for the terminal. */
-export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes): string {
+export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes, opts: ReportOptions = {}): string {
+  const judge = opts.judge === true;
   const T = trial.treatment.label;
   const P = trial.placebo.label;
   const pill = /^sugar ?pill$/i.test(P.trim()) ? 'the sugar pill' : `the sugar pill (${P})`;
@@ -16,7 +22,7 @@ export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes): s
 
   lines.push(`💊🍬 sugarpill · ${trial.title} · ${trial.fingerprint.slice(0, 8)}`);
   lines.push('');
-  const [headline, sub] = verdictText(r, T, pill);
+  const [headline, sub] = verdictText(r, T, pill, judge ? 'The judge' : 'Voters');
   lines.push(headline);
   lines.push(`   ${sub}`);
   lines.push('');
@@ -32,7 +38,7 @@ export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes): s
   }
   rows.push([
     'Votes',
-    `${r.votes.total} from ${r.ballots} ballot${r.ballots === 1 ? '' : 's'} · ${r.decisive} decisive · ` +
+    `${r.votes.total} from ${r.ballots} ${judge ? 'run' : 'ballot'}${r.ballots === 1 ? '' : 's'} · ${r.decisive} decisive · ` +
       `${r.votes.tie} both fine · ${r.votes.neither} neither usable`,
   ]);
   if (r.pValue !== null) {
@@ -65,8 +71,8 @@ export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes): s
   const keyWidth = Math.max(...rows.map(([k]) => k.length));
   for (const [k, v] of rows) lines.push(`  ${k.padEnd(keyWidth)}  ${v}`);
 
-  lines.push(...usableSection(trial, r));
-  lines.push(...blindingSection(r, T));
+  lines.push(...usableSection(trial, r, judge));
+  if (!judge) lines.push(...blindingSection(r, T));
   if (r.tells.length > 0) {
     lines.push('');
     lines.push('  Style tells (differences that can give the answers away)');
@@ -81,7 +87,7 @@ export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes): s
   if (r.warnings.length > 0) {
     lines.push('');
     lines.push('  Notes');
-    for (const w of r.warnings) lines.push(`  - ${warningText(w, r)}`);
+    for (const w of r.warnings) lines.push(`  - ${warningText(w, r, judge)}`);
   }
 
   const ignored = summarizeRejected(notes.rejected);
@@ -95,14 +101,14 @@ export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes): s
   return `${lines.join('\n')}\n`;
 }
 
-function verdictText(r: TrialResult, T: string, pill: string): [string, string] {
+function verdictText(r: TrialResult, T: string, pill: string, who: string): [string, string] {
   switch (r.verdict) {
     case 'treatment':
-      return [`💊 ${T} beats the sugar pill.`, `Voters reliably preferred ${T} over ${pill}.`];
+      return [`💊 ${T} beats the sugar pill.`, `${who} reliably preferred ${T} over ${pill}.`];
     case 'placebo':
-      return [`🍬 The sugar pill wins.`, `Voters reliably preferred ${pill} over ${T}.`];
+      return [`🍬 The sugar pill wins.`, `${who} reliably preferred ${pill} over ${T}.`];
     case 'cant-tell':
-      return [`🤷 Can't tell them apart.`, `Voters did not reliably prefer ${T} over ${pill}.`];
+      return [`🤷 Can't tell them apart.`, `${who} did not reliably prefer ${T} over ${pill}.`];
     case 'not-enough':
     default:
       return [
@@ -113,12 +119,12 @@ function verdictText(r: TrialResult, T: string, pill: string): [string, string] 
 }
 
 /** Usable-answer ranges and cost per usable answer, per arm. */
-function usableSection(trial: Trial, r: TrialResult): string[] {
+function usableSection(trial: Trial, r: TrialResult, judge = false): string[] {
   if (!r.usable) return [];
   const T = trial.treatment.label;
   const P = trial.placebo.label;
   const w = Math.max(width(T), width(P));
-  const out = ['', "  Usable answers (share of each system's answers voters could use)"];
+  const out = ['', `  Usable answers (share of each system's answers ${judge ? 'the judge found usable' : 'voters could use'})`];
   out.push(`    ${padEnd(T, w)}  ${range(r.usable.treatment.low, r.usable.treatment.high)}`);
   out.push(`    ${padEnd(P, w)}  ${range(r.usable.placebo.low, r.usable.placebo.high)}`);
   if (r.costPerUsable) {
@@ -194,11 +200,14 @@ function itemTable(r: TrialResult, T: string, P: string): string[] {
   return [fmt(header), ...body.map(fmt)];
 }
 
-function warningText(code: WarningCode, r: TrialResult): string {
+function warningText(code: WarningCode, r: TrialResult, judge = false): string {
   switch (code) {
     case 'few-votes':
-      return `Fewer than ${MIN_DECISIVE_VOTES} decisive votes: collect more ballots before drawing conclusions.`;
+      return judge
+        ? `Fewer than ${MIN_DECISIVE_VOTES} decisive picks: use more questions (or --runs) before drawing conclusions.`
+        : `Fewer than ${MIN_DECISIVE_VOTES} decisive votes: collect more ballots before drawing conclusions.`;
     case 'clustered':
+      if (judge && r.items.length >= 5) return 'Several judge runs read the same questions; the interval also resamples questions and runs and keeps the wider result.';
       return r.items.length >= 5
         ? 'Several people judged the same questions; the interval also resamples questions and voters and keeps the wider result.'
         : 'Several people judged the same questions and there are too few questions to resample, so the interval treats every vote as independent and is optimistic.';
@@ -215,7 +224,7 @@ function warningText(code: WarningCode, r: TrialResult): string {
   }
 }
 
-function summarizeRejected(rejected: ParseNotes['rejected']): string {
+export function summarizeRejected(rejected: ParseNotes['rejected']): string {
   if (rejected.length === 0) return '';
   const counts = new Map<string, number>();
   for (const r of rejected) {

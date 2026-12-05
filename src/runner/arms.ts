@@ -28,7 +28,8 @@ export interface Arm {
 
 export interface CreateArmInput {
   spec: string;
-  role: ArmRole;
+  /** The flag the arm came from (--treatment, --placebo or --judge); used in error messages. */
+  role: ArmRole | 'judge';
   options?: ArmOptions;
   env: Record<string, string | undefined>;
   cwd: string;
