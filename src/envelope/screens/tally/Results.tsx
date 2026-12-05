@@ -58,10 +58,10 @@ function Info({ children }: { children: string }) {
 }
 
 export function Results({ trial, counted }: { trial: Trial; counted: Counted }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const r = counted.result;
   const v = verdictText(t, trial, r);
-  const share = buildShareText(t, lang, trial, r);
+  const share = buildShareText(t, trial, r);
   const T = trial.treatment.label;
   const P = trial.placebo.label;
 
@@ -241,13 +241,13 @@ function Notes({ r, rejected, duplicates }: { r: TrialResult; rejected: number; 
 }
 
 function UsablePanel({ trial, r }: { trial: Trial; r: TrialResult }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   if (!r.usable) return null;
   const T = trial.treatment.label;
   const P = trial.placebo.label;
   const c = r.costPerUsable;
-  const tCost = c ? moneyRange(t, c.treatment.low, c.treatment.high, trial.currency, lang) : null;
-  const pCost = c ? moneyRange(t, c.placebo.low, c.placebo.high, trial.currency, lang) : null;
+  const tCost = c ? moneyRange(t, c.treatment.low, c.treatment.high, trial.currency) : null;
+  const pCost = c ? moneyRange(t, c.placebo.low, c.placebo.high, trial.currency) : null;
   const facts = [
     ...(r.costMultiple !== null
       ? [

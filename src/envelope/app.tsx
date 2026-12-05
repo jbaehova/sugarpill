@@ -3,16 +3,15 @@ import Box from '@cloudscape-design/components/box';
 import Flashbar, { type FlashbarProps } from '@cloudscape-design/components/flashbar';
 import { I18nProvider } from '@cloudscape-design/components/i18n';
 import enMessages from '@cloudscape-design/components/i18n/messages/all.en';
-import koMessages from '@cloudscape-design/components/i18n/messages/all.ko';
 import Popover from '@cloudscape-design/components/popover';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Spinner from '@cloudscape-design/components/spinner';
 import TopNavigation from '@cloudscape-design/components/top-navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { sealTrial, verifyTrial } from '../core';
 import type { Trial } from '../core';
 import { demoDraft } from './demo';
-import { detectLang, dicts, LangContext, saveLang, useT, type Lang } from './i18n';
+import { dict, LangContext, useT } from './i18n';
 import { useRoute, type Route } from './route';
 import { CreateScreen } from './screens/Create';
 import { DoneScreen } from './screens/Done';
@@ -20,17 +19,10 @@ import { GuessScreen } from './screens/Guess';
 import { IntroScreen } from './screens/Intro';
 import { TallyScreen } from './screens/Tally';
 import { VoteScreen } from './screens/Vote';
+import { MARK_SMALL } from './logo';
 import { useVoter } from './voter';
 
-/**
- * Two-tone capsule: blue = the real AI, pink = the sugar pill. The SVG needs explicit
- * width/height: without an intrinsic size TopNavigation squeezes the title to "sug…".
- */
-const LOGO =
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><g transform="rotate(-45 16 16)"><clipPath id="c"><rect x="3" y="10" width="26" height="12" rx="6"/></clipPath><g clip-path="url(#c)"><rect x="3" y="10" width="13" height="12" fill="#0972d3"/><rect x="16" y="10" width="13" height="12" fill="#f472b6"/></g><rect x="3" y="10" width="26" height="12" rx="6" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.2"/></g></svg>`,
-  );
+const CTX = { t: dict };
 
 interface AppProps {
   embedded: Trial | null;
@@ -40,22 +32,6 @@ interface AppProps {
 }
 
 export function App({ embedded, embeddedError, demo, getBlankTemplate }: AppProps) {
-  const [lang, setLangState] = useState<Lang>(detectLang);
-  const ctx = useMemo(
-    () => ({
-      lang,
-      t: dicts[lang],
-      setLang: (l: Lang) => {
-        saveLang(l);
-        setLangState(l);
-      },
-    }),
-    [lang],
-  );
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
-
   const [trial, setTrial] = useState<Trial | null>(embedded);
   const [tampered, setTampered] = useState(false);
   const [isDemo, setIsDemo] = useState(false);
@@ -89,8 +65,8 @@ export function App({ embedded, embeddedError, demo, getBlankTemplate }: AppProp
   const route: Route = trial ? (hashRoute ?? 'intro') : hashRoute === 'create' || !demo ? 'create' : 'intro';
 
   return (
-    <I18nProvider locale={lang} messages={[enMessages, koMessages]}>
-      <LangContext.Provider value={ctx}>
+    <I18nProvider locale="en" messages={[enMessages]}>
+      <LangContext.Provider value={CTX}>
         <div id="top-nav" style={{ position: 'sticky', top: 0, zIndex: 1002 }}>
           <TopNav hasTrial={!!trial} />
         </div>
@@ -137,7 +113,7 @@ function TrialRoutes({ trial, route }: { trial: Trial; route: Route }) {
 }
 
 function TopNav({ hasTrial }: { hasTrial: boolean }) {
-  const { t, lang, setLang } = useT();
+  const { t } = useT();
   const utilities = [
     ...(hasTrial
       ? [
@@ -146,20 +122,13 @@ function TopNav({ hasTrial }: { hasTrial: boolean }) {
         ]
       : []),
     { type: 'button' as const, text: t.common.navCreate, href: '#create' },
-    {
-      type: 'button' as const,
-      iconName: 'globe' as const,
-      text: t.common.langToggle,
-      ariaLabel: t.common.langToggleAria,
-      onClick: () => setLang(lang === 'ko' ? 'en' : 'ko'),
-    },
   ];
   return (
     <TopNavigation
       identity={{
         href: hasTrial ? '#intro' : '#create',
         title: t.common.brand,
-        logo: { src: LOGO, alt: '' },
+        logo: { src: MARK_SMALL, alt: '' },
       }}
       utilities={utilities}
     />

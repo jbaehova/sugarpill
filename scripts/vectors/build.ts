@@ -656,8 +656,6 @@ function tellsVectors(): Vector[] {
     ['citations: Sec. abbreviation', feature('See sec. 3')],
     ['citations: § sign', feature('Per § 4 of the contract')],
     ['citations: according to the', feature('According to the handbook, yes')],
-    ['citations: Korean article (제12조)', feature('취업규칙 제 12 조에 따라')],
-    ['citations: Korean source (출처：)', feature('출처： 인사팀 공지')],
     ['links: https', feature('See https://intranet.example/policy')],
     ['links: www', feature('Go to www.example.com')],
     ['self-reference: as an AI', feature('As an AI, I cannot say')],
@@ -667,7 +665,6 @@ function tellsVectors(): Vector[] {
     ['self-reference: documents provided', feature('The documents you provided do not say')],
     ['self-reference: product name (GPT-4)', feature('GPT-4 says so')],
     ['self-reference: product names are case-sensitive', feature('chatgpt and gemini said so')],
-    ['self-reference: Korean (AI 어시스턴트, 제공된 문서)', feature('저는 AI 어시스턴트로서 제공된 문서만 봅니다')],
     // Every answer below is 21 characters, so only the link share differs.
     [
       'share gap 2/5 - 0/5 = 0.4 is a tell',

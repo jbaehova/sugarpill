@@ -22,8 +22,6 @@ const FEATURES: { code: FeatureCode; patterns: RegExp[] }[] = [
       /\b(?:section|sec\.|article|clause|chapter|policy)\s*\d+(?:\.\d+)*/i,
       /§\s*\d/,
       /\baccording to (?:the|our|your)\b/i,
-      /제\s*\d+\s*조/, // 제12조
-      /출처\s*[:：]/,
     ],
   },
   {
@@ -38,8 +36,6 @@ const FEATURES: { code: FeatureCode; patterns: RegExp[] }[] = [
       /\bI (?:don't|do not|can't|cannot|couldn't|could not) (?:have access|access|find)\b/i,
       /\b(?:documents?|knowledge base|sources?|files?) (?:I have|I can|available to me|you provided|provided to me)\b/i,
       /\b(?:ChatGPT|GPT-\d|Claude|Gemini|Llama|Copilot|Mistral)\b/,
-      /AI\s*(?:어시스턴트|모델)/,
-      /(?:제공된|참고한|검색된|등록된)\s*(?:문서|자료)/,
     ],
   },
 ];
