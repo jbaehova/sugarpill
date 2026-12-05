@@ -1,0 +1,24 @@
+Acme offers **16 weeks of fully paid parental leave** to all parents, including adoptive and foster parents (Employee Handbook, section 4.2). You become eligible after 3 months of employment. The leave can be taken in up to two blocks within 12 months of the birth or placement. Tell your manager and People Ops at least 4 weeks before you plan to start.
+---
+Yes, up to **5 unused vacation days** carry over to the next year. Carried-over days must be used by **March 31**, otherwise they expire. Days beyond the 5-day limit are not paid out (Handbook, section 5.1).
+---
+Submit your expense report within **30 days of the last day of the trip** in the Acme Expenses portal. Attach itemized receipts for anything over $25. Reports submitted after 30 days need your director's approval, and after 90 days they are not reimbursed.
+---
+Laptop requests are handled under the Hardware Lifecycle Standard (IT-STD-07). Standard-issue laptops are refreshed every 36 months. To request a replacement outside the refresh cycle, first confirm with your manager that the request is justified by a business need, then open a ticket in the IT Service Desk under "Hardware > End-user devices > Laptop > Non-standard refresh", attach the asset tag of your current device, and indicate the cost center. Requests are reviewed weekly by the IT asset committee. Note that the 2023 version of this standard required a separate procurement form, which is no longer used.
+---
+The daily meal allowance is **$60 per day**.
+---
+For remote work from another country for more than 14 days, you need approval from **your manager and People Ops**. People Ops then checks tax and immigration rules with Legal. Submit the request in the HR portal at least **30 days before** you travel. Some countries are not allowed at all; People Ops keeps the current list.
+---
+I couldn't find information about VPN password resets in the documents I have access to.
+---
+Yes. The **Home Office Stipend** covers ergonomic furniture, including chairs, up to **$300 every 3 years**. Buy the chair yourself and submit the receipt in the Acme Expenses portal under the "Home office" category.
+---
+Don't click any links or enter your password. This is very likely phishing. Report it with the **Report phishing** button in your mail client, or forward it to security@acme.example and then delete it. If you already entered your password, change it right away and tell the Security team.
+---
+Dear [Vendor name],
+
+Thank you for your meeting request. Per Acme's Vendor Engagement Policy (VP-12), all new vendor meetings must be scheduled through the Procurement team after an approved business need has been documented. As no such need has been registered at this time, I am unable to accept a meeting next week.
+
+Kind regards,
+[Your name]

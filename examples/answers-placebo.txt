@@ -1,0 +1,24 @@
+I don't have access to Acme's specific policies, so I can't tell you the exact number of weeks. Parental leave varies a lot by company and country. Check your employee handbook or ask HR. They can also tell you about eligibility and how to apply.
+---
+It depends on Acme's vacation policy. Many companies let you carry over a limited number of days, sometimes with an expiry date, while others use a "use it or lose it" rule. Your HR team or the employee handbook will have the exact rule.
+---
+Many companies ask for expense reports within 30 to 60 days after a trip. Check Acme's travel and expense policy for the exact deadline, and submit as soon as you can with all your receipts.
+---
+Usually you ask the IT helpdesk: open a ticket or send them an email explaining why you need a new laptop. Your manager may need to approve it.
+---
+It usually depends on the country you travel to. Many companies use fixed per-diem rates per country, often based on government rates. Check Acme's travel policy or ask the travel team for the rate for your destination.
+---
+This usually needs approval from your manager and HR. Working from another country can have tax and immigration consequences, so HR or Legal may need to review it. Ask HR well before you travel.
+---
+Most companies let you reset a VPN password through a self-service password portal, often the same one you use for your main work account. If you can't find it, contact the IT helpdesk. They can reset it after verifying your identity.
+---
+Possibly. Some companies offer a home office stipend or reimburse ergonomic equipment, but it depends on the policy. Check with HR or your manager before you buy.
+---
+Don't click any links and don't enter your login details. It's probably a phishing attempt. Report it to your IT or security team using your company's reporting process, then delete it. If you already entered your password, change it immediately and let IT know.
+---
+Hi [Name],
+
+Thanks for reaching out. Next week doesn't work for me, unfortunately. I'll get back to you if a meeting makes sense later on.
+
+Best regards,
+[Your name]

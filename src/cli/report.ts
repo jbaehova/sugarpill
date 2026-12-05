@@ -23,7 +23,7 @@ export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes): s
   const rows: [string, string][] = [];
   if (r.winRate !== null && r.effectPts !== null) {
     const sign = r.effectPts > 0 ? '+' : r.effectPts < 0 ? '−' : '±';
-    rows.push(['Effect', `${sign}${Math.abs(r.effectPts).toFixed(1)} %p   ${T} picked in ${pct(r.winRate)} of decisive votes`]);
+    rows.push(['Effect', `${sign}${Math.abs(r.effectPts).toFixed(1)} pts   ${T} picked in ${pct(r.winRate)} of decisive votes`]);
   }
   if (r.ci) {
     const method = r.ci.method === 'cluster-bootstrap' ? 'resampling questions' : 'exact binomial';
@@ -120,8 +120,8 @@ function warningText(code: WarningCode, r: TrialResult): string {
     case 'few-votes':
       return `Fewer than ${MIN_DECISIVE_VOTES} decisive votes: collect more ballots before drawing conclusions.`;
     case 'clustered':
-      return r.ci?.method === 'cluster-bootstrap'
-        ? 'Several people judged the same questions; the interval accounts for this by resampling questions.'
+      return r.items.length >= 5
+        ? 'Several people judged the same questions; the interval also checks this by resampling questions and keeps the wider result.'
         : 'Several people judged the same questions and there are too few questions to resample, so the interval treats every vote as independent and is optimistic.';
     case 'many-neither':
       return `${pct(r.neitherRate)} of votes said neither answer was usable.`;
