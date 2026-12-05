@@ -1,11 +1,12 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { injectTrial, sealTrial } from '../core';
+import { detectTells, injectTrial, sealTrial } from '../core';
 import type { ArmInfo, RevealMode, TrialDraft, TrialDraftItem } from '../core';
 import { AnswerCache, createArm, median, readList, runArm } from '../runner';
 import type { AnswerResult, Arm, ArmOptions, ArmRole } from '../runner';
 import { type CliIO, UsageError, parseIntFlag, parseNumberFlag } from './io';
+import { blindingRisksBlock } from './tells';
 import { loadTemplate } from './template';
 
 export const SEAL_HELP = `Usage: sugarpill seal --questions <file> --treatment <arm> --placebo <arm> [options]
@@ -193,6 +194,10 @@ export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
   };
   if (prediction !== undefined) draft.prediction = prediction;
 
+  // Style differences can unblind voters; warn before sealing, never fail.
+  const risks = blindingRisksBlock(detectTells(items), labels.treatment, labels.placebo);
+  if (risks.length > 0) io.stderr(`\n${risks.join('\n')}\n`);
+
   const template = await loadTemplate(io.env, io.cwd);
   const { trial, revealCode } = await sealTrial(draft);
   const html = injectTrial(template, trial);
@@ -221,7 +226,7 @@ export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
   out.push('');
   out.push('Next');
   out.push(`  1. Send ${shown(outPath)} to people who use this AI. You have seen the answers, so don't vote yourself.`);
-  out.push('  2. They open it in a browser, pick the answer they would actually use, and send back their ballot line (SP1.…).');
+  out.push('  2. They open it in a browser, pick the answer they would actually use, and send back their ballot line (it starts with SP).');
   out.push(
     `  3. Save the ballot lines (or the whole chat) to a file and run:\n       sugarpill tally ${shown(outPath)} ballots.txt${revealCode ? ' --code <reveal code>' : ''}\n     or open the envelope and use its Tally screen.`,
   );

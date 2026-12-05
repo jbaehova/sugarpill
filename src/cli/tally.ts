@@ -7,7 +7,7 @@ import { formatReport } from './report';
 
 export const TALLY_HELP = `Usage: sugarpill tally <envelope.html | trial.json> [ballot files…] [options]
 
-Count the ballot lines (SP1.…) and say whether your AI beats the sugar pill.
+Count the ballot lines (SP1.… / SP2.…) and say whether your AI beats the sugar pill.
 Ballot files can be anything that contains the codes, e.g. a whole exported chat.
 With no ballot files, ballots are read from stdin.
 

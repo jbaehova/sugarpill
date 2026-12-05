@@ -1,6 +1,9 @@
 import {
+  E_THRESHOLD,
   MIN_DECISIVE_VOTES,
+  MIN_GUESSES,
   type Ballot,
+  type BlindingResult,
   type Choice,
   type ConfidenceInterval,
   type ItemResult,
@@ -9,9 +12,11 @@ import {
   type Side,
   type Trial,
   type TrialResult,
+  type UsableRange,
   type Verdict,
   type WarningCode,
 } from './types';
+import { detectTells } from './tells';
 import { mulberry32 } from './util';
 
 const BOOTSTRAP_RESAMPLES = 2000;
@@ -24,17 +29,23 @@ export function outcomeOf(choice: Choice, treatmentSide: Side): Outcome {
 }
 
 /**
- * Aggregate ballots into results. Ballots whose length differs from the
- * item count are ignored. Verdict: 'not-enough' if decisive < MIN_DECISIVE_VOTES;
- * otherwise 'treatment' if ci.low > 0.5, 'placebo' if ci.high < 0.5, else 'cant-tell'.
- * ci = the wider of the exact (Clopper-Pearson) 95% interval and an item-level
- * cluster bootstrap 95%
- * (2000 resamples, RNG seeded from the fingerprint so results are reproducible;
- * bootstrap only when items >= 5 and ballots >= 2).
+ * Aggregate ballots into results. Ballots whose length differs from the item count are ignored.
+ *
+ * Interval: the wider of
+ *   - an anytime-valid 95% confidence sequence (stays valid however often results are checked), and
+ *   - a two-way bootstrap 95% interval resampling questions AND voters (2000 resamples, RNG seeded
+ *     from the fingerprint so results are reproducible; only when items >= 5 and ballots >= 2).
+ * Verdict: 'not-enough' if decisive < MIN_DECISIVE_VOTES; otherwise 'treatment' if ci.low > 0.5,
+ * 'placebo' if ci.high < 0.5, else 'cant-tell'.
  */
 export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialResult {
   const n = trial.items.length;
   const valid = ballots.filter((b) => b.choices.length === n);
+
+  // outcomes[v][i]: what voter v's choice on item i means for the arms.
+  const outcomes: (Outcome | null)[][] = valid.map((b) =>
+    b.choices.map((c, i) => (c === null ? null : outcomeOf(c, mapping.treatment[i]!))),
+  );
 
   const items: ItemResult[] = trial.items.map((item) => ({
     itemId: item.id,
@@ -44,15 +55,16 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
     tie: 0,
     neither: 0,
     winner: 'tie',
+    clear: false,
   }));
-  for (const ballot of valid) {
-    ballot.choices.forEach((choice, i) => {
-      if (choice === null) return;
-      items[i]![outcomeOf(choice, mapping.treatment[i]!)]++;
+  for (const row of outcomes) {
+    row.forEach((o, i) => {
+      if (o) items[i]![o]++;
     });
   }
   for (const item of items) {
     item.winner = item.treatment > item.placebo ? 'treatment' : item.placebo > item.treatment ? 'placebo' : 'tie';
+    item.clear = eValue(item.treatment, item.treatment + item.placebo) >= E_THRESHOLD;
   }
 
   const votes = { treatment: 0, placebo: 0, tie: 0, neither: 0, total: 0 };
@@ -68,14 +80,15 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
   let winRate: number | null = null;
   let ci: ConfidenceInterval | null = null;
   let pValue: number | null = null;
+  let e: number | null = null;
   if (decisive > 0) {
     winRate = votes.treatment / decisive;
-    pValue = signTestP(votes.treatment, decisive);
-    const w = exactInterval(votes.treatment, decisive);
-    ci = { ...w, method: 'exact' };
+    e = eValue(votes.treatment, decisive);
+    pValue = Math.min(1, 1 / e);
+    ci = { ...anytimeInterval(votes.treatment, decisive), method: 'anytime' };
     if (n >= 5 && valid.length >= 2) {
-      const boot = clusterBootstrap(items, seedFrom(trial.fingerprint));
-      if (boot && boot.high - boot.low > w.high - w.low) ci = { ...boot, method: 'cluster-bootstrap' };
+      const boot = twoWayBootstrap(outcomes, seedFrom(trial.fingerprint));
+      if (boot && boot.high - boot.low > ci.high - ci.low) ci = { ...boot, method: 'two-way-bootstrap' };
     }
   }
 
@@ -87,8 +100,19 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
   const itemsWon = { treatment: 0, placebo: 0, tie: 0 };
   for (const item of items) itemsWon[item.winner]++;
 
+  const usable = usableRanges(votes);
+  const blinding = blindingOf(valid, mapping);
+  const tells = detectTells(
+    trial.items.map((item, i) => {
+      const side = mapping.treatment[i]!;
+      return { treatment: item.answers[side], placebo: item.answers[side === 'A' ? 'B' : 'A'] };
+    }),
+  );
+
   const neitherRate = votes.total > 0 ? votes.neither / votes.total : 0;
   const warnings: WarningCode[] = [];
+  if (blinding.status === 'broken') warnings.push('unblinded');
+  if (tells.length > 0) warnings.push('style-tells');
   if (decisive < MIN_DECISIVE_VOTES) warnings.push('few-votes');
   if (valid.length >= 2) warnings.push('clustered');
   if (votes.total > 0 && neitherRate >= 0.25) warnings.push('many-neither');
@@ -102,6 +126,7 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
     effectPts: winRate === null ? null : (winRate - 0.5) * 100,
     ci,
     pValue,
+    eValue: e,
     verdict,
     items,
     itemsWon,
@@ -111,30 +136,116 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
     costMultiple: ratio(trial.treatment.costPerAnswer, trial.placebo.costPerAnswer),
     latencyMultiple: ratio(trial.treatment.medianLatencyMs, trial.placebo.medianLatencyMs),
     neitherRate,
+    usable,
+    costPerUsable: costPerUsableOf(trial, usable),
+    blinding,
+    tells,
     warnings,
   };
 }
 
-/** Wilson score interval for k successes out of n (z = 1.96). */
-export function wilson(k: number, n: number, z = 1.96): { low: number; high: number } {
-  if (n <= 0) return { low: 0, high: 1 };
-  const p = k / n;
-  const z2 = z * z;
-  const denom = 1 + z2 / n;
-  const center = (p + z2 / (2 * n)) / denom;
-  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom;
-  return { low: Math.max(0, center - half), high: Math.min(1, center + half) };
+/**
+ * Usable share per arm. A pick means the picked answer is usable (otherwise the voter would
+ * have chosen "neither"); "both fine" means both are; "neither" means neither is. The losing
+ * answer of a pick is unknown, which is what makes this a range.
+ */
+function usableRanges(votes: TrialResult['votes']): TrialResult['usable'] {
+  if (votes.total === 0) return null;
+  const range = (own: number, other: number): UsableRange => ({
+    low: (own + votes.tie) / votes.total,
+    high: (own + votes.tie + other) / votes.total,
+  });
+  return { treatment: range(votes.treatment, votes.placebo), placebo: range(votes.placebo, votes.treatment) };
+}
+
+function costPerUsableOf(trial: Trial, usable: TrialResult['usable']): TrialResult['costPerUsable'] {
+  const tc = trial.treatment.costPerAnswer;
+  const pc = trial.placebo.costPerAnswer;
+  if (!usable || tc === undefined || pc === undefined) return null;
+  const arm = (cost: number, u: UsableRange) => ({
+    low: u.high > 0 ? cost / u.high : Infinity,
+    high: u.low > 0 ? cost / u.low : null,
+  });
+  return { treatment: arm(tc, usable.treatment), placebo: arm(pc, usable.placebo) };
+}
+
+/** Bang-style blinding check from the voters' guesses of which side was the treatment. */
+function blindingOf(ballots: Ballot[], mapping: Mapping): BlindingResult {
+  let correct = 0;
+  let incorrect = 0;
+  let unsure = 0;
+  for (const ballot of ballots) {
+    ballot.guesses?.forEach((g, i) => {
+      if (g === null || g === undefined) return;
+      if (g === 'unsure') unsure++;
+      else if (g === mapping.treatment[i]) correct++;
+      else incorrect++;
+    });
+  }
+  const named = correct + incorrect;
+  const total = named + unsure;
+  const accuracyCi = named > 0 ? exactInterval(correct, named) : null;
+  const status: BlindingResult['status'] =
+    accuracyCi && accuracyCi.low > 0.5 ? 'broken' : total >= MIN_GUESSES ? 'held' : 'too-few';
+  return {
+    named,
+    correct,
+    incorrect,
+    unsure,
+    index: total > 0 ? (correct - incorrect) / total : null,
+    accuracy: named > 0 ? correct / named : null,
+    accuracyCi,
+    status,
+  };
 }
 
 /**
- * Exact (Clopper-Pearson) 95% interval for k successes out of n. It excludes 0.5
- * exactly when the two-sided sign test gives p < 0.05, so verdict and p-value agree.
+ * Mixture e-value against p = 0.5 after k wins in n decisive votes, with a uniform prior
+ * on the win rate: 2^n * B(k + 1, n - k + 1). A nonnegative martingale under "no preference",
+ * so P(it ever reaches 20) <= 5% however often it is checked (Ville's inequality).
+ */
+export function eValue(k: number, n: number): number {
+  if (n <= 0) return 1;
+  const lnFact = logFactorials(n + 1);
+  return Math.exp(lnFact[k]! + lnFact[n - k]! - lnFact[n + 1]! + n * Math.LN2);
+}
+
+/**
+ * Anytime-valid 95% confidence sequence for the win rate after k wins in n decisive votes
+ * (beta-binomial mixture with a uniform prior). Wider than a fixed-n interval, but stays
+ * valid however often results are checked. Excludes 0.5 exactly when eValue(k, n) >= 1/alpha.
+ */
+export function anytimeInterval(k: number, n: number, alpha = 0.05): { low: number; high: number } {
+  if (n <= 0) return { low: 0, high: 1 };
+  const lnFact = logFactorials(n + 1);
+  const logB = lnFact[k]! + lnFact[n - k]! - lnFact[n + 1]!;
+  const limit = Math.log(1 / alpha);
+  // log E_p = logB - [k log p + (n - k) log(1 - p)]: convex in p, below 0 at p = k / n.
+  const logE = (p: number) => logB - (k * Math.log(p) + (n - k) * Math.log1p(-p));
+  const pHat = k / n;
+  // Bisect between a point inside the sequence (pHat) and a point outside it (0 or 1).
+  const boundary = (inside: number, outside: number) => {
+    for (let iter = 0; iter < 60; iter++) {
+      const mid = (inside + outside) / 2;
+      if (logE(mid) < limit) inside = mid;
+      else outside = mid;
+    }
+    return (inside + outside) / 2;
+  };
+  return {
+    low: k === 0 ? 0 : boundary(pHat, 0),
+    high: k === n ? 1 : boundary(pHat, 1),
+  };
+}
+
+/**
+ * Exact (Clopper-Pearson) 95% interval for k successes out of n. It excludes 0.5 exactly
+ * when the two-sided sign test gives p < 0.05. Used for the blinding check.
  */
 export function exactInterval(k: number, n: number, alpha = 0.05): { low: number; high: number } {
   if (n <= 0) return { low: 0, high: 1 };
   const lnFact = logFactorials(n);
   const lnC = (i: number) => lnFact[n]! - lnFact[i]! - lnFact[n - i]!;
-  // P(X >= k) and P(X <= k) for success probability p.
   const upperTail = (p: number) => {
     let sum = 0;
     for (let i = k; i <= n; i++) sum += Math.exp(lnC(i) + i * Math.log(p) + (n - i) * Math.log1p(-p));
@@ -145,7 +256,6 @@ export function exactInterval(k: number, n: number, alpha = 0.05): { low: number
     for (let i = 0; i <= k; i++) sum += Math.exp(lnC(i) + i * Math.log(p) + (n - i) * Math.log1p(-p));
     return sum;
   };
-  // Bisection on monotone tails: upperTail rises with p, lowerTail falls with p.
   const solve = (f: (p: number) => number, rising: boolean) => {
     let lo = 0;
     let hi = 1;
@@ -162,7 +272,18 @@ export function exactInterval(k: number, n: number, alpha = 0.05): { low: number
   };
 }
 
-/** Two-sided exact binomial (sign) test p-value, p = 0.5. */
+/** Wilson score interval for k successes out of n (z = 1.96). Kept for library users. */
+export function wilson(k: number, n: number, z = 1.96): { low: number; high: number } {
+  if (n <= 0) return { low: 0, high: 1 };
+  const p = k / n;
+  const z2 = z * z;
+  const denom = 1 + z2 / n;
+  const center = (p + z2 / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom;
+  return { low: Math.max(0, center - half), high: Math.min(1, center + half) };
+}
+
+/** Two-sided exact binomial (sign) test p-value, p = 0.5 (fixed sample size). */
 export function signTestP(k: number, n: number): number {
   if (n <= 0) return 1;
   const lnFact = logFactorials(n);
@@ -173,17 +294,36 @@ export function signTestP(k: number, n: number): number {
   return Math.min(1, 2 * sum);
 }
 
-/** Percentile bootstrap over items (each item keeps all of its votes), 95%. */
-function clusterBootstrap(items: ItemResult[], seed: number): { low: number; high: number } | null {
+/**
+ * Percentile bootstrap resampling voters and items together (95%). Each resample draws
+ * voters and items with replacement and pools every (voter, item) vote they share, so both
+ * a voter's personal leaning and a question's quirks widen the interval.
+ */
+function twoWayBootstrap(outcomes: (Outcome | null)[][], seed: number): { low: number; high: number } | null {
+  const voters = outcomes.length;
+  const n = outcomes[0]?.length ?? 0;
+  if (voters === 0 || n === 0) return null;
+  // Per (voter, item): +1 treatment win, decisive flag.
+  const win = outcomes.map((row) => row.map((o) => (o === 'treatment' ? 1 : 0)));
+  const dec = outcomes.map((row) => row.map((o) => (o === 'treatment' || o === 'placebo' ? 1 : 0)));
   const rand = mulberry32(seed);
+  const itemCount = new Array<number>(n);
   const rates: number[] = [];
   for (let r = 0; r < BOOTSTRAP_RESAMPLES; r++) {
+    itemCount.fill(0);
+    for (let j = 0; j < n; j++) itemCount[Math.floor(rand() * n)]!++;
     let t = 0;
     let d = 0;
-    for (let j = 0; j < items.length; j++) {
-      const item = items[Math.floor(rand() * items.length)]!;
-      t += item.treatment;
-      d += item.treatment + item.placebo;
+    for (let v = 0; v < voters; v++) {
+      const pick = Math.floor(rand() * voters);
+      const w = win[pick]!;
+      const dd = dec[pick]!;
+      for (let i = 0; i < n; i++) {
+        const c = itemCount[i]!;
+        if (c === 0) continue;
+        t += c * w[i]!;
+        d += c * dd[i]!;
+      }
     }
     if (d > 0) rates.push(t / d);
   }

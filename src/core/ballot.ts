@@ -1,22 +1,33 @@
-import type { Ballot, Choice, Mapping } from './types';
+import type { Ballot, Choice, Guess, Mapping } from './types';
 import { fnv1a, randomBase32 } from './util';
 
 const CHOICE_TO_CHAR: Record<Choice, string> = { A: 'a', B: 'b', tie: 't', neither: 'n' };
 const CHAR_TO_CHOICE: Record<string, Choice | null> = { a: 'A', b: 'B', t: 'tie', n: 'neither', '-': null };
-const BALLOT_RE = /SP1\.([0-9a-f]{6})\.([a-z2-7]{4})\.([abtn-]+)\.([0-9a-z]{2})/gi;
+const GUESS_TO_CHAR: Record<Guess, string> = { A: 'a', B: 'b', unsure: 'u' };
+const CHAR_TO_GUESS: Record<string, Guess | null> = { a: 'A', b: 'B', u: 'unsure', '-': null };
+const BALLOT_RE = /SP([12])\.([0-9a-f]{6})\.([a-z2-7]{4})\.([abtn-]+)(?:\.([abu-]+))?\.([0-9a-z]{2})(?![0-9a-z])/gi;
 
 /**
- * Ballot code: "SP1.<fp6>.<voter4>.<choices>.<check2>"
- *   choices: one char per item in canonical order: a=A, b=B, t=tie, n=neither, -=skipped
+ * Ballot codes (both are accepted by parseBallots):
+ *   "SP1.<fp6>.<voter4>.<choices>.<check2>"            no guesses
+ *   "SP2.<fp6>.<voter4>.<choices>.<guesses>.<check2>"  with guesses
+ *   choices: one char per item in canonical order: a=A, b=B, t=tie (both fine), n=neither, -=skipped
+ *   guesses: one char per item: a / b = guessed the treatment was side A / B, u = unsure, - = not asked
  *   check2:  2 chars [0-9a-z] checksum of everything before the last dot
- * Example: SP1.3f9a2c.k7xq.abtnab.x4
+ * encodeBallot emits SP2 whenever `ballot.guesses` is present.
+ * Examples: SP1.3f9a2c.k7xq.abtnab.x4 · SP2.3f9a2c.k7xq.abtnab.-a--u-.q0
  */
 export function encodeBallot(ballot: Ballot): string {
   if (!/^[0-9a-f]{6}$/.test(ballot.fp)) throw new Error('Ballot fp must be 6 lowercase hex chars');
   if (!/^[a-z2-7]{4}$/.test(ballot.voter)) throw new Error('Ballot voter must be 4 chars [a-z2-7]');
   if (ballot.choices.length === 0) throw new Error('Ballot has no choices');
   const choices = ballot.choices.map((c) => (c === null ? '-' : CHOICE_TO_CHAR[c])).join('');
-  const body = `SP1.${ballot.fp}.${ballot.voter}.${choices}`;
+  let body = `SP1.${ballot.fp}.${ballot.voter}.${choices}`;
+  if (ballot.guesses !== undefined) {
+    if (ballot.guesses.length !== ballot.choices.length) throw new Error('Ballot guesses must match its choices');
+    const guesses = ballot.guesses.map((g) => (g === null ? '-' : GUESS_TO_CHAR[g])).join('');
+    body = `SP2.${ballot.fp}.${ballot.voter}.${choices}.${guesses}`;
+  }
   return `${body}.${checksum(body)}`;
 }
 
@@ -37,11 +48,17 @@ export function parseBallots(
 
   for (const match of text.matchAll(BALLOT_RE)) {
     const raw = match[0];
-    const fp = match[1]!.toLowerCase();
-    const voter = match[2]!.toLowerCase();
-    const chars = match[3]!.toLowerCase();
-    const body = `SP1.${fp}.${voter}.${chars}`;
-    if (checksum(body) !== match[4]!.toLowerCase()) {
+    const version = match[1] === '2' ? 2 : 1;
+    const fp = match[2]!.toLowerCase();
+    const voter = match[3]!.toLowerCase();
+    const chars = match[4]!.toLowerCase();
+    const guessChars = match[5]?.toLowerCase();
+    if ((version === 2) !== (guessChars !== undefined) || (guessChars && guessChars.length !== chars.length)) {
+      rejected.push({ raw, reason: 'malformed' });
+      continue;
+    }
+    const body = guessChars ? `SP2.${fp}.${voter}.${chars}.${guessChars}` : `SP1.${fp}.${voter}.${chars}`;
+    if (checksum(body) !== match[6]!.toLowerCase()) {
       rejected.push({ raw, reason: 'checksum' });
       continue;
     }
@@ -57,12 +74,14 @@ export function parseBallots(
       duplicates++;
       byVoter.delete(voter); // re-insert so the last occurrence wins
     }
-    byVoter.set(voter, {
-      version: 1,
+    const ballot: Ballot = {
+      version,
       fp,
       voter,
       choices: Array.from(chars, (ch) => CHAR_TO_CHOICE[ch] ?? null),
-    });
+    };
+    if (guessChars) ballot.guesses = Array.from(guessChars, (ch) => CHAR_TO_GUESS[ch] ?? null);
+    byVoter.set(voter, ballot);
   }
   return { ballots: [...byVoter.values()], rejected, duplicates };
 }
@@ -74,7 +93,7 @@ export function newVoterId(): string {
 
 /**
  * One emoji per item in canonical order.
- * With a mapping: 💊 picked the treatment, 🍬 picked the sugar pill, ⬜ tie, ⬛ neither, ▫️ skipped.
+ * With a mapping: 💊 picked the treatment, 🍬 picked the sugar pill, ⬜ both fine, ⬛ neither, ▫️ skipped.
  * Without a mapping (sealed until the creator reveals): 🔒 for every voted item, ▫️ skipped.
  */
 export function emojiLine(choices: (Choice | null)[], mapping?: Mapping): string {

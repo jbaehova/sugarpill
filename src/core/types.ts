@@ -13,8 +13,15 @@ export const FORMAT_VERSION = 1 as const;
 
 export type Side = 'A' | 'B';
 
-/** A voter's pick for one item. `tie` = about the same, `neither` = both unusable. */
+/**
+ * A voter's pick for one item.
+ * `tie` = both answers are fine (both usable), `neither` = neither answer is usable.
+ * Picking A or B means that answer is usable (otherwise the voter would pick `neither`).
+ */
 export type Choice = 'A' | 'B' | 'tie' | 'neither';
+
+/** After voting, a voter's guess of which side held the treatment, or 'unsure'. */
+export type Guess = Side | 'unsure';
 
 /**
  * immediate: the voter sees which answer was which right after voting
@@ -104,13 +111,19 @@ export interface Mapping {
 }
 
 export interface Ballot {
-  version: 1;
+  /** 1 = "SP1." codes (no guesses), 2 = "SP2." codes (with guesses). */
+  version: 1 | 2;
   /** First 6 hex chars of the trial fingerprint. */
   fp: string;
   /** Random voter id, 4 chars [a-z2-7]; used to drop duplicate pastes. */
   voter: string;
   /** One entry per trial item, in canonical item order. null = skipped. */
   choices: (Choice | null)[];
+  /**
+   * Blinding check (version 2): one entry per item in canonical order; null = not asked.
+   * Voters are asked on up to GUESS_ITEMS items, after they finished voting.
+   */
+  guesses?: (Guess | null)[];
 }
 
 export type Outcome = 'treatment' | 'placebo' | 'tie' | 'neither';
@@ -124,14 +137,72 @@ export interface ItemResult {
   neither: number;
   /** Majority among decisive votes; 'tie' when equal (including 0-0). */
   winner: 'treatment' | 'placebo' | 'tie';
+  /**
+   * True when this item's own votes are strong evidence (anytime-valid e-value >= 20).
+   * With few votes per item this is usually false: show the winner as "too close to call".
+   */
+  clear: boolean;
 }
 
 export interface ConfidenceInterval {
   /** Bounds on the treatment win rate among decisive votes, 0..1. */
   low: number;
   high: number;
-  /** exact = Clopper-Pearson (agrees with the sign test); cluster-bootstrap = resampling questions. */
-  method: 'exact' | 'cluster-bootstrap';
+  /**
+   * anytime = anytime-valid 95% confidence sequence (stays valid however often results are checked);
+   * two-way-bootstrap = resampling both questions and voters (accounts for voters' personal leanings).
+   */
+  method: 'anytime' | 'two-way-bootstrap';
+}
+
+/** A style difference that can let voters tell the two arms apart. */
+export type TellCode =
+  /** Answer length differs a lot (median characters). */
+  | 'length'
+  /** Markdown lists, bold, headings, tables or code in one arm far more often. */
+  | 'formatting'
+  /** Source references ("[1]", "section 5.1", "according to the handbook"). */
+  | 'citations'
+  /** URLs. */
+  | 'links'
+  /** The system talks about itself or its documents ("as an AI", "in the documents I have"). */
+  | 'self-reference';
+
+export interface Tell {
+  code: TellCode;
+  /** For 'length': median answer length in characters. Otherwise: share of answers (0..1) with the feature. */
+  treatment: number;
+  placebo: number;
+}
+
+export interface BlindingResult {
+  /** Guesses that named a side (correct + incorrect). */
+  named: number;
+  correct: number;
+  incorrect: number;
+  unsure: number;
+  /**
+   * Bang-style blinding index: (correct - incorrect) / (named + unsure), -1..1.
+   * 0 = voters could not tell, 1 = every voter knew. null when nobody guessed.
+   */
+  index: number | null;
+  /** correct / named, with an exact 95% interval. null when named === 0. */
+  accuracy: number | null;
+  accuracyCi: { low: number; high: number } | null;
+  /**
+   * broken:  accuracy interval entirely above 50% — voters could tell which was which.
+   * held:    at least MIN_GUESSES guesses and no evidence that voters could tell.
+   * too-few: fewer than MIN_GUESSES guesses.
+   */
+  status: 'broken' | 'held' | 'too-few';
+}
+
+/** Share of answers each arm got that voters marked usable, as bounds (0..1). */
+export interface UsableRange {
+  /** Counting only answers known to be usable (picked, or "both fine"). */
+  low: number;
+  /** Also counting the answer that lost a pick, whose usability is unknown. */
+  high: number;
 }
 
 export type Verdict =
@@ -145,6 +216,10 @@ export type Verdict =
   | 'not-enough';
 
 export type WarningCode =
+  /** Voters could tell which answer was which: preferences may reflect expectations. */
+  | 'unblinded'
+  /** The two arms differ in style in ways that can give them away (see `tells`). */
+  | 'style-tells'
   /** Fewer than MIN_DECISIVE_VOTES decisive votes. */
   | 'few-votes'
   /** Several voters judged the same items; CI accounts for this via item-level bootstrap. */
@@ -166,8 +241,13 @@ export interface TrialResult {
   effectPts: number | null;
   /** The interval the verdict is based on (the more conservative one). */
   ci: ConfidenceInterval | null;
-  /** Two-sided exact sign test on treatment vs placebo votes (treats votes as independent). */
+  /**
+   * Anytime-valid p-value for "no preference" (= min(1, 1 / eValue)); valid however
+   * often the results are checked. Treats votes as independent.
+   */
   pValue: number | null;
+  /** Mixture e-value against "no preference" (uniform prior on the win rate). */
+  eValue: number | null;
   verdict: Verdict;
   items: ItemResult[];
   itemsWon: { treatment: number; placebo: number; tie: number };
@@ -179,7 +259,25 @@ export interface TrialResult {
   latencyMultiple: number | null;
   /** neither / total votes, 0..1 (0 when total === 0). */
   neitherRate: number;
+  /** Usable-answer share per arm, from picks + "both fine" + "neither usable". null when no votes. */
+  usable: { treatment: UsableRange; placebo: UsableRange } | null;
+  /**
+   * Cost of one usable answer per arm (costPerAnswer / usable share), as a range.
+   * low uses usable.high, high uses usable.low. null when costs are missing or no votes.
+   */
+  costPerUsable: {
+    treatment: { low: number; high: number | null };
+    placebo: { low: number; high: number | null };
+  } | null;
+  blinding: BlindingResult;
+  tells: Tell[];
   warnings: WarningCode[];
 }
 
 export const MIN_DECISIVE_VOTES = 10;
+/** Blinding is judged only with at least this many guesses. */
+export const MIN_GUESSES = 10;
+/** How many items each voter is asked to guess on after voting. */
+export const GUESS_ITEMS = 3;
+/** e-value threshold for 95% anytime-valid evidence (1 / 0.05). */
+export const E_THRESHOLD = 20;
