@@ -28,12 +28,23 @@ interface AppProps {
   embeddedError: string | null;
   demo: boolean;
   getBlankTemplate: () => string;
+  /** SHA-256 of this file's code (see envelopeCodeHash); null in the dev server. */
+  codeHash: Promise<string | null>;
 }
 
-export function App({ embedded, embeddedError, demo, getBlankTemplate }: AppProps) {
+export function App({ embedded, embeddedError, demo, getBlankTemplate, codeHash }: AppProps) {
   const [trial, setTrial] = useState<Trial | null>(embedded);
   const [tampered, setTampered] = useState(false);
   const [isDemo, setIsDemo] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void codeHash.then((h) => live && setCode(h));
+    return () => {
+      live = false;
+    };
+  }, [codeHash]);
 
   useEffect(() => {
     if (!demo) return;
@@ -82,7 +93,7 @@ export function App({ embedded, embeddedError, demo, getBlankTemplate }: AppProp
             ) : (
               <CreateScreen getBlankTemplate={getBlankTemplate} canDemo={!embedded && !embeddedError} />
             )}
-            <Footer trial={trial} isDemo={isDemo} />
+            <Footer trial={trial} isDemo={isDemo} code={code} />
           </SpaceBetween>
         </main>
       </LangContext.Provider>
@@ -152,7 +163,7 @@ function Notices({ tampered, error }: { tampered: boolean; error: string | null 
   );
 }
 
-function Footer({ trial, isDemo }: { trial: Trial | null; isDemo: boolean }) {
+function Footer({ trial, isDemo, code }: { trial: Trial | null; isDemo: boolean; code: string | null }) {
   const { t } = useT();
   return (
     <footer className="sp-foot">
@@ -164,6 +175,16 @@ function Footer({ trial, isDemo }: { trial: Trial | null; isDemo: boolean }) {
                 {t.common.fingerprint}{' '}
                 <Box variant="code" fontSize="body-s" display="inline">
                   #{trial.fingerprint.slice(0, 8)}
+                </Box>
+              </Box>
+            </Popover>
+          )}
+          {code && (
+            <Popover content={t.common.codeHelp} dismissButton={false} triggerType="text">
+              <Box color="text-body-secondary" fontSize="body-s" data-testid="code-hash" data-hash={code}>
+                {t.common.code}{' '}
+                <Box variant="code" fontSize="body-s" display="inline">
+                  #{code.slice(0, 8)}
                 </Box>
               </Box>
             </Popover>

@@ -61,6 +61,15 @@ export const en = {
   badPrediction: (n: number) => `Enter a whole number from 0 to ${n}.`,
   fixErrors: 'Fix the highlighted fields, then seal again.',
 
+  // Planning: how big a preference this many questions can show
+  planVoters: [5, 8, 12] as const,
+  planHeader: (n: number, parts: { voters: number; share: string | null }[]) =>
+    `With ${n} questions, a verdict needs at least this share of the decisive votes for one side: ` +
+    parts.map((p) => `${p.voters} voters, ${p.share ?? 'out of reach'}`).join('; ') +
+    '.',
+  planBody:
+    'Smaller preferences need more questions or voters. Trials work best with 10 to 30 real questions. These are lower bounds: votes by the same people on the same questions can need more.',
+
   // Blinding risks (tells)
   tellsHeader: 'Voters may be able to tell the two AIs apart',
   tellsIntro:

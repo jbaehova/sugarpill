@@ -10,6 +10,9 @@ export const en = {
   badTrial: (msg: string) => `This file holds a trial that could not be read: ${msg}`,
   fingerprint: 'Trial',
   fingerprintHelp: 'The fingerprint changes if anyone edits the trial. Ballots carry part of it.',
+  code: 'Code',
+  codeHelp:
+    'A fingerprint of the program inside this file. It is the same for every trial made with the same version of sugarpill. Compare it with sugarpill-envelope.code.txt on the sugarpill website, or run "sugarpill verify" on the file.',
   demoBadge: 'demo',
   footer: 'Everything runs in this file. Nothing is uploaded.',
   loading: 'Loading…',

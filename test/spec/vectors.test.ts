@@ -178,7 +178,7 @@ const RUNNERS: Record<string, (input: any) => unknown> = {
     return unknownOp(input);
   },
 
-  tally: (input) => tally(input.trial, input.mapping, input.ballots),
+  tally: (input) => tally(input.trial, input.mapping, input.ballots, input.options),
 
   judge: (input) => {
     switch (input.op) {

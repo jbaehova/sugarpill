@@ -87,10 +87,16 @@ test('the landing page is one plain page that opens a blank envelope', async ({ 
     }
   }
 
-  // The blank envelope opens on the create screen.
+  // The page names the blank envelope's code hash, which is published next to it.
+  const code = (await (await request.get(new URL('sugarpill-envelope.code.txt', base).href)).text()).trim();
+  expect(code).toMatch(/^[0-9a-f]{64}$/);
+  await expect(page.getByTestId('envelope-code')).toHaveText(`#${code.slice(0, 8)}`);
+
+  // The blank envelope opens on the create screen and shows the same code.
   await page.getByTestId('open-blank').click();
   await expect(page).toHaveURL(/sugarpill-envelope\.html#create$/);
   await expect(page.getByTestId('screen-create')).toBeVisible();
+  expect(await page.getByTestId('code-hash').getAttribute('data-hash')).toBe(code);
 
   await context.close();
   expect(problems, 'no requests outside the site, no HTTP errors, no console or page errors').toEqual([]);

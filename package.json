@@ -16,13 +16,15 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/clean-dist.mjs",
     "build": "npm run build:envelope && npm run build:cli && npm run build:types",
     "build:envelope": "vite build",
     "build:cli": "tsup",

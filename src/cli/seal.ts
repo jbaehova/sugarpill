@@ -1,11 +1,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { detectTells, injectTrial, sealTrial } from '../core';
+import { PLANNING_DECISIVE_SHARE, detectTells, injectTrial, plannedThreshold, sealTrial } from '../core';
 import type { ArmInfo, RevealMode, TrialDraft, TrialDraftItem } from '../core';
-import { AnswerCache, createArm, median, readList, runArm } from '../runner';
+import { AnswerCache, LIST_FORMAT_WORDS, createArm, median, oldestCachedAge, readListInfo, runArm } from '../runner';
 import type { AnswerResult, Arm, ArmOptions, ArmRole } from '../runner';
-import { type CliIO, UsageError, parseIntFlag, parseNumberFlag } from './io';
+import { type CliIO, UsageError, cacheChoice, parseIntFlag, parseNumberFlag } from './io';
 import { blindingRisksBlock } from './tells';
 import { loadTemplate } from './template';
 
@@ -42,6 +42,8 @@ Per-arm options (replace <arm> with treatment or placebo)
   --<arm>-base-url <url>       openai arms; default $OPENAI_BASE_URL or https://api.openai.com/v1
   --<arm>-api-key-env <NAME>   openai arms; env var holding the key (default OPENAI_API_KEY)
   --<arm>-system <text>        openai arms; system prompt (default none)
+  --<arm>-header "Name: value" http and openai arms; extra request header, repeatable. \${VAR} in
+                               the value is read from the environment. Never stored or printed.
 
 Running
   --out <file.html>        default sugarpill-<title>.html
@@ -49,7 +51,10 @@ Running
   --concurrency <n>        calls in flight per arm (default 4)
   --timeout <seconds>      per call (default 120)
   --retries <n>            extra attempts per question (default 2)
-  --no-cache               ignore cached answers in .sugarpill/cache (fresh answers are still saved)
+  --cache                  reuse answers saved in .sugarpill/cache for every arm (by default only
+                           openai: arms reuse them; command and http arms are asked again, because
+                           their code can change behind the same command or URL)
+  --no-cache               never reuse saved answers (fresh answers are always saved)
   --skip-failed            drop questions that failed instead of aborting
   -h, --help
 `;
@@ -73,6 +78,7 @@ const OPTIONS = {
   concurrency: { type: 'string' },
   timeout: { type: 'string' },
   retries: { type: 'string' },
+  cache: { type: 'boolean' },
   'no-cache': { type: 'boolean' },
   'skip-failed': { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
@@ -80,10 +86,12 @@ const OPTIONS = {
   'treatment-base-url': { type: 'string' },
   'treatment-api-key-env': { type: 'string' },
   'treatment-system': { type: 'string' },
+  'treatment-header': { type: 'string', multiple: true },
   'placebo-field': { type: 'string' },
   'placebo-base-url': { type: 'string' },
   'placebo-api-key-env': { type: 'string' },
   'placebo-system': { type: 'string' },
+  'placebo-header': { type: 'string', multiple: true },
 } as const;
 
 export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
@@ -112,12 +120,25 @@ export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
     placebo: parseNumberFlag('placebo-cost', v['placebo-cost'], { min: 0 }),
   };
   const currency = v.currency?.trim() || 'USD';
+  const readCacheChoice = cacheChoice(v.cache, v['no-cache']);
 
   const questionsPath = resolve(io.cwd, v.questions!);
-  const questions = await readList(questionsPath, 'question');
+  const list = await readListInfo(questionsPath, 'question');
+  const questions = list.items;
   const emptyAt = questions.findIndex((q) => !q.trim());
   if (emptyAt >= 0) throw new Error(`Question ${emptyAt + 1} in ${v.questions} is empty`);
   if (questions.length < 2) throw new Error(`Need at least 2 questions, found ${questions.length}`);
+  io.stderr(`Read ${questions.length} questions from ${v.questions} (${LIST_FORMAT_WORDS[list.format]}).\n`);
+  if (list.colonLines.length > 0) {
+    const where =
+      list.colonLines.length === 1
+        ? `Line ${list.colonLines[0]} ends`
+        : `Lines ${list.colonLines.slice(0, 5).join(', ')}${list.colonLines.length > 5 ? ', …' : ''} end`;
+    io.stderr(
+      `⚠️  ${where} with a colon, so ${list.colonLines.length === 1 ? 'it' : 'they'} may introduce the next line, which became a question of its own.\n` +
+        '   If a question spans several lines, put a line containing only --- between questions.\n',
+    );
+  }
   if (prediction !== undefined && prediction > questions.length) {
     throw new UsageError(`--predict ${prediction} is more than the ${questions.length} questions`);
   }
@@ -129,6 +150,7 @@ export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
       baseUrl: v[`${role}-base-url`],
       apiKeyEnv: v[`${role}-api-key-env`],
       system: v[`${role}-system`],
+      headers: v[`${role}-header`],
     };
     arms[role] = await createArm({ spec: v[role]!, role, options, env: io.env, cwd: io.cwd, questionCount: questions.length });
   }
@@ -139,7 +161,7 @@ export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
   const title = v.title?.trim() || `${labels.treatment} vs ${labels.placebo}`;
 
   io.stderr(`Asking ${questions.length} questions to ${labels.treatment} and ${labels.placebo}…\n`);
-  const cache = new AnswerCache(resolve(io.cwd, '.sugarpill', 'cache'), !v['no-cache']);
+  const cache = new AnswerCache(resolve(io.cwd, '.sugarpill', 'cache'), readCacheChoice !== false);
   const progress = makeProgress(io, questions.length, labels);
   const [treatmentResults, placeboResults] = await Promise.all(
     ROLES.map((role) =>
@@ -149,6 +171,7 @@ export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
         retries,
         retryDelayMs: io.retryDelayMs,
         cache,
+        readCache: readCacheChoice ?? arms[role].cacheByDefault,
         onProgress: (done) => progress(role, done),
       }),
     ),
@@ -165,7 +188,8 @@ export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
     if (!v['skip-failed']) {
       throw new Error(
         `${failed.length} of ${questions.length} questions failed:\n${lines.join('\n')}\n` +
-          `Successful answers are cached; rerun to retry, or pass --skip-failed to drop these questions.`,
+          'Successful answers are saved in .sugarpill/cache: rerun with --cache to reuse them and ask only the failed questions again,\n' +
+          'or pass --skip-failed to drop these questions.',
       );
     }
     io.stderr(`Skipping ${failed.length} failed question${failed.length === 1 ? '' : 's'}:\n${lines.join('\n')}\n`);
@@ -223,15 +247,31 @@ export async function sealCommand(argv: string[], io: CliIO): Promise<number> {
     out.push(`  Reveal code  ${revealCode}`);
     out.push(`               ↑ save this now: it is not stored anywhere, and results stay sealed without it.`);
   }
+  out.push(`  Voters       ${planningLine(items.length)}`);
   out.push('');
   out.push('Next');
   out.push(`  1. Send ${shown(outPath)} to people who use this AI. You have seen the answers, so don't vote yourself.`);
   out.push('  2. They open it in a browser, pick the answer they would actually use, and send back their ballot line (it starts with SP).');
   out.push(
-    `  3. Save the ballot lines (or the whole chat) to a file and run:\n       sugarpill tally ${shown(outPath)} ballots.txt${revealCode ? ' --code <reveal code>' : ''}\n     or open the envelope and use its Tally screen.`,
+    `  3. Save the ballot lines (or the whole chat) to a file and run:\n       sugarpill tally ${shown(outPath)} ballots.txt${revealCode ? ' --code <reveal code>' : ''}\n     or open the envelope and use its Count votes screen.`,
   );
   io.stdout(`${out.join('\n')}\n`);
   return 0;
+}
+
+/**
+ * How strong a preference a trial of this size can show: the share of decisive votes one side
+ * needs for a verdict with 5, 8 and 12 voters. A minimum: it treats votes as independent.
+ */
+export function planningLine(items: number): string {
+  const parts = [5, 8, 12].map((voters) => {
+    const { share } = plannedThreshold(items, voters);
+    return `${share === null ? 'no verdict possible' : `${Math.round(share * 100)}%`} with ${voters}`;
+  });
+  return (
+    `with ${items} questions, one side needs at least ${parts.join(', ')} voters ` +
+    `(share of the decisive votes, if about ${Math.round(PLANNING_DECISIVE_SHARE * 100)}% of votes pick a side)`
+  );
 }
 
 function armInfo(
@@ -261,7 +301,10 @@ function summarizeArm(label: string, arm: Arm, results: AnswerResult[]): string 
   const failed = results.length - ok.length;
   const med = arm.live ? median(ok.flatMap((r) => (typeof r.latencyMs === 'number' ? [r.latencyMs] : []))) : undefined;
   const parts = [`${ok.length} answers`];
-  if (cached) parts.push(`${cached} cached`);
+  if (cached) {
+    const age = oldestCachedAge(results);
+    parts.push(`${cached} cached${age ? ` (oldest ${age} old)` : ''}`);
+  }
   if (failed) parts.push(`${failed} failed`);
   if (med !== undefined) parts.push(`median ${(med / 1000).toFixed(1)}s`);
   return `  ${failed ? '✗' : '✓'} ${label} (${arm.source}): ${parts.join(', ')}\n`;

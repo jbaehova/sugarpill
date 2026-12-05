@@ -4,7 +4,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AnswerCache, createArm, getPath, median, runArm } from '../../src/runner';
+import { AnswerCache, createArm, formatAge, getPath, headerNames, median, oldestCachedAge, runArm } from '../../src/runner';
 import type { Arm, CreateArmInput } from '../../src/runner';
 
 const AGENT = resolve(__dirname, '../fixtures/cli/agent.mjs');
@@ -16,14 +16,14 @@ let server: Server;
 let base: string;
 let inFlight = 0;
 let maxInFlight = 0;
-const seen: { url: string; auth?: string; body: unknown }[] = [];
+const seen: { url: string; auth?: string; team?: string; body: unknown }[] = [];
 
 beforeAll(async () => {
   server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     let raw = '';
     for await (const chunk of req) raw += chunk;
     const body = raw ? JSON.parse(raw) : undefined;
-    seen.push({ url: req.url ?? '', auth: req.headers.authorization, body });
+    seen.push({ url: req.url ?? '', auth: req.headers.authorization, team: req.headers['x-team'] as string | undefined, body });
     const q = (body as { question?: string })?.question ?? '';
     const json = (status: number, value: unknown) => {
       res.writeHead(status, { 'content-type': 'application/json' });
@@ -42,6 +42,8 @@ beforeAll(async () => {
         return json(200, { something: 'else' });
       case '/fail':
         return json(500, { error: 'server exploded' });
+      case '/echo-auth':
+        return json(401, { error: `rejected token ${req.headers['x-api-token'] ?? ''}` });
       case '/slow': {
         inFlight++;
         maxInFlight = Math.max(maxInFlight, inFlight);
@@ -105,7 +107,8 @@ describe('cmd arms', () => {
 describe('http arms', () => {
   it('reads a text/plain body', async () => {
     const arm = await createArm(input(`${base}/plain`));
-    expect(arm.source).toMatch(/^http:127\.0\.0\.1:\d+$/);
+    expect(arm.source).toBe('http');
+    expect(arm.cacheByDefault).toBe(false);
     expect(await arm.ask('q1', 0, signal())).toBe('plain: q1');
     expect(seen.at(-1)?.body).toEqual({ question: 'q1' });
   });
@@ -121,9 +124,44 @@ describe('http arms', () => {
     await expect((await createArm(input(`${base}/fail`))).ask('q', 0, signal())).rejects.toThrow(/HTTP 500/);
   });
 
-  it('never puts credentials in the source', async () => {
-    const arm = await createArm(input(`http://user:secret@127.0.0.1:1/x?token=abc`));
-    expect(arm.source).toBe('http:127.0.0.1:1');
+  it('never puts credentials or the host in the source', async () => {
+    const arm = await createArm(input(`http://user:secret@internal.example:1/x?token=abc`));
+    expect(arm.source).toBe('http');
+  });
+
+  it('sends extra headers, fills ${VAR} from the environment and keeps values out of errors', async () => {
+    const env = { ...process.env, TEAM: 'blue', TOKEN: 'tok-SECRET-99' };
+    const arm = await createArm(
+      input(`${base}/default`, { env, options: { headers: ['X-Team: ${TEAM}', 'Authorization: Bearer ${TOKEN}'] } }),
+    );
+    expect(await arm.ask('q', 0, signal())).toBe('default: q');
+    expect(seen.at(-1)).toMatchObject({ team: 'blue', auth: 'Bearer tok-SECRET-99' });
+    expect(arm.source).toBe('http');
+    expect(arm.identity).not.toContain('tok-SECRET-99');
+    expect(arm.identity).toContain('authorization,x-team');
+
+    const echo = await createArm(input(`${base}/echo-auth`, { env, options: { headers: ['X-Api-Token: ${TOKEN}'] } }));
+    const err = await echo.ask('q', 0, signal()).catch((e: Error) => e.message);
+    expect(err).toMatch(/HTTP 401: .*rejected token \*\*\*/);
+    expect(err).not.toContain('tok-SECRET-99');
+
+    // A different header value changes the cache identity, without the value appearing in it.
+    const other = await createArm(input(`${base}/default`, { env: { ...env, TEAM: 'red' }, options: { headers: ['X-Team: ${TEAM}'] } }));
+    const same = await createArm(input(`${base}/default`, { env, options: { headers: ['X-Team: ${TEAM}'] } }));
+    expect(other.identity).not.toBe(same.identity);
+  });
+
+  it('rejects malformed headers, missing variables and headers on other arms', async () => {
+    await expect(createArm(input(`${base}/default`, { options: { headers: ['no colon here'] } }))).rejects.toThrow(
+      /--treatment-header must look like "Name: value"/,
+    );
+    await expect(
+      createArm(input(`${base}/default`, { env: {}, options: { headers: ['X-Key: ${NOPE_NOT_SET}'] } })),
+    ).rejects.toThrow(/--treatment-header X-Key: environment variable NOPE_NOT_SET is not set/);
+    await expect(createArm(input(agentCmd('T'), { options: { headers: ['X-Team: a'] } }))).rejects.toThrow(
+      /--treatment-header works only with http\(s\):\/\/ and openai: arms/,
+    );
+    expect(headerNames(['X-Team: a', 'authorization: b', 'junk'])).toEqual(['authorization', 'x-team']);
   });
 });
 
@@ -137,12 +175,26 @@ describe('openai arms', () => {
       }),
     );
     expect(arm.defaultLabel).toBe('tiny-model');
-    expect(arm.source).toBe(`openai:tiny-model@${new URL(base).host}`);
+    expect(arm.source).toBe('openai-compatible:tiny-model');
+    expect(arm.cacheByDefault).toBe(true);
     expect(arm.source).not.toContain('sk-test');
     expect(await arm.ask('hello', 0, signal())).toBe('tiny-model [be brief]: hello');
     const last = seen.at(-1)!;
     expect(last.url).toBe('/v1/chat/completions');
     expect(last.auth).toBe('Bearer sk-test-123');
+  });
+
+  it('sends extra headers to OpenAI-compatible endpoints', async () => {
+    const arm = await createArm(
+      input('openai:m', { options: { baseUrl: `${base}/v1`, headers: ['X-Team: ${TEAM}'] }, env: { TEAM: 'green' } }),
+    );
+    expect(await arm.ask('hi', 0, signal())).toBe('m: hi');
+    expect(seen.at(-1)?.team).toBe('green');
+  });
+
+  it('names the default OpenAI host as openai:<model>', async () => {
+    const arm = await createArm(input('openai:gpt-x', { env: { OPENAI_API_KEY: 'sk-x' } }));
+    expect(arm.source).toBe('openai:gpt-x');
   });
 
   it('uses OPENAI_BASE_URL and works without a key for local servers', async () => {
@@ -216,10 +268,28 @@ describe('runArm', () => {
     expect(second.map((r) => r.ok && r.cached)).toEqual([true, true]);
     expect(second.map((r) => r.ok && r.latencyMs)).toEqual(first.map((r) => r.ok && r.latencyMs));
 
+    expect(second.every((r) => r.ok && typeof r.cachedAt === 'string')).toBe(true);
+    expect(oldestCachedAge(second)).toBe('under a minute');
+    expect(oldestCachedAge(first)).toBe('');
+
     const noRead = new AnswerCache(join(dir, 'cache'), false);
     const third = await runArm(arm, ['a'], { ...fast, cache: noRead });
     expect(third[0]).toMatchObject({ ok: true, cached: false });
     expect((await readFile(count, 'utf8')).length).toBe(3);
+
+    // readCache decides per run: false asks again (and still saves), true reuses.
+    const fresh = await runArm(arm, ['b'], { ...fast, cache, readCache: false });
+    expect(fresh[0]).toMatchObject({ ok: true, cached: false });
+    expect((await readFile(count, 'utf8')).length).toBe(4);
+    const reused = await runArm(arm, ['b'], { ...fast, cache: noRead, readCache: true });
+    expect(reused[0]).toMatchObject({ ok: true, cached: true });
+    expect((await readFile(count, 'utf8')).length).toBe(4);
+  });
+
+  it('reuses cached answers by default only for openai arms', async () => {
+    expect((await createArm(input(agentCmd('T')))).cacheByDefault).toBe(false);
+    expect((await createArm(input(`${base}/plain`))).cacheByDefault).toBe(false);
+    expect((await createArm(input('openai:m', { options: { baseUrl: `${base}/v1` } }))).cacheByDefault).toBe(true);
   });
 });
 
@@ -228,6 +298,14 @@ describe('helpers', () => {
     expect(getPath({ a: [{ b: 'x' }] }, 'a.0.b')).toBe('x');
     expect(getPath({ a: 1 }, 'a.b')).toBeUndefined();
     expect(getPath({ a: [1] }, 'a.x')).toBeUndefined();
+  });
+
+  it('formatAge gives a coarse age', () => {
+    expect(formatAge(10_000)).toBe('under a minute');
+    expect(formatAge(5 * 60_000)).toBe('5 minutes');
+    expect(formatAge(60 * 60_000)).toBe('1 hour');
+    expect(formatAge(30 * 3_600_000)).toBe('30 hours');
+    expect(formatAge(3 * 86_400_000)).toBe('3 days');
   });
 
   it('median rounds and handles even counts', () => {

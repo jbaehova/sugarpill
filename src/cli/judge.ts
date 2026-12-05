@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   AGREEMENT_MIN_ITEMS,
+  JUDGE_PROMPT_VERSION,
+  MIN_DECISIVE_VOTES,
   TRUST_KAPPA,
   TRUST_RATE,
   combineJudgeReadings,
@@ -17,13 +20,35 @@ import {
 } from '../core';
 import type { AgreementResult, Ballot, JudgeReply, Trial, TrialResult, Verdict } from '../core';
 import { randomBase32 } from '../core/util';
-import { AnswerCache, createArm, median, runArm } from '../runner';
+import { AnswerCache, createArm, headerNames, median, oldestCachedAge, runArm } from '../runner';
 import type { AnswerResult } from '../runner';
-import { type CliIO, UsageError, parseIntFlag, parseNumberFlag, readText } from './io';
-import { formatReport, summarizeRejected } from './report';
+import { type CliIO, UsageError, cacheChoice, parseIntFlag, parseNumberFlag, readText } from './io';
+import { formatReport, summarizeRejected, unreadableNote } from './report';
 import { loadTrial, unsealWithCode } from './tally';
 
 const MAX_RUNS = 100;
+/** --require needs at least this many consistent picks of one answer over the other (all runs together). */
+const MIN_GATE_PICKS = MIN_DECISIVE_VOTES;
+/** Length check: answers whose lengths differ by at least this factor count. */
+const LENGTH_GAP = 1.2;
+/** ... and the judge is flagged when it picks the longer one at least this often, out of at least LENGTH_MIN picks. */
+const LENGTH_FLAG = 0.8;
+const LENGTH_MIN = 5;
+
+/** What --save-calibration writes and --calibration reads. */
+export interface JudgeCalibration {
+  format: 'sugarpill-judge-calibration';
+  version: 1;
+  /** sha256 of what defines the judge: spec, system prompt, base URL, field, header names, prompt version. */
+  judgeKey: string;
+  /** Short description of the judge (arm source), for people. */
+  judgeSource: string;
+  promptVersion: number;
+  /** The trial people and the judge both voted on. */
+  trialFingerprint: string;
+  createdAt: string;
+  agreement: AgreementResult;
+}
 
 export const JUDGE_HELP = `Usage: sugarpill judge <envelope.html | trial.json> --judge <arm> [options]
 
@@ -38,6 +63,8 @@ Judge arm
   --judge-base-url <url>        openai arms; default $OPENAI_BASE_URL or https://api.openai.com/v1
   --judge-api-key-env <NAME>    openai arms; env var holding the key (default OPENAI_API_KEY)
   --judge-system <text>         openai arms; system prompt (default none)
+  --judge-header "Name: value"  http and openai arms; extra request header, repeatable. \${VAR} in the
+                                value is read from the environment. Never stored or printed.
 
 Options
   --humans <file>               human ballot lines to compare the judge with (repeatable;
@@ -49,23 +76,33 @@ Options
   --concurrency <n>             calls in flight (default 4)
   --timeout <seconds>           per call (default 120)
   --retries <n>                 extra attempts per call (default 2)
-  --no-cache                    ignore cached replies in .sugarpill/cache (fresh replies are still saved)
+  --cache                       reuse cached replies from .sugarpill/cache (default for openai: judges)
+  --no-cache                    never reuse cached replies (fresh replies are always saved)
   -h, --help
+
+Calibration
+  --save-calibration <file>     with --humans: save how well the judge agrees with people
+  --calibration <file>          in CI: trust the judge only if this file shows it at the trust level
+                                and it was made with the same judge (spec, system prompt, base URL,
+                                field, header names) and the same judge prompt
 
 CI gates
   --require treatment           the judge must find that your AI beats the sugar pill
   --require not-placebo         the judge must not find that the sugar pill wins
   --min-agreement <0..1>        with --humans: the judge must match the human majority on at
                                 least this share of questions, e.g. 0.8
+  The judge's verdict uses an exact interval, valid because CI reads it once.
 
 Exit codes
   0  done; every gate passed
   1  error (unreadable file, wrong reveal code, the judge gave no usable reply, ...)
   2  usage error
   3  --require failed
-  4  the judge is not trustworthy: agreement is below --min-agreement, or --require is used
-     with --humans and the judge is not at the trust level (at least ${AGREEMENT_MIN_ITEMS} questions,
-     ${pct(TRUST_RATE)} agreement and kappa ${TRUST_KAPPA.toFixed(2)}). 4 wins when 3 also applies.
+  4  the judge is not trustworthy: agreement is below --min-agreement; --require is used with
+     --humans and the judge is not at the trust level (at least ${AGREEMENT_MIN_ITEMS} questions, ${pct(TRUST_RATE)}
+     agreement and kappa ${TRUST_KAPPA.toFixed(2)}); --calibration does not show a trusted, matching judge;
+     or --require has fewer than ${MIN_GATE_PICKS} consistent picks of one answer to go on.
+     4 wins when 3 also applies.
 `;
 
 const OPTIONS = {
@@ -74,7 +111,10 @@ const OPTIONS = {
   'judge-base-url': { type: 'string' },
   'judge-api-key-env': { type: 'string' },
   'judge-system': { type: 'string' },
+  'judge-header': { type: 'string', multiple: true },
   humans: { type: 'string', multiple: true },
+  'save-calibration': { type: 'string' },
+  calibration: { type: 'string' },
   code: { type: 'string' },
   runs: { type: 'string' },
   out: { type: 'string', short: 'o' },
@@ -84,6 +124,7 @@ const OPTIONS = {
   concurrency: { type: 'string' },
   timeout: { type: 'string' },
   retries: { type: 'string' },
+  cache: { type: 'boolean' },
   'no-cache': { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
 } as const;
@@ -106,6 +147,11 @@ export interface JudgeConsistency {
   callErrors: number;
   /** Replies without a 1 / 2 / BOTH / NEITHER verdict. */
   unreadable: number;
+  /**
+   * Length check: consistent picks of answer A or B where the two answers' lengths differ by at least
+   * 20% (`of`), and how many of those picked the longer answer (`longer`).
+   */
+  lengthBias: { longer: number; of: number };
 }
 
 export async function judgeCommand(argv: string[], io: CliIO): Promise<number> {
@@ -138,6 +184,10 @@ export async function judgeCommand(argv: string[], io: CliIO): Promise<number> {
   if (minAgreement !== undefined && humanFiles.length === 0) {
     throw new UsageError('--min-agreement needs human ballots to compare with: pass --humans <file>');
   }
+  if (v['save-calibration'] !== undefined && humanFiles.length === 0) {
+    throw new UsageError('--save-calibration needs human ballots to compare with: pass --humans <file>');
+  }
+  const readCacheChoice = cacheChoice(v.cache, v['no-cache']);
   const runs = parseIntFlag('runs', v.runs, 1) ?? 1;
   if (runs > MAX_RUNS) throw new UsageError(`--runs must be at most ${MAX_RUNS}`);
   const concurrency = parseIntFlag('concurrency', v.concurrency, 1) ?? 4;
@@ -153,17 +203,31 @@ export async function judgeCommand(argv: string[], io: CliIO): Promise<number> {
     humanFiles.length > 0
       ? (await Promise.all(humanFiles.map((f) => readText(resolve(io.cwd, f), 'Ballot file')))).join('\n')
       : undefined;
+  const key = judgeKey(spec, {
+    system: v['judge-system'],
+    baseUrl: v['judge-base-url'] ?? (spec.startsWith('openai:') ? io.env.OPENAI_BASE_URL : undefined),
+    field: v['judge-field'],
+    headers: v['judge-header'],
+  });
+  const calibration = v.calibration?.trim() ? await loadCalibration(resolve(io.cwd, v.calibration.trim())) : undefined;
   const mapping = await unsealWithCode(trial, v.code);
   const n = trial.items.length;
   const fp = trial.fingerprint.slice(0, 6);
   const arm = await createArm({
     spec,
     role: 'judge',
-    options: { field: v['judge-field'], baseUrl: v['judge-base-url'], apiKeyEnv: v['judge-api-key-env'], system: v['judge-system'] },
+    options: {
+      field: v['judge-field'],
+      baseUrl: v['judge-base-url'],
+      apiKeyEnv: v['judge-api-key-env'],
+      system: v['judge-system'],
+      headers: v['judge-header'],
+    },
     env: io.env,
     cwd: io.cwd,
     questionCount: 2 * n,
   });
+  const readCache = readCacheChoice ?? arm.cacheByDefault;
 
   // Readings 0..n-1 show A first, n..2n-1 show B first.
   const prompts = [
@@ -171,7 +235,7 @@ export async function judgeCommand(argv: string[], io: CliIO): Promise<number> {
     ...trial.items.map((item) => judgePrompt(item.question, item.answers.B, item.answers.A)),
   ];
   io.stderr(`Judging ${n} questions in both orders${runs > 1 ? ` × ${runs} runs` : ''} with ${arm.source}…\n`);
-  const cache = new AnswerCache(resolve(io.cwd, '.sugarpill', 'cache'), !v['no-cache']);
+  const cache = new AnswerCache(resolve(io.cwd, '.sugarpill', 'cache'), readCache);
   const progress = makeProgress(io, prompts.length * runs);
   const perRun: AnswerResult[][] = [];
   for (let r = 0; r < runs; r++) {
@@ -184,6 +248,7 @@ export async function judgeCommand(argv: string[], io: CliIO): Promise<number> {
         retries,
         retryDelayMs: io.retryDelayMs,
         cache,
+        readCache,
         onProgress: (done) => progress(r * prompts.length + done),
       }),
     );
@@ -207,7 +272,8 @@ export async function judgeCommand(argv: string[], io: CliIO): Promise<number> {
     io.stderr(`  ⚠️  ${plural(consistency.unreadable, 'reply', 'replies')} had no 1 / 2 / BOTH / NEITHER verdict; those questions are skipped.\n`);
   }
 
-  const result = tally(trial, mapping, ballots);
+  // CI reads the judge's result once, so the exact fixed-sample interval is valid and narrower.
+  const result = tally(trial, mapping, ballots, { interval: 'fixed' });
   let agreement: AgreementResult | undefined;
   let humans: ReturnType<typeof parseBallots> | undefined;
   if (humanText !== undefined) {
@@ -230,6 +296,23 @@ export async function judgeCommand(argv: string[], io: CliIO): Promise<number> {
     io.stderr(`No valid human ballots for this trial (fingerprint ${fp}) were found.\n`);
   }
 
+  if (v['save-calibration']?.trim() && agreement) {
+    const calPath = resolve(io.cwd, v['save-calibration'].trim());
+    const saved: JudgeCalibration = {
+      format: 'sugarpill-judge-calibration',
+      version: 1,
+      judgeKey: key,
+      judgeSource: arm.source,
+      promptVersion: JUDGE_PROMPT_VERSION,
+      trialFingerprint: trial.fingerprint,
+      createdAt: new Date().toISOString(),
+      agreement,
+    };
+    await mkdir(dirname(calPath), { recursive: true });
+    await writeFile(calPath, `${JSON.stringify(saved, null, 2)}\n`, 'utf8');
+    io.stderr(`Saved the judge's calibration (${agreement.status}) to ${shown(io.cwd, calPath)}\n`);
+  }
+
   if (v.out?.trim()) {
     const outPath = resolve(io.cwd, v.out.trim());
     await mkdir(dirname(outPath), { recursive: true });
@@ -237,7 +320,67 @@ export async function judgeCommand(argv: string[], io: CliIO): Promise<number> {
     io.stderr(`Wrote ${plural(codes.length, 'judge ballot line')} to ${shown(io.cwd, outPath)}\n`);
   }
 
-  return gate(io, result, agreement, requirement as Requirement | undefined, minAgreement);
+  if (requirement && !agreement && !calibration) {
+    io.stderr(
+      "⚠️  This judge has not been checked against people. Run it once with --humans <ballots> --save-calibration <file>,\n" +
+        '   then pass --calibration <file> here, so CI only relies on a judge that agrees with people.\n',
+    );
+  }
+  return gate(io, result, consistency, agreement, calibration && checkCalibration(calibration, key), requirement as Requirement | undefined, minAgreement);
+}
+
+/**
+ * What defines a judge for calibration: the spec, system prompt, base URL, JSON field, header
+ * names and the judge prompt version. Never the working directory, keys or header values.
+ */
+export function judgeKey(
+  spec: string,
+  opts: { system?: string; baseUrl?: string; field?: string; headers?: string[] },
+): string {
+  const parts = [
+    `spec ${spec.trim()}`,
+    `system ${opts.system ?? ''}`,
+    `base-url ${(opts.baseUrl ?? '').trim().replace(/\/+$/, '')}`,
+    `field ${opts.field?.trim() ?? ''}`,
+    `headers ${headerNames(opts.headers).join(',')}`,
+    `prompt ${JUDGE_PROMPT_VERSION}`,
+  ];
+  return createHash('sha256').update(parts.join('\n')).digest('hex');
+}
+
+async function loadCalibration(path: string): Promise<JudgeCalibration> {
+  const text = await readText(path, 'Calibration file');
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new Error(`${path} is not a judge calibration file (not valid JSON)`);
+  }
+  const c = value as Partial<JudgeCalibration> | null;
+  if (
+    !c ||
+    c.format !== 'sugarpill-judge-calibration' ||
+    c.version !== 1 ||
+    typeof c.judgeKey !== 'string' ||
+    typeof c.promptVersion !== 'number' ||
+    !c.agreement ||
+    typeof c.agreement.status !== 'string'
+  ) {
+    throw new Error(`${path} is not a judge calibration file (make one with --humans <ballots> --save-calibration <file>)`);
+  }
+  return c as JudgeCalibration;
+}
+
+/** null when the calibration shows this judge, with this prompt, at the trust level; otherwise why not. */
+function checkCalibration(c: JudgeCalibration, key: string): string | null {
+  if (c.promptVersion !== JUDGE_PROMPT_VERSION) {
+    return `it was made with judge prompt version ${c.promptVersion}, and this sugarpill uses version ${JUDGE_PROMPT_VERSION}: calibrate again`;
+  }
+  if (c.judgeKey !== key) {
+    return 'it was made with a different judge (spec, system prompt, base URL, field or headers): calibrate this judge';
+  }
+  if (c.agreement.status !== 'trust') return `it shows the judge at "${c.agreement.status}", not "trust"`;
+  return null;
 }
 
 /** Turn the raw replies of every run into one judge ballot per run, counting position consistency. */
@@ -256,6 +399,7 @@ function readBallots(
     positionBias: { first: 0, second: 0 },
     callErrors: 0,
     unreadable: 0,
+    lengthBias: { longer: 0, of: 0 },
   };
   let firstError: string | undefined;
   let sampleReply: string | undefined;
@@ -282,6 +426,16 @@ function readBallots(
     consistency.inconsistent += combined.inconsistent;
     consistency.failed += combined.failed;
     combined.choices.forEach((choice, i) => {
+      if (choice === 'A' || choice === 'B') {
+        const item = trial.items[i]!;
+        const lenA = item.answers.A.trim().length;
+        const lenB = item.answers.B.trim().length;
+        const short = Math.min(lenA, lenB);
+        if (short > 0 && Math.max(lenA, lenB) >= short * LENGTH_GAP) {
+          consistency.lengthBias.of++;
+          if ((choice === 'A') === lenA > lenB) consistency.lengthBias.longer++;
+        }
+      }
       const a = aFirst[i];
       const b = bFirst[i];
       if (choice !== null || a == null || b == null) return;
@@ -324,6 +478,13 @@ function judgeHeader(source: string, c: JudgeConsistency): string {
   if (judged > 0 && c.inconsistent > c.consistent) {
     lines.push('   ⚠️  The judge mostly chose by position, not by content: its picks say little. Try a stronger judge model.');
   }
+  const { longer, of } = c.lengthBias;
+  if (of > 0) {
+    lines.push(`   Length check    picked the longer answer ${longer} of ${of} times   (where the two lengths differ by 20% or more)`);
+    if (of >= LENGTH_MIN && longer / of >= LENGTH_FLAG) {
+      lines.push('   ⚠️  The judge nearly always picked the longer answer: it may favour length. Check some of its picks by hand.');
+    }
+  }
   return `${lines.join('\n')}\n`;
 }
 
@@ -352,6 +513,8 @@ function agreementSection(a: AgreementResult, humans: ReturnType<typeof parseBal
     if (humans.duplicates > 0) notes.push(`${plural(humans.duplicates, 'duplicate paste')} counted once`);
     lines.push(`  ${notes.join(' · ')}`);
   }
+  const unreadable = unreadableNote(humans.rejected);
+  if (unreadable) lines.push(`  ${unreadable}`);
   return `${lines.join('\n')}\n`;
 }
 
@@ -367,39 +530,65 @@ function statusText(a: AgreementResult): string {
   }
 }
 
-/** CI gates. Returns the exit code and explains every failed gate on stderr. */
+/**
+ * CI gates. Returns the exit code and explains every failed gate on stderr.
+ * `calibrationProblem`: undefined without --calibration, null when it checks out, else the reason.
+ */
 function gate(
   io: CliIO,
   result: TrialResult,
+  consistency: JudgeConsistency,
   agreement: AgreementResult | undefined,
+  calibrationProblem: string | null | undefined,
   requirement: Requirement | undefined,
   minAgreement: number | undefined,
 ): number {
   let code = 0;
+  let untrusted = false;
   if (requirement) {
     const ok = requirement === 'treatment' ? result.verdict === 'treatment' : result.verdict !== 'placebo';
     io.stderr(`${ok ? '✓' : '✗'} --require ${requirement}: the judge's verdict is "${VERDICT_WORDS[result.verdict]}"\n`);
     if (!ok) code = 3;
+    const picks = result.decisive;
+    if (picks < MIN_GATE_PICKS) {
+      const why =
+        consistency.inconsistent > consistency.consistent
+          ? 'most of its picks changed when the answers swapped places'
+          : 'too few questions got a pick of one answer over the other';
+      io.stderr(
+        `✗ --require ${requirement}: only ${plural(picks, 'consistent pick')} of one answer over the other ` +
+          `(at least ${MIN_GATE_PICKS} needed): ${why}, so the verdict cannot gate this check\n`,
+      );
+      untrusted = true;
+    }
+  }
+  if (calibrationProblem !== undefined) {
+    if (calibrationProblem === null) io.stderr('✓ --calibration: this judge was checked against people and is trusted\n');
+    else {
+      io.stderr(`✗ --calibration: the calibration does not vouch for this judge: ${calibrationProblem}\n`);
+      untrusted = true;
+    }
   }
   if (agreement) {
     if (minAgreement !== undefined) {
       const ok = agreement.rate !== null && agreement.rate >= minAgreement;
       const rate = agreement.rate === null ? 'not measurable' : pct(agreement.rate);
       io.stderr(`${ok ? '✓' : '✗'} --min-agreement ${minAgreement}: the judge agrees with the human majority on ${rate}\n`);
-      if (!ok) code = 4;
+      if (!ok) untrusted = true;
     }
     if (requirement && agreement.status !== 'trust') {
       io.stderr(`✗ the judge is not trusted yet (status ${agreement.status}), so its verdict cannot gate this check\n`);
-      code = 4;
+      untrusted = true;
     }
   }
-  return code;
+  return untrusted ? 4 : code;
 }
 
 const VERDICT_WORDS: Record<Verdict, string> = {
   treatment: 'beats the sugar pill',
   placebo: 'the sugar pill wins',
-  'cant-tell': "can't tell them apart",
+  similar: 'about the same',
+  'cant-tell': "can't tell yet",
   'not-enough': 'not enough decisive picks',
 };
 
@@ -409,7 +598,10 @@ function summarizeCalls(source: string, live: boolean, results: AnswerResult[]):
   const failed = results.length - ok.length;
   const med = live ? median(ok.flatMap((r) => (!r.cached && typeof r.latencyMs === 'number' ? [r.latencyMs] : []))) : undefined;
   const parts = [plural(ok.length, 'reply', 'replies')];
-  if (cached) parts.push(`${cached} cached`);
+  if (cached) {
+    const age = oldestCachedAge(results);
+    parts.push(`${cached} cached${age ? ` (oldest ${age} old)` : ''}`);
+  }
   if (failed) parts.push(`${failed} failed`);
   if (med !== undefined) parts.push(`median ${(med / 1000).toFixed(1)}s`);
   return `  ${failed ? '✗' : '✓'} Judge (${source}): ${parts.join(', ')}\n`;

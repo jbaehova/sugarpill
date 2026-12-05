@@ -50,6 +50,10 @@ export function TallyScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
     setBusy(true);
     try {
       const parsed = parseBallots(text, { fp: trial.fingerprint.slice(0, 6), itemCount: trial.items.length });
+      // Lines that look like a code but broke while being copied are reported apart from codes for
+      // other trials or with a wrong length: the fix (copy the code again) is different.
+      const unreadable = parsed.rejected.filter((r) => r.reason === 'unreadable').length;
+      const rejected = parsed.rejected.length - unreadable;
       let mapping: Mapping;
       try {
         mapping = await unsealMapping(trial, needsCode ? code.trim() : undefined);
@@ -62,14 +66,18 @@ export function TallyScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
         setCounted(null);
         setError({
           field: 'ballots',
-          message:
-            t.tally.noBallots + (parsed.rejected.length ? ` (${t.tally.rejected(parsed.rejected.length)})` : ''),
+          message: [
+            t.tally.noBallots,
+            ...(rejected ? [`(${t.tally.rejected(rejected)})`] : []),
+            ...(unreadable ? [t.tally.unreadable(unreadable)] : []),
+          ].join(' '),
         });
         return;
       }
       setCounted({
         result: tally(trial, mapping, parsed.ballots),
-        rejected: parsed.rejected.length,
+        rejected,
+        unreadable,
         duplicates: parsed.duplicates,
       });
     } catch (e) {

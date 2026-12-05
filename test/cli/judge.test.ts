@@ -29,11 +29,11 @@ beforeEach(async () => {
 
 let server: Server;
 let base: string;
-const requests: { model: string; auth?: string; system?: string }[] = [];
+const requests: { model: string; auth?: string; system?: string; team?: string }[] = [];
 
 /** Same rule as test/fixtures/cli/judge.mjs "fair": use the answer that contains GOOD. */
 function fairVerdict(prompt: string): string {
-  const section = (tag: string) => prompt.match(new RegExp(`<${tag}>\\n([\\s\\S]*?)\\n</${tag}>`))?.[1] ?? '';
+  const section = (tag: string) => prompt.match(new RegExp(`<(${tag}_[a-z0-9]+)>\\n([\\s\\S]*?)\\n</\\1>`))?.[2] ?? '';
   const one = section('answer_1').includes('GOOD');
   const two = section('answer_2').includes('GOOD');
   return one && two ? 'BOTH' : one ? '1' : two ? '2' : 'NEITHER';
@@ -45,7 +45,12 @@ beforeAll(async () => {
     for await (const chunk of req) raw += chunk;
     const body = JSON.parse(raw) as { model: string; messages: { role: string; content: string }[] };
     const prompt = body.messages.at(-1)?.content ?? '';
-    requests.push({ model: body.model, auth: req.headers.authorization, system: body.messages.find((m) => m.role === 'system')?.content });
+    requests.push({
+      model: body.model,
+      auth: req.headers.authorization,
+      system: body.messages.find((m) => m.role === 'system')?.content,
+      team: req.headers['x-team'] as string | undefined,
+    });
     res.setHeader('content-type', 'application/json');
     if (req.url === '/broken/v1/chat/completions') {
       res.statusCode = 500;
@@ -89,7 +94,8 @@ async function run(argv: string[], opts: { env?: Record<string, string> } = {}) 
 }
 
 /** Seal a trial where GOOD marks the usable answers, and write it as trial.html and trial.json. */
-async function makeTrial(kinds: Kind[], reveal: RevealMode = 'immediate') {
+async function makeTrial(kinds: Kind[], reveal: RevealMode = 'immediate', opts: { longTreatment?: boolean } = {}) {
+  const pad = opts.longTreatment ? ' with a lot of extra detail that makes this answer much longer than the other one' : '';
   const { trial, revealCode } = await sealTrial({
     title: 'Judge test',
     treatment: { label: 'HR bot' },
@@ -97,7 +103,7 @@ async function makeTrial(kinds: Kind[], reveal: RevealMode = 'immediate') {
     reveal,
     items: kinds.map((kind, i) => ({
       question: `Question ${i + 1}?`,
-      treatment: `${kind === 'T' || kind === 'both' ? 'GOOD' : 'meh'} answer from the bot for ${i + 1}`,
+      treatment: `${kind === 'T' || kind === 'both' ? 'GOOD' : 'meh'} answer from the bot for ${i + 1}${pad}`,
       placebo: `${kind === 'P' || kind === 'both' ? 'GOOD' : 'meh'} answer from the pill for ${i + 1}`,
     })),
   });
@@ -144,7 +150,18 @@ describe('sugarpill judge: arguments', () => {
     expect((await run(['--help'])).stdout).toMatch(/sugarpill judge <envelope\.html> --judge <arm>/);
     const help = await run(['judge', '--help']);
     expect(help.code).toBe(0);
-    for (const text of ['--humans <file>', '--require treatment', '--require not-placebo', '--min-agreement', '--judge-api-key-env', 'Exit codes']) {
+    for (const text of [
+      '--humans <file>',
+      '--require treatment',
+      '--require not-placebo',
+      '--min-agreement',
+      '--judge-api-key-env',
+      '--judge-header',
+      '--save-calibration <file>',
+      '--calibration <file>',
+      '--cache',
+      'Exit codes',
+    ]) {
       expect(help.stdout).toContain(text);
     }
     expect(help.stdout).toMatch(/^ {2}3 {2}--require failed$/m);
@@ -162,6 +179,8 @@ describe('sugarpill judge: arguments', () => {
       [['judge', 'trial.html', '--judge', 'cmd:x', '--min-agreement', '0.8'], /needs human ballots/],
       [['judge', 'trial.html', '--judge', 'cmd:x', '--humans', 'h.txt', '--min-agreement', '1.5'], /between 0 and 1/],
       [['judge', 'trial.html', '--judge', 'cmd:x', '--runs', '0'], /--runs must be at least 1/],
+      [['judge', 'trial.html', '--judge', 'cmd:x', '--save-calibration', 'c.json'], /--save-calibration needs human ballots/],
+      [['judge', 'trial.html', '--judge', 'cmd:x', '--cache', '--no-cache'], /either --cache or --no-cache/],
       [['judge', 'trial.html', '--judge', 'cmd:x', '--bogus'], /bogus/],
       [['judge', 'trial.html', '--judge', 'cmd:x'], /sealed by its creator: pass --code/],
     ];
@@ -185,7 +204,13 @@ describe('sugarpill judge: command judge', () => {
     expect(res.stdout).toMatch(/Position check {2}14 consistent · 0 inconsistent · 0 failed {3}\(14 questions, each read in both orders\)/);
     expect(res.stdout).toMatch(/💊🍬 sugarpill · Judge test/);
     expect(res.stdout).toMatch(/💊 HR bot beats the sugar pill\.\n {3}The judge reliably preferred HR bot/);
-    expect(res.stdout).toMatch(/Votes\s+14 from 1 run · 12 decisive · 1 both fine · 1 neither usable/);
+    expect(res.stdout).toMatch(/Votes\s+14 from 1 run · 12 decisive \(86%\) · 1 both fine · 1 neither usable/);
+    expect(res.stdout).toMatch(/95% CI\s+\d+% – 100% {3}\(exact, valid for one look; 50% = no difference\)/);
+    expect(res.stdout).toMatch(/p-value\s+.*\(sign test, valid for one look/);
+    // Answers of equal length: nothing to say about a length bias.
+    expect(res.stdout).not.toMatch(/Length check/);
+    // No people to compare with: a warning, not a failure.
+    expect(res.stderr).toMatch(/This judge has not been checked against people/);
     expect(res.stdout).not.toMatch(/Blinding/);
     expect(res.stdout).not.toMatch(/Judge vs humans/);
     expect(res.stderr).toMatch(/✓ Judge \(cmd:node\): 28 replies/);
@@ -203,23 +228,27 @@ describe('sugarpill judge: command judge', () => {
     expect(tallied.stdout).toMatch(/HR bot beats the sugar pill/);
   });
 
-  it('skips position-biased picks, uses the cache, and fails --require treatment with exit 3', async () => {
+  it('skips position-biased picks, refuses to gate on too few picks (exit 4), and caches with --cache', async () => {
     await makeTrial(MOSTLY_T);
     const count = join(dir, 'calls.txt');
     const env = { COUNT_FILE: count };
     const biased = await run(['judge', 'trial.html', '--judge', judgeCmd('biased'), '--require', 'treatment'], { env });
-    expect(biased.code).toBe(3);
+    expect(biased.code).toBe(4);
     expect(biased.stdout).toMatch(/Position check {2}0 consistent · 14 inconsistent · 0 failed/);
     expect(biased.stdout).toMatch(/14× it took whichever answer came first/);
     expect(biased.stdout).toMatch(/The judge mostly chose by position/);
     expect(biased.stdout).toMatch(/Not enough votes yet/);
     expect(biased.stderr).toMatch(/✗ --require treatment: the judge's verdict is "not enough decisive picks"/);
+    expect(biased.stderr).toMatch(
+      /✗ --require treatment: only 0 consistent picks of one answer over the other \(at least 10 needed\): most of its picks changed when the answers swapped places/,
+    );
     expect((await readFile(count, 'utf8')).length).toBe(28);
 
-    // not-placebo passes on "not enough"; every reply now comes from the cache.
-    const again = await run(['judge', 'trial.html', '--judge', judgeCmd('biased'), '--require', 'not-placebo', '--json'], { env });
-    expect(again.code).toBe(0);
-    expect(again.stderr).toMatch(/28 replies, 28 cached/);
+    // A broken judge no longer passes the regression guard either.
+    const again = await run(['judge', 'trial.html', '--judge', judgeCmd('biased'), '--require', 'not-placebo', '--json', '--cache'], { env });
+    expect(again.code).toBe(4);
+    expect(again.stderr).toMatch(/✓ --require not-placebo/);
+    expect(again.stderr).toMatch(/28 replies, 28 cached \(oldest under a minute old\)/);
     expect(JSON.parse(again.stdout).consistency).toEqual({
       items: 14,
       runs: 1,
@@ -229,11 +258,35 @@ describe('sugarpill judge: command judge', () => {
       positionBias: { first: 14, second: 0 },
       callErrors: 0,
       unreadable: 0,
+      lengthBias: { longer: 0, of: 0 },
     });
     expect((await readFile(count, 'utf8')).length).toBe(28);
 
-    await run(['judge', 'trial.html', '--judge', judgeCmd('biased'), '--no-cache'], { env });
+    // Command judges are asked again by default: their code can change behind the same command.
+    await run(['judge', 'trial.html', '--judge', judgeCmd('biased')], { env });
     expect((await readFile(count, 'utf8')).length).toBe(56);
+    await run(['judge', 'trial.html', '--judge', judgeCmd('biased'), '--no-cache'], { env });
+    expect((await readFile(count, 'utf8')).length).toBe(84);
+  });
+
+  it('reports a judge that always picks the longer answer', async () => {
+    await makeTrial(MOSTLY_T, 'immediate', { longTreatment: true });
+    const res = await run(['judge', 'trial.html', '--judge', judgeCmd('longer'), '--json']);
+    expect(res.code, res.stderr).toBe(0);
+    expect(JSON.parse(res.stdout).consistency.lengthBias).toEqual({ longer: 14, of: 14 });
+    const text = await run(['judge', 'trial.html', '--judge', judgeCmd('longer')]);
+    expect(text.stdout).toMatch(/Length check {4}picked the longer answer 14 of 14 times/);
+    expect(text.stdout).toMatch(/nearly always picked the longer answer: it may favour length/);
+  });
+
+  it('uses the exact interval: 15 of 20 is enough for a one-look CI gate', async () => {
+    const kinds: Kind[] = [...Array<Kind>(15).fill('T'), ...Array<Kind>(5).fill('P')];
+    await makeTrial(kinds);
+    const res = await run(['judge', 'trial.html', '--judge', judgeCmd('fair'), '--require', 'treatment', '--json']);
+    expect(res.code, res.stderr).toBe(0);
+    const json = JSON.parse(res.stdout);
+    expect(json.result).toMatchObject({ verdict: 'treatment', mode: 'fixed', decisive: 20 });
+    expect(json.result.ci.method).toBe('exact');
   });
 
   it('fails with exit 1 when no reply has a verdict', async () => {
@@ -266,7 +319,7 @@ describe('sugarpill judge: OpenAI-compatible judge vs humans', () => {
     const mine = requests.slice(before);
     expect(mine).toHaveLength(28);
     expect(mine.every((r) => r.auth === `Bearer ${KEY}` && r.system === 'You are strict.' && r.model === 'fair')).toBe(true);
-    expect(res.stdout).toMatch(new RegExp(`Model judge · openai:fair@127\\.0\\.0\\.1:\\d+ · 1 run`));
+    expect(res.stdout).toMatch(/Model judge · openai-compatible:fair · 1 run/);
     expect(res.stdout).toMatch(/Judge vs humans {2}\(3 human ballots\)/);
     expect(res.stdout).toMatch(/Questions {2}14 with a clear human majority and a judge pick/);
     expect(res.stdout).toMatch(/Agreement {2}100% {3}\(14 of 14 questions match the human majority\)/);
@@ -357,11 +410,67 @@ describe('sugarpill judge: OpenAI-compatible judge vs humans', () => {
     }
   });
 
+  it('saves a calibration with people, and trusts only a matching, trusted judge in CI', async () => {
+    const { trial, mapping } = await makeTrial(MOSTLY_T);
+    await writeFile(join(dir, 'humans.txt'), humanBallots(trial, mapping, [agreeing(MOSTLY_T), agreeing(MOSTLY_T)]));
+    const judge = [...openaiArgs('fair'), '--judge-system', 'Be strict.', '--judge-header', 'X-Team: ${TEAM}'];
+    const env = { TEAM: 'red' };
+    const saved = await run(['judge', 'trial.html', ...judge, '--humans', 'humans.txt', '--save-calibration', 'cal/judge.json'], { env });
+    expect(saved.code, saved.stderr).toBe(0);
+    expect(saved.stderr).toMatch(/Saved the judge's calibration \(trust\) to cal\/judge\.json/);
+    expect(requests.at(-1)?.team).toBe('red');
+    const cal = JSON.parse(await readFile(join(dir, 'cal/judge.json'), 'utf8'));
+    expect(cal).toMatchObject({
+      format: 'sugarpill-judge-calibration',
+      version: 1,
+      promptVersion: 2,
+      judgeSource: 'openai-compatible:fair',
+      trialFingerprint: trial.fingerprint,
+      agreement: { status: 'trust', items: 14 },
+    });
+    expect(cal.judgeKey).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(cal)).not.toContain(KEY);
+    expect(JSON.stringify(cal)).not.toContain('red');
+
+    // CI: a fresh trial, no people. The same judge with a different header value is still the same judge.
+    await makeTrial(MOSTLY_T);
+    const ci = await run(['judge', 'trial.html', ...judge, '--calibration', 'cal/judge.json', '--require', 'treatment'], {
+      env: { TEAM: 'blue' },
+    });
+    expect(ci.code, ci.stderr).toBe(0);
+    expect(ci.stderr).toMatch(/✓ --calibration: this judge was checked against people and is trusted/);
+    expect(ci.stderr).not.toMatch(/has not been checked against people/);
+
+    // A different system prompt makes it a different judge.
+    const other = await run(
+      ['judge', 'trial.html', ...openaiArgs('fair'), '--judge-system', 'Be lenient.', '--judge-header', 'X-Team: x', '--calibration', 'cal/judge.json'],
+    );
+    expect(other.code).toBe(4);
+    expect(other.stderr).toMatch(/✗ --calibration: the calibration does not vouch for this judge: it was made with a different judge/);
+
+    // A calibration that never reached trust does not vouch either.
+    await writeFile(join(dir, 'weak.json'), JSON.stringify({ ...cal, agreement: { ...cal.agreement, status: 'weak' } }));
+    const weak = await run(['judge', 'trial.html', ...judge, '--calibration', 'weak.json'], { env });
+    expect(weak.code).toBe(4);
+    expect(weak.stderr).toMatch(/it shows the judge at "weak", not "trust"/);
+
+    // An older judge prompt needs a new calibration.
+    await writeFile(join(dir, 'old.json'), JSON.stringify({ ...cal, promptVersion: 1 }));
+    const old = await run(['judge', 'trial.html', ...judge, '--calibration', 'old.json'], { env });
+    expect(old.code).toBe(4);
+    expect(old.stderr).toMatch(/judge prompt version 1, and this sugarpill uses version 2: calibrate again/);
+
+    await writeFile(join(dir, 'junk.json'), '{"hello": 1}');
+    const junk = await run(['judge', 'trial.html', ...judge, '--calibration', 'junk.json'], { env });
+    expect(junk.code).toBe(1);
+    expect(junk.stderr).toMatch(/is not a judge calibration file/);
+  });
+
   it('fails with exit 1 without printing the key when every call fails', async () => {
     await makeTrial(MOSTLY_T);
     const res = await run(['judge', 'trial.html', ...openaiArgs('fair', '/broken'), '--retries', '0']);
     expect(res.code).toBe(1);
-    expect(res.stderr).toMatch(/The judge failed on every call \(openai:fair@127\.0\.0\.1:\d+\): HTTP 500/);
+    expect(res.stderr).toMatch(/The judge failed on every call \(openai-compatible:fair\): HTTP 500/);
     expect(res.stdout + res.stderr).not.toContain(KEY);
   });
 });

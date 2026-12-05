@@ -12,8 +12,81 @@ An envelope is a self-contained HTML file. The trial lives in one tag:
 
 - The content is a `Trial` object as JSON, or `null` for a blank envelope.
 - When the JSON is embedded, `<` is written as `\u003c`, and U+2028 and U+2029 are written as `\u2028` and `\u2029`. Answer text therefore cannot close the script tag. `JSON.parse` restores the original characters.
-- Readers use the first `<script>` tag whose `id` is `sugarpill-trial`.
+- Readers use the first `<script>` tag whose `id` is exactly `sugarpill-trial`.
 - `sugarpill seal --json <file>` writes the same `Trial` object to a standalone file. `sugarpill tally` accepts either form.
+
+### Built envelope
+
+A released envelope is built from five parts, each found by its `id` (`ENVELOPE_IDS` in [`src/core/html.ts`](../src/core/html.ts)):
+
+| Part | Element and `id` | Content |
+|---|---|---|
+| `csp` | `<meta id="sugarpill-csp" http-equiv="Content-Security-Policy" content="…">` | the Content-Security-Policy |
+| `icon` | `<link id="sugarpill-icon" rel="icon" type="image/svg+xml" href="…">` | the page icon, a `data:` URI |
+| `style` | `<style id="sugarpill-style">` | the app's stylesheet |
+| `script` | `<script id="sugarpill-app" type="module">` | the app |
+| `notices` | `<script id="sugarpill-notices" type="text/plain">` | third-party license notices, inert text (the same text as `THIRD_PARTY_NOTICES.md`) |
+
+`buildEnvelopeHtml(parts, trial)` writes the whole file from these parts and the trial, always in this order, one element per line:
+
+1. `<!doctype html>`, `<html lang="en">`, `<head>`
+2. `<meta charset="utf-8">`
+3. the CSP meta
+4. the trial script
+5. the viewport, `color-scheme` (`light`) and `generator` (`sugarpill`) metas, and `<title>sugarpill</title>`
+6. the icon link
+7. the style, the app script and the notices script
+8. `</head>`, then a body with `<div id="app"></div>` and a `<noscript>` line
+
+Attribute values escape `&` and `"`. The style, script and notices must not contain a closing tag of their element.
+
+**Content-Security-Policy.** The CSP lets only the envelope's own script run, and blocks every network request:
+
+```
+default-src 'none'; script-src 'sha256-<hash>'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'
+```
+
+`<hash>` is the base64 SHA-256 of the app script's text. The CSP is a `<meta>` tag, so it applies from the moment the browser reads it: it comes right after the charset, before any script.
+
+**Making new trials.** When an envelope starts, it reads its five parts from its own page by their ids and rebuilds a blank envelope with `buildEnvelopeHtml`. Sealing a new trial injects the trial into that rebuilt copy, never into a copy of the live page. So nothing a browser extension or a script added to the page ends up in the files it makes, and every envelope made from a release is byte for byte the same apart from the trial JSON. The CLI injects the trial into the blank envelope it bundles (or the file in `SUGARPILL_TEMPLATE`).
+
+`isBuiltEnvelope(html)` is true only when the file is exactly `buildEnvelopeHtml` of its own parts and trial. Any added element or attribute makes it false. CR LF and lone CR are read as LF before comparing, as browsers do. Envelopes from releases before the built layout, and the dev server's page, are not built envelopes.
+
+### Code hash
+
+The code hash identifies the program inside an envelope. It is the same for a blank envelope and for every trial made from it, because trials only change the trial JSON.
+
+```
+envelopeCodeHash = lowercase hex SHA-256 of canonical JSON of
+  { "format": "sugarpill-envelope-code", "version": 1, "script": S, "style": [ … ], "csp": [ … ] }
+```
+
+- `S` is the text of the first `<script type="module">` (an empty string when there is none).
+- `style` holds the text of every `<style>` element, in document order.
+- `csp` holds the `content` of every `<meta http-equiv="Content-Security-Policy">`, in document order.
+- Newlines are normalized to LF first. Canonical JSON is the same as for the [fingerprint](#fingerprint).
+
+The icon and the notices are not part of the code hash. `isBuiltEnvelope` still covers them, since it compares the whole file.
+
+The hash is computed the same way for any file, including envelopes made before the built layout (their `csp` list is empty). Where to find it:
+
+- The build writes it to `dist/envelope.code.txt`, and the website publishes it as `sugarpill-envelope.code.txt`.
+- The envelope shows its first 8 characters in its footer, as "Code #…".
+- `sugarpill verify` prints it.
+
+### Verifying an envelope
+
+`sugarpill verify <envelope.html> [--expect <hash>] [--json]` runs three checks:
+
+| Check | Passes when |
+|---|---|
+| Trial | the trial's fingerprint matches its content, or the envelope is blank |
+| Code | the code hash starts with `--expect` (the full hash, or its first 8 to 64 hex characters), or without `--expect`, equals the code hash of the blank envelope bundled with the CLI (or `SUGARPILL_TEMPLATE`) |
+| Structure | `isBuiltEnvelope` is true |
+
+Exit codes: 0 when all three pass, 3 when any fails, 1 when the file can't be read or is not an envelope, 2 for a usage error. `--json` prints `{ ok, codeHash, reference, checks }`. An envelope from an older release fails the Structure check, and its Code check fails against a newer CLI.
+
+The checks show that the file holds sugarpill's code and nothing else, unchanged since it was built. Like the fingerprint, they don't show who made the file: anyone can build an envelope from sugarpill's source. Comparing the code hash with the one published for a release is what ties the file to that release.
 
 ## Trial object
 
@@ -40,7 +113,7 @@ An envelope is a self-contained HTML file. The trial lives in one tag:
 | `label` | string | shown after the reveal |
 | `costPerAnswer` | number, optional | in `currency` |
 | `medianLatencyMs` | number, optional | filled in by the CLI |
-| `source` | string, optional | short description such as `openai:<model>` or `cmd`; never contains credentials |
+| `source` | string, optional | short description set by the CLI: `cmd:<program name>`, `http`, `openai:<model>`, `openai-compatible:<model>` (a custom base URL) or `file:<file name>`; never contains URLs, full commands or credentials |
 
 `TrialItem`:
 
@@ -129,7 +202,7 @@ check   = 2 characters from 0-9 and a-z
 | `u` | can't tell |
 | `-` | not asked |
 
-Envelopes ask each voter for a guess on up to 3 randomly chosen items (`GUESS_ITEMS`), after all the votes. See [method.md](method.md#blinding-check) for how guesses are scored.
+Envelopes ask each voter for a guess on up to 5 randomly chosen items (`GUESS_ITEMS`), after all the votes. See [method.md](method.md#blinding-check) for how guesses are scored.
 
 Choices and guesses refer to sides A and B, not to arms, so a ballot reveals nothing without the mapping.
 
@@ -139,17 +212,30 @@ Examples:
 
 ```
 SP1.3f9a2c.k7xq.abbatbnaba.8i
-SP2.3f9a2c.k7xq.abbatbnaba.-a---u--b-.rk
+SP2.3f9a2c.k7xq.abbatbnaba.-a-b-u--ba.j1
 ```
 
-The second code picked A on items 1, 4, 8 and 10, B on items 2, 3, 6 and 9, both fine on item 5, and neither on item 7. Asked about items 2, 6 and 9, the voter guessed A, couldn't tell, and guessed B.
+The second code picked A on items 1, 4, 8 and 10, B on items 2, 3, 6 and 9, both fine on item 5, and neither on item 7. Asked about items 2, 4, 6, 9 and 10, the voter guessed A, B, couldn't tell, B, and A.
 
-**Parsing** finds every match in arbitrary text, such as a whole exported chat. Matching is case-insensitive, fields are normalized to lowercase, and a code followed by a period still matches. A code is rejected for one of four reasons, checked in this order:
+**Parsing** finds every code in arbitrary text, such as a whole exported chat. Matching is case-insensitive, and fields are normalized to lowercase. After the 2-character checksum the code must end: the next character must not be a letter or digit, unless another code starting with `SP1.` or `SP2.` follows right there. So a code followed by a period still matches, and two codes glued together both count.
 
+Codes are often damaged on their way back from voters. A code that doesn't match as it stands is **recovered** when exactly one reading of it passes the checksum:
+
+- **Invisible characters** are ignored: zero-width space, non-joiner and joiner, word joiner and the invisible operators after it, BOM, soft hyphen, Mongolian vowel separator, and direction marks, embeddings and isolates.
+- **Dash look-alikes** (U+2010 to U+2015, U+2212, U+FE58, U+FE63, U+FF0D) in the choices and guesses are read as `-` or as `--`, because smart punctuation often turns `--` into one dash. With up to 12 look-alikes in one code, every combination is tried. With more, or after 64 such searches in one parse, only the uniform readings are tried: every look-alike as `-`, every one as `--`, and long dashes (U+2014, U+2015, U+FE58) as `--` with short ones as `-`, and the other way round.
+- **Breaks** inside the code are skipped: a line break with the spaces and `>` email quote marks around it, or a run of 1 to 3 spaces (tab, no-break space and ideographic space included). At most 6 breaks are skipped in one code, and two in a row (a blank line) end it.
+- A damaged code is read over at most 480 characters.
+- A reading counts only when its checksum matches and, for `SP2`, its guesses are as long as its choices. When there are several readings and the item count is known, only readings with that many choices count, because a wrong reading passes the checksum about once in 1,296 tries. If no reading or more than one different code is left, the code is not recovered.
+
+A code is rejected for one of five reasons, checked in this order:
+
+- `unreadable`: the text starts like a code (`SP1.` or `SP2.`, 6 hex characters, a dot, and up to 4 voter characters) but no code can be read from it, even with recovery. The reported text is the rest of that line, at most 60 characters.
 - `malformed`: an `SP1` code with guesses, an `SP2` code without them, or guesses whose length differs from the choices
 - `checksum`: the checksum doesn't match
 - `other-trial`: `fp` doesn't match the trial
 - `length`: the number of choices differs from the item count
+
+`unreadable` codes are worth showing to people, since they usually mean a voter's code was cut or mangled. The envelope and the CLI ask for those voters to copy their code again.
 
 When the same voter id appears more than once, the last occurrence is kept and the rest are counted as duplicates. A parsed `SP2` code becomes a ballot with `version: 2` and a `guesses` array, where `null` means not asked. A parsed `SP1` code has `version: 1` and no `guesses` field.
 
@@ -170,4 +256,4 @@ Guesses are not shown in the emoji line.
 
 ## Versioning
 
-Trials carry `format: "sugarpill"` and `version: 1`. Ballot codes start with `SP1.` or `SP2.`. `SP2` added guesses without changing the trial format, so both kinds are read for any version-1 trial. A change to canonical JSON or sealing will bump the trial version. A change to the ballot grammar will use a new ballot prefix.
+Trials carry `format: "sugarpill"` and `version: 1`. Ballot codes start with `SP1.` or `SP2.`. `SP2` added guesses without changing the trial format, so both kinds are read for any version-1 trial. A change to canonical JSON or sealing will bump the trial version. A change to the ballot grammar will use a new ballot prefix. The code hash carries its own `version: 1` inside the hashed object, and a change to what it covers will bump that.

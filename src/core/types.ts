@@ -150,9 +150,10 @@ export interface ConfidenceInterval {
   high: number;
   /**
    * anytime = anytime-valid 95% confidence sequence (stays valid however often results are checked);
+   * exact = fixed-sample exact (Clopper-Pearson) interval, valid for one look only (the model judge in CI);
    * two-way-bootstrap = resampling both questions and voters (accounts for voters' personal leanings).
    */
-  method: 'anytime' | 'two-way-bootstrap';
+  method: 'anytime' | 'exact' | 'two-way-bootstrap';
 }
 
 /** A style difference that can let voters tell the two arms apart. */
@@ -190,12 +191,29 @@ export interface BlindingResult {
   accuracy: number | null;
   accuracyCi: { low: number; high: number } | null;
   /**
-   * broken:  accuracy interval entirely above 50% — voters could tell which was which.
-   * held:    at least MIN_GUESSES guesses and no evidence that voters could tell.
+   * broken:  the accuracy interval is entirely above 50%: voters could tell which was which.
+   * held:    at least MIN_GUESSES guesses, and the accuracy interval stays below BLIND_HELD_MAX
+   *          (or every guess was "can't tell"): voters could at best tell a little.
+   * unclear: at least MIN_GUESSES guesses, but the interval reaches BLIND_HELD_MAX or above
+   *          without being entirely above 50%: neither held nor broken can be shown yet.
    * too-few: fewer than MIN_GUESSES guesses.
+   * Checked in this order: broken, too-few, held, unclear.
    */
-  status: 'broken' | 'held' | 'too-few';
+  status: BlindingStatus;
+  /**
+   * Named guesses on items where the same voter picked answer A or B: `of` of them, and how
+   * many named the answer that voter picked. A high share means voters may simply have assumed
+   * the better answer came from the real AI, rather than recognizing its style. null when of === 0.
+   */
+  followsPick: { matched: number; of: number } | null;
+  /**
+   * true when the status is broken or unclear and followsPick.of >= FOLLOWS_PICK_MIN with
+   * matched / of >= FOLLOWS_PICK_HIGH: correct guesses may come from judging quality, not style.
+   */
+  byQuality: boolean;
 }
+
+export type BlindingStatus = 'broken' | 'held' | 'unclear' | 'too-few';
 
 /** Share of answers each arm got that voters marked usable, as bounds (0..1). */
 export interface UsableRange {
@@ -210,7 +228,15 @@ export type Verdict =
   | 'treatment'
   /** The sugar pill is preferred (CI entirely below 50%). */
   | 'placebo'
-  /** Enough votes, but the CI straddles 50%: voters can't tell them apart. */
+  /**
+   * About the same: the CI straddles 50% but lies entirely within 50% ± SIMILAR_MARGIN,
+   * so any preference is small. Needs many votes.
+   */
+  | 'similar'
+  /**
+   * Not shown yet: enough votes for a verdict, but the CI straddles 50% and is too wide to call
+   * the two similar. Usually means too few votes or questions, not that the two are equal.
+   */
   | 'cant-tell'
   /** Fewer than MIN_DECISIVE_VOTES decisive votes. */
   | 'not-enough';
@@ -222,7 +248,7 @@ export type WarningCode =
   | 'style-tells'
   /** Fewer than MIN_DECISIVE_VOTES decisive votes. */
   | 'few-votes'
-  /** Several voters judged the same items; CI accounts for this via item-level bootstrap. */
+  /** Several voters judged the same items; with >= 5 items the CI also resamples questions and voters. */
   | 'clustered'
   /** Many "neither usable" votes (>= 25% of all votes). */
   | 'many-neither'
@@ -235,6 +261,19 @@ export interface TrialResult {
   votes: { treatment: number; placebo: number; tie: number; neither: number; total: number };
   /** treatment + placebo votes. */
   decisive: number;
+  /** decisive / votes.total: how many votes picked a side at all. null when there are no votes. */
+  decisiveShare: number | null;
+  /**
+   * The share of decisive votes one side needs, at the current number of decisive votes, for the
+   * verdict to name it (from the e-value, or the sign test in 'fixed' mode). A lower bound: it treats
+   * votes as independent, and the bootstrap can demand more. null when no share would do yet.
+   */
+  threshold: number | null;
+  /**
+   * anytime: the interval and p-value stay valid however often results are checked (people voting).
+   * fixed:   exact fixed-sample interval and sign test, valid for one look (the model judge in CI).
+   */
+  mode: IntervalMode;
   /** Treatment share of decisive votes, 0..1. null when decisive === 0. */
   winRate: number | null;
   /** (winRate - 0.5) * 100, in percentage points. null when decisive === 0. */
@@ -242,8 +281,8 @@ export interface TrialResult {
   /** The interval the verdict is based on (the more conservative one). */
   ci: ConfidenceInterval | null;
   /**
-   * Anytime-valid p-value for "no preference" (= min(1, 1 / eValue)); valid however
-   * often the results are checked. Treats votes as independent.
+   * p-value for "no preference", treating votes as independent. anytime mode: min(1, 1 / eValue),
+   * valid however often the results are checked. fixed mode: the two-sided sign test.
    */
   pValue: number | null;
   /** Mixture e-value against "no preference" (uniform prior on the win rate). */
@@ -275,10 +314,27 @@ export interface TrialResult {
   warnings: WarningCode[];
 }
 
+export type IntervalMode = 'anytime' | 'fixed';
+
+export interface TallyOptions {
+  /** Default 'anytime'. Use 'fixed' only when the result is read once (the model judge in CI). */
+  interval?: IntervalMode;
+}
+
 export const MIN_DECISIVE_VOTES = 10;
 /** Blinding is judged only with at least this many guesses. */
 export const MIN_GUESSES = 10;
 /** How many items each voter is asked to guess on after voting. */
-export const GUESS_ITEMS = 3;
+export const GUESS_ITEMS = 5;
+/** The blind "held" only when the upper end of the guess-accuracy interval is below this. */
+export const BLIND_HELD_MAX = 0.7;
+/** "similar" needs the whole win-rate interval within 50% ± this. */
+export const SIMILAR_MARGIN = 0.1;
+/** byQuality needs at least this many named guesses on picked items ... */
+export const FOLLOWS_PICK_MIN = 5;
+/** ... and at least this share of them naming the picked answer. */
+export const FOLLOWS_PICK_HIGH = 0.75;
+/** Expected share of decisive votes when planning a trial (the rest are "both fine" or "neither"). */
+export const PLANNING_DECISIVE_SHARE = 0.75;
 /** e-value threshold for 95% anytime-valid evidence (1 / 0.05). */
 export const E_THRESHOLD = 20;

@@ -4,6 +4,43 @@ import { extname } from 'node:path';
 /** What a list file holds: questions, or precomputed answers aligned with the questions. */
 export type ListKind = 'question' | 'answer';
 
+/** How a list file was split into entries. */
+export type ListFormat = 'json' | 'jsonl' | 'blocks' | 'lines';
+
+export interface ListInfo {
+  items: string[];
+  format: ListFormat;
+  /**
+   * One-per-line text files only: 1-based line numbers of entries that end with a colon. Such a line
+   * usually introduces the next line ("Summarize this email:"), which then became a separate entry.
+   */
+  colonLines: number[];
+}
+
+/** Plain words for a ListFormat, e.g. "one per line". */
+export const LIST_FORMAT_WORDS: Record<ListFormat, string> = {
+  json: 'a JSON array',
+  jsonl: 'JSON lines',
+  blocks: 'blocks separated by ---',
+  lines: 'one per line',
+};
+
+/** Like parseList, and also says how the text was split and flags entries that look cut in two. */
+export function parseListInfo(text: string, fileName: string, kind: ListKind): ListInfo {
+  const ext = extname(fileName).toLowerCase();
+  const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  if (ext === '.json') return { items: parseJsonList(normalized, kind), format: 'json', colonLines: [] };
+  if (ext === '.jsonl' || ext === '.ndjson') return { items: parseJsonLines(normalized, kind), format: 'jsonl', colonLines: [] };
+  const lines = normalized.split('\n');
+  if (lines.some((l) => l.trim() === '---')) return { items: parseTextList(normalized), format: 'blocks', colonLines: [] };
+  const colonLines: number[] = [];
+  lines.forEach((line, i) => {
+    const t = line.trim();
+    if (t && /[:：]$/.test(t)) colonLines.push(i + 1);
+  });
+  return { items: parseTextList(normalized), format: 'lines', colonLines };
+}
+
 /**
  * Parse a questions/answers list.
  * - .json:  an array of strings, or of objects with a `question` (or `answer`) field
@@ -20,15 +57,20 @@ export function parseList(text: string, fileName: string, kind: ListKind): strin
 }
 
 export async function readList(path: string, kind: ListKind): Promise<string[]> {
+  return (await readListInfo(path, kind)).items;
+}
+
+/** readList plus how the file was split (see parseListInfo). */
+export async function readListInfo(path: string, kind: ListKind): Promise<ListInfo> {
   let text: string;
   try {
     text = await readFile(path, 'utf8');
   } catch (err) {
     throw new Error(`Cannot read ${kind}s file ${path}: ${(err as Error).message}`);
   }
-  const list = parseList(text, path, kind);
-  if (list.length === 0) throw new Error(`No ${kind}s found in ${path}`);
-  return list;
+  const info = parseListInfo(text, path, kind);
+  if (info.items.length === 0) throw new Error(`No ${kind}s found in ${path}`);
+  return info;
 }
 
 function parseTextList(text: string): string[] {

@@ -23,6 +23,10 @@ jobs:
       - run: npm test
       - run: npm run vectors:check
       - run: npm run build
+      # The build regenerates the third-party notices from the bundled packages: they must be committed.
+      - run: git diff --exit-code THIRD_PARTY_NOTICES.md
+      # The built envelope verifies against its own code hash.
+      - run: node dist/cli.js verify dist/envelope.html
 
   e2e:
     runs-on: ubuntu-latest

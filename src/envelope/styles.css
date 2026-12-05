@@ -209,6 +209,13 @@ body {
   height: 2px;
   background: var(--sp-line);
 }
+/* 50% ± the "similar" margin: a band inside this zone means the two are about the same. */
+.sp-range-similar {
+  position: absolute;
+  top: 4px;
+  height: 20px;
+  background: rgba(17, 17, 17, 0.06);
+}
 .sp-range-band {
   position: absolute;
   top: 10px;

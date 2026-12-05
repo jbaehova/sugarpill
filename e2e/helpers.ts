@@ -154,7 +154,7 @@ export async function voteThrough(
   return (await text.innerText()).trim();
 }
 
-/** Answer every blinding-check guess (GUESS_ITEMS cards) until the done screen shows. */
+/** Answer every blinding-check guess (GUESS_ITEMS = 5 cards, fewer when the trial has fewer questions) until the done screen shows. */
 export async function answerGuesses(page: Page, guess: (shown: Shown) => GuessAction): Promise<number> {
   const screen = page.getByTestId('screen-guess');
   const done = page.getByTestId('screen-done');

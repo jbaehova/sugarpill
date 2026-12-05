@@ -1,29 +1,24 @@
-import { MIN_DECISIVE_VOTES } from '../../../core';
+import { MIN_DECISIVE_VOTES, SIMILAR_MARGIN, formatMoney, formatMoneyRange } from '../../../core';
 import type { ItemResult, Tell, Trial, TrialResult } from '../../../core';
 import type { Dict } from '../../i18n';
 import { fmtMultiple, pct, signedPts } from '../../util';
 import type { VerdictArgs } from '../../i18n/tally';
 
-/** Money with ~2 significant digits so tiny per-answer prices stay readable ($0.0011). */
+/** Money with at least 2 significant digits so tiny per-answer prices stay readable ($0.0011). */
 export function money(value: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency,
-      currencyDisplay: 'narrowSymbol',
-      maximumSignificantDigits: 2,
-    }).format(value);
-  } catch {
-    // Not an ISO currency code (users can type anything): plain number + code.
-    return `${Number(value.toPrecision(2))} ${currency}`;
-  }
+  return formatMoney(value, currency);
 }
 
+/** A money range with the same digits on both ends ("$0.13–$0.20", never "$0.13–$0.2"). */
 export function moneyRange(t: Dict, low: number, high: number | null, currency: string): string {
-  const a = money(low, currency);
-  if (high === null || !Number.isFinite(high)) return t.tally.orMore(a);
-  const b = money(high, currency);
-  return a === b ? a : `${a}–${b}`;
+  const r = formatMoneyRange(low, high, currency);
+  if (r.high === null) return t.tally.orMore(r.low);
+  return r.high === undefined ? r.low : `${r.low}–${r.high}`;
+}
+
+/** Before MIN_DECISIVE_VOTES decisive votes, numbers that compare the arms are not shown yet. */
+export function isEarly(r: TrialResult): boolean {
+  return r.decisive < MIN_DECISIVE_VOTES;
 }
 
 export function pctRange(low: number, high: number): string {
@@ -44,7 +39,15 @@ export function formatP(p: number): string {
 }
 
 export function verdictArgs(trial: Trial, r: TrialResult): VerdictArgs {
-  return { T: trial.treatment.label, P: trial.placebo.label, have: r.decisive, need: MIN_DECISIVE_VOTES };
+  return {
+    T: trial.treatment.label,
+    P: trial.placebo.label,
+    have: r.decisive,
+    need: MIN_DECISIVE_VOTES,
+    threshold: r.threshold === null ? null : pct(r.threshold),
+    share: r.winRate === null ? null : pct(r.winRate),
+    margin: Math.round(SIMILAR_MARGIN * 100),
+  };
 }
 
 export function verdictText(t: Dict, trial: Trial, r: TrialResult): { head: string; sub: string } {
@@ -84,6 +87,7 @@ export function buildShareText(t: Dict, trial: Trial, r: TrialResult): string {
   lines.push(
     `💊 ${trial.treatment.label} ${r.votes.treatment} · 🍬 ${trial.placebo.label} ${r.votes.placebo} · ⬜ ${r.votes.tie} · ⬛ ${r.votes.neither} (${t.tally.shareBallots(r.ballots)})`,
   );
+  if (r.votes.total > 0) lines.push(t.tally.shareDecisive(r.decisive, r.votes.total));
   const eff = effectText(t, r);
   if (eff && r.ci) {
     lines.push(t.tally.shareEffect(eff, ptsRange(t, r.ci.low, r.ci.high), t.tally.shareMethod[r.ci.method]));
@@ -96,13 +100,16 @@ export function buildShareText(t: Dict, trial: Trial, r: TrialResult): string {
       ),
     );
   }
+  const early = isEarly(r);
   if (r.costPerUsable) {
     const c = r.costPerUsable;
     lines.push(
-      t.tally.shareCostPerUsable(
-        moneyRange(t, c.treatment.low, c.treatment.high, trial.currency),
-        moneyRange(t, c.placebo.low, c.placebo.high, trial.currency),
-      ),
+      early
+        ? t.tally.shareCostEarly
+        : t.tally.shareCostPerUsable(
+            moneyRange(t, c.treatment.low, c.treatment.high, trial.currency),
+            moneyRange(t, c.placebo.low, c.placebo.high, trial.currency),
+          ),
     );
   }
   const b = r.blinding;
@@ -114,7 +121,13 @@ export function buildShareText(t: Dict, trial: Trial, r: TrialResult): string {
   );
   lines.push(`${t.tally.shareItems}: ${r.items.map(itemEmoji).join('')} ${t.tally.shareItemsLegend}`);
   if (r.costMultiple !== null) lines.push(t.tally.costMultiple(fmtMultiple(r.costMultiple)));
-  if (r.prediction) lines.push(t.tally.sharePred(r.prediction.predicted, r.prediction.of, r.prediction.actual));
+  if (r.prediction) {
+    lines.push(
+      early
+        ? t.tally.sharePredEarly(r.prediction.predicted, r.prediction.of)
+        : t.tally.sharePred(r.prediction.predicted, r.prediction.of, r.prediction.actual),
+    );
+  }
   lines.push(`#${trial.fingerprint.slice(0, 8)} · ${t.tally.shareFooter}`);
   return lines.join('\n');
 }

@@ -84,20 +84,28 @@ function restore(saved: Partial<VoterState> | null, n: number): VoterState | nul
   ) {
     return null;
   }
+  // Keep a saved blinding check of any valid size (older envelopes asked about fewer items),
+  // so a voter who already started guessing never loses progress.
   const hasGuesses =
     isIndexList(saved.guessItems, n) &&
-    saved.guessItems.length === Math.min(GUESS_ITEMS, n) &&
+    saved.guessItems.length >= 1 &&
+    saved.guessItems.length <= Math.min(GUESS_ITEMS, n) &&
     Array.isArray(saved.guesses) &&
     saved.guesses.length === n;
+  const guessItems = hasGuesses ? saved.guessItems! : pickGuessItems(n);
+  const guessPos =
+    hasGuesses && typeof saved.guessPos === 'number'
+      ? Math.min(Math.max(Math.trunc(saved.guessPos), 0), guessItems.length - 1)
+      : 0;
   return {
     voter: saved.voter,
     order: saved.order,
     flips: saved.flips,
     choices: saved.choices,
     pos: saved.pos,
-    guessItems: hasGuesses ? saved.guessItems! : pickGuessItems(n),
+    guessItems,
     guesses: hasGuesses ? saved.guesses! : Array.from({ length: n }, () => null),
-    guessPos: hasGuesses && typeof saved.guessPos === 'number' ? saved.guessPos : 0,
+    guessPos,
     ...(saved.locked ? { locked: true } : {}),
   };
 }

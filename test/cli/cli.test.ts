@@ -1,3 +1,5 @@
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -114,6 +116,11 @@ describe('sugarpill CLI', () => {
     expect(sealed.stdout).toMatch(/Sealed 5 questions/);
     expect(sealed.stdout).toMatch(/sugarpill-hr-bot-trial\.html/);
     expect(sealed.stdout).not.toMatch(/Reveal code/);
+    expect(sealed.stderr).toMatch(/Read 5 questions from q\.txt \(one per line\)\./);
+    expect(sealed.stderr).not.toMatch(/colon/);
+    // How strong a preference this trial can show, by number of voters.
+    expect(sealed.stdout).toMatch(/Voters {7}with 5 questions, one side needs at least \d+% with 5, \d+% with 8, \d+% with 12 voters/);
+    expect(sealed.stdout).toMatch(/use its Count votes screen/);
 
     const trial = await readTrial('sugarpill-hr-bot-trial.html');
     expect(sealed.stdout).toContain(trial.fingerprint.slice(0, 8));
@@ -147,7 +154,9 @@ describe('sugarpill CLI', () => {
     expect(human.stdout).toMatch(/Usable answers/);
     expect(human.stdout).toMatch(/HR bot\s+100%\n/);
     expect(human.stdout).toMatch(/Sugar pill\s+0% – 100%/);
-    expect(human.stdout).toMatch(/Cost per usable answer\n\s+HR bot\s+USD 0\.12\n\s+Sugar pill\s+USD 0\.001 or more/);
+    expect(human.stdout).toMatch(/Cost per usable answer\n\s+HR bot\s+\$0\.12\n\s+Sugar pill\s+\$0\.001 or more/);
+    expect(human.stdout).toMatch(/\(\$0\.12 vs \$0\.001 per answer\)/);
+    expect(human.stdout).toMatch(/20 decisive \(100%\)/);
     expect(human.stdout).toMatch(/Blinding {2}⏳ not checked/);
     expect(human.stdout).not.toMatch(/Style tells/);
 
@@ -165,6 +174,7 @@ describe('sugarpill CLI', () => {
     const res = await run(['tally', 'out/t.html'], { stdin });
     expect(res.code).toBe(0);
     expect(res.stdout).toMatch(/Not enough votes yet/);
+    expect(res.stdout).toMatch(/3 decisive \(60%\)/);
     expect(res.stdout).toMatch(/Ignored 1 code/);
     expect(res.stdout).toMatch(/1 both fine · 1 neither usable/);
     expect(res.stdout).toMatch(/Both fine/);
@@ -205,9 +215,100 @@ describe('sugarpill CLI', () => {
       (v, i) => (i >= 3 ? null : (['right', 'wrong', 'unsure'] as const)[(v + i) % 3]!),
     );
     await writeFile(join(dir, 'm.txt'), mixed);
-    const held = await run(['tally', 'g.html', 'm.txt']);
+    // 12 guesses, 4 of them named right: no evidence they could tell, but too few to show they couldn't.
+    const unclear = await run(['tally', 'g.html', 'm.txt']);
+    expect(unclear.stdout).toMatch(/Blinding {2}❔ unclear/);
+    expect(unclear.stdout).toMatch(/4 unsure/);
+    expect(unclear.stdout).toMatch(/the 95% range reaches 70% or more/);
+    expect(JSON.parse((await run(['tally', 'g.html', 'm.txt', '--json'])).stdout).blinding.status).toBe('unclear');
+
+    // 10 voters guess on all 5 questions, right half the time: the blind held.
+    const ten = Array.from({ length: 10 }, (): ('T' | 'P' | Choice)[] => ['T', 'P', 'T', 'P', 'tie']);
+    await writeFile(join(dir, 'h.txt'), ballots(trial, mapping, ten, (v, i) => ((v + i) % 2 === 0 ? 'right' : 'wrong')));
+    const held = await run(['tally', 'g.html', 'h.txt']);
     expect(held.stdout).toMatch(/Blinding {2}✅ held/);
-    expect(held.stdout).toMatch(/4 unsure/);
+    expect(held.stdout).toMatch(/the 95% range stays below 70%/);
+
+    // Every guess "can't tell": held.
+    await writeFile(join(dir, 'u.txt'), ballots(trial, mapping, ten, () => 'unsure'));
+    const unsure = await run(['tally', 'g.html', 'u.txt']);
+    expect(unsure.stdout).toMatch(/Blinding {2}✅ held/);
+    expect(unsure.stdout).toMatch(/Every guess was "can't tell"/);
+  });
+
+  it('says when right guesses may come from judging quality rather than style', async () => {
+    expect((await run(sealArgs('--treatment-label', 'HR bot', '--out', 'q.html'))).code).toBe(0);
+    const trial = await readTrial('q.html');
+    const mapping = await unsealMapping(trial);
+    // Every voter picks HR bot and then names the answer they picked: all guesses right, all follow the pick.
+    const lines = ballots(trial, mapping, Array.from({ length: 4 }, () => ['T', 'T', 'T', 'T', 'T']), () => 'right');
+    await writeFile(join(dir, 'q.txt'), lines);
+    const res = await run(['tally', 'q.html', 'q.txt']);
+    expect(res.stdout).toMatch(/Blinding {2}⚠️ {2}broken/);
+    expect(res.stdout).toMatch(/they named the one they picked 20 of 20 times \(100%\)/);
+    expect(res.stdout).toMatch(/may simply have guessed that the better answer came from HR bot/);
+    const json = JSON.parse((await run(['tally', 'q.html', 'q.txt', '--json'])).stdout);
+    expect(json.blinding).toMatchObject({ followsPick: { matched: 20, of: 20 }, byQuality: true });
+  });
+
+  it('explains "can\'t tell yet", shows "about the same", and hides early numbers', async () => {
+    expect((await run(sealArgs('--treatment-label', 'HR bot', '--treatment-cost', '0.1', '--placebo-cost', '0.001', '--predict', '3', '--out', 'v.html'))).code).toBe(0);
+    const trial = await readTrial('v.html');
+    const mapping = await unsealMapping(trial);
+
+    // One ballot: too early for the prediction and the cost per usable answer.
+    await writeFile(join(dir, 'one.txt'), ballots(trial, mapping, [['T', 'P', 'T', 'tie', 'T']]));
+    const early = await run(['tally', 'v.html', 'one.txt']);
+    expect(early.stdout).toMatch(/Not enough votes yet/);
+    expect(early.stdout).toMatch(/Prediction {2}predicted HR bot wins 3 of 5 · too early to compare/);
+    expect(early.stdout).toMatch(/Cost per usable answer {2}too early/);
+    expect(early.stdout).not.toMatch(/actual \d/);
+
+    // Four ballots split evenly: no verdict yet, and how much one side would need.
+    const split = Array.from({ length: 4 }, (_, v): ('T' | 'P')[] => ['T', 'P', 'T', 'P', v % 2 ? 'T' : 'P']);
+    await writeFile(join(dir, 'split.txt'), ballots(trial, mapping, split));
+    const cant = await run(['tally', 'v.html', 'split.txt']);
+    expect(cant.stdout).toMatch(/🤷 Can't tell yet\./);
+    expect(cant.stdout).toMatch(/With 20 decisive votes, one side needs at least \d+% of them for a verdict; HR bot has 50%\./);
+    expect(cant.stdout).toMatch(/not that the two are equal/);
+    expect(cant.stdout).toMatch(/actual \d/);
+
+    // Hundreds of evenly split votes: about the same.
+    const ids = new Set<string>();
+    const many: string[] = [];
+    for (let v = 0; ids.size < 160; v++) {
+      const voter = (v.toString(32).padStart(4, 'a').replace(/[0-9]/g, (d) => 'abcdefghij'[Number(d)]!) + 'aaaa').slice(0, 4).replace(/[^a-z2-7]/g, 'a');
+      if (ids.has(voter)) continue;
+      ids.add(voter);
+      many.push(
+        encodeBallot({
+          version: 1,
+          fp: trial.fingerprint.slice(0, 6),
+          voter,
+          choices: trial.items.map((_, i) => ((v + i) % 2 === 0 ? mapping.treatment[i]! : mapping.treatment[i] === 'A' ? 'B' : 'A')),
+        }),
+      );
+    }
+    await writeFile(join(dir, 'many.txt'), many.join('\n'));
+    const same = await run(['tally', 'v.html', 'many.txt', '--json']);
+    expect(JSON.parse(same.stdout).verdict).toBe('similar');
+    const sameText = await run(['tally', 'v.html', 'many.txt']);
+    expect(sameText.stdout).toMatch(/🟰 About the same\./);
+    expect(sameText.stdout).toMatch(/between 40% and 60%/);
+  });
+
+  it('warns about ballot codes it cannot read instead of dropping them silently', async () => {
+    expect((await run(sealArgs('--out', 'w.html'))).code).toBe(0);
+    const trial = await readTrial('w.html');
+    const mapping = await unsealMapping(trial);
+    const good = ballots(trial, mapping, [['T', 'P', 'T', 'P', 'T']]);
+    // A code cut short by a chat client (no checksum) still starts like a ballot.
+    const cut = `SP1.${trial.fingerprint.slice(0, 6)}.zzzz.ab`;
+    await writeFile(join(dir, 'w.txt'), `${good}\nBob: ${cut}\n`);
+    const res = await run(['tally', 'w.html', 'w.txt']);
+    expect(res.code).toBe(0);
+    expect(res.stdout).toMatch(/1 ballot code could not be read and is not counted \(e\.g\. "SP1\./);
+    expect(res.stdout).toMatch(/copy the code again, as one unbroken line/);
   });
 
   it('warns about style tells when sealing and in the report', async () => {
@@ -258,6 +359,68 @@ describe('sugarpill CLI', () => {
     expect(JSON.parse(ok.stdout).votes.placebo).toBe(5);
   });
 
+  it('asks command arms again by default and reuses their answers with --cache', async () => {
+    const count = join(dir, 'count.txt');
+    await writeFile(count, '');
+    const env = { COUNT_FILE: count };
+    expect((await run(sealArgs('--out', 'a.html'), { env })).code).toBe(0);
+    expect((await readFile(count, 'utf8')).length).toBe(10);
+    // The command's code may have changed behind the same command line: ask again.
+    const again = await run(sealArgs('--out', 'b.html'), { env });
+    expect((await readFile(count, 'utf8')).length).toBe(20);
+    expect(again.stderr).not.toMatch(/cached/);
+    // --cache reuses the saved answers and says how old they are.
+    const cached = await run(sealArgs('--out', 'c.html', '--cache'), { env });
+    expect(cached.code, cached.stderr).toBe(0);
+    expect((await readFile(count, 'utf8')).length).toBe(20);
+    expect(cached.stderr).toMatch(/5 answers, 5 cached \(oldest under a minute old\)/);
+    expect((await run(sealArgs('--cache', '--no-cache'))).code).toBe(2);
+  });
+
+  it('warns when a one-per-line question file looks like it split a question in two', async () => {
+    await writeFile(join(dir, 'q2.txt'), 'Summarize this email:\nHi team, the launch moved to Friday.\nWhat is our refund policy?\n');
+    const res = await run(['seal', '--questions', 'q2.txt', '--treatment', `cmd:node "${AGENT}" REAL`, '--placebo', `node "${AGENT}" PILL`, '--out', 'x.html']);
+    expect(res.code, res.stderr).toBe(0);
+    expect(res.stderr).toMatch(/Read 3 questions from q2\.txt \(one per line\)/);
+    expect(res.stderr).toMatch(/Line 1 ends with a colon/);
+    expect(res.stderr).toMatch(/put a line containing only --- between questions/);
+  });
+
+  it('sends header flags to http arms but never stores them or the host in the envelope', async () => {
+    const seen: (string | undefined)[] = [];
+    const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      seen.push(req.headers['x-api-token'] as string | undefined);
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ answer: `served: ${(JSON.parse(raw) as { question: string }).question}` }));
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/ask`;
+      const res = await run(
+        ['seal', '--questions', 'q.txt', '--treatment', url, '--treatment-header', 'X-Api-Token: ${API_TOKEN}', '--placebo', `node "${AGENT}" PILL`, '--out', 'h.html'],
+        { env: { API_TOKEN: 'tok-VERY-SECRET' } },
+      );
+      expect(res.code, res.stderr).toBe(0);
+      expect(seen).toEqual(Array(5).fill('tok-VERY-SECRET'));
+      const html = await readFile(join(dir, 'h.html'), 'utf8');
+      expect(html).not.toContain('tok-VERY-SECRET');
+      expect(html).not.toContain('127.0.0.1');
+      expect((await readTrial('h.html')).treatment.source).toBe('http');
+      expect(res.stdout + res.stderr).not.toContain('tok-VERY-SECRET');
+
+      const missing = await run(['seal', '--questions', 'q.txt', '--treatment', url, '--treatment-header', 'X-Api-Token: ${NOT_SET_ANYWHERE}', '--placebo', 'cmd:x']);
+      expect(missing.code).toBe(1);
+      expect(missing.stderr).toMatch(/--treatment-header X-Api-Token: environment variable NOT_SET_ANYWHERE is not set/);
+      const onCmd = await run(sealArgs('--placebo-header', 'X-A: b'));
+      expect(onCmd.code).toBe(1);
+      expect(onCmd.stderr).toMatch(/--placebo-header works only with http\(s\):\/\/ and openai: arms/);
+    } finally {
+      await new Promise<void>((r) => server.close(() => r()));
+    }
+  });
+
   it('aborts on failed questions unless --skip-failed', async () => {
     const env = { FAIL_ON: 'VPN' };
     const failed = await run(sealArgs('--retries', '1'), { env });
@@ -265,6 +428,7 @@ describe('sugarpill CLI', () => {
     expect(failed.stderr).toMatch(/1 of 5 questions failed/);
     expect(failed.stderr).toMatch(/4\. How do I reset my VPN token\?/);
     expect(failed.stderr).toMatch(/boom: refused \(after 2 attempts\)/);
+    expect(failed.stderr).toMatch(/rerun with --cache to reuse them/);
 
     const skipped = await run(sealArgs('--skip-failed', '--predict', '5', '--out', 's.html'), { env });
     expect(skipped.code, skipped.stderr).toBe(0);

@@ -60,3 +60,14 @@ export function parseNumberFlag(name: string, value: string | undefined, opts: {
   }
   return n;
 }
+
+/**
+ * --cache / --no-cache: true (reuse cached answers for every arm), false (never), or undefined
+ * (each arm's default: openai arms reuse them, command and http arms do not).
+ */
+export function cacheChoice(cache: boolean | undefined, noCache: boolean | undefined): boolean | undefined {
+  if (cache && noCache) throw new UsageError('Pass either --cache or --no-cache, not both');
+  if (cache) return true;
+  if (noCache) return false;
+  return undefined;
+}

@@ -37,12 +37,14 @@ test('hostile answers render as text, never execute, and cannot break out of the
   const file = join(dir, 'hostile.html');
   await (await download).saveAs(file);
 
-  // Only the trial tag and the app bundle close a script: answer text never does.
+  // Only the trial tag, the app bundle and the license notices close a script: answer text never does.
   const html = readFileSync(file, 'utf8');
-  expect(html.match(/<\/script/gi)).toHaveLength(2);
+  expect(html.match(/<\/script/gi)).toHaveLength(3);
 
   const voter = await guard.open(fileUrl(file));
-  expect(await voter.evaluate(() => document.querySelectorAll('script').length)).toBe(2);
+  expect(
+    await voter.evaluate(() => [...document.querySelectorAll('script')].map((s) => `${s.id} ${s.type}`)),
+  ).toEqual(['sugarpill-trial application/json', 'sugarpill-app module', 'sugarpill-notices text/plain']);
   expect(
     await voter.evaluate(() => document.getElementById('sugarpill-trial')?.getAttribute('type')),
   ).toBe('application/json');

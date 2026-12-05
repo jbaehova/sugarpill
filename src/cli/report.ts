@@ -1,4 +1,11 @@
-import { MIN_DECISIVE_VOTES, MIN_GUESSES } from '../core';
+import {
+  BLIND_HELD_MAX,
+  MIN_DECISIVE_VOTES,
+  MIN_GUESSES,
+  SIMILAR_MARGIN,
+  formatMoney,
+  formatMoneyRange,
+} from '../core';
 import type { Trial, TrialResult, WarningCode } from '../core';
 import { describeTell } from './tells';
 
@@ -33,34 +40,54 @@ export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes, op
     rows.push(['Effect', `${sign}${Math.abs(r.effectPts).toFixed(1)} pts   ${T} picked in ${pct(r.winRate)} of decisive votes`]);
   }
   if (r.ci) {
-    const method = r.ci.method === 'two-way-bootstrap' ? 'resampling questions and voters' : 'anytime-valid';
+    const method =
+      r.ci.method === 'two-way-bootstrap'
+        ? judge
+          ? 'resampling questions and runs'
+          : 'resampling questions and voters'
+        : r.ci.method === 'exact'
+          ? 'exact, valid for one look'
+          : 'anytime-valid';
     rows.push(['95% CI', `${pct(r.ci.low)} – ${pct(r.ci.high)}   (${method}; 50% = no difference)`]);
   }
+  const share = r.decisiveShare !== null ? ` (${pct(r.decisiveShare)})` : '';
   rows.push([
     'Votes',
-    `${r.votes.total} from ${r.ballots} ${judge ? 'run' : 'ballot'}${r.ballots === 1 ? '' : 's'} · ${r.decisive} decisive · ` +
+    `${r.votes.total} from ${r.ballots} ${judge ? 'run' : 'ballot'}${r.ballots === 1 ? '' : 's'} · ${r.decisive} decisive${share} · ` +
       `${r.votes.tie} both fine · ${r.votes.neither} neither usable`,
   ]);
   if (r.pValue !== null) {
-    const e = r.eValue !== null ? `, e = ${formatE(r.eValue)}` : '';
-    rows.push(['p-value', `${formatP(r.pValue)}   (anytime-valid${e}; treats every vote as independent)`]);
+    const how =
+      r.mode === 'fixed'
+        ? 'sign test, valid for one look'
+        : `anytime-valid${r.eValue !== null ? `, e = ${formatE(r.eValue)}` : ''}`;
+    rows.push(['p-value', `${formatP(r.pValue)}   (${how}; treats every vote as independent)`]);
   }
   if (r.costMultiple !== null) {
     const t = trial.treatment.costPerAnswer;
     const p = trial.placebo.costPerAnswer;
-    const abs = t !== undefined && p !== undefined ? `   (${money(t, trial.currency)} vs ${money(p, trial.currency)} per answer)` : '';
+    const abs =
+      t !== undefined && p !== undefined
+        ? `   (${formatMoney(t, trial.currency)} vs ${formatMoney(p, trial.currency)} per answer)`
+        : '';
     rows.push(['Cost', `${T} costs ${mult(r.costMultiple)}× ${pill}${abs}`]);
   }
   if (r.latencyMultiple !== null) {
     const m = r.latencyMultiple;
-    const speed = m >= 1 ? `${mult(m)}× slower` : `${mult(1 / m)}× faster`;
+    const ratio = m >= 1 ? m : 1 / m;
+    const speed = mult(ratio) === '1' ? 'about as fast' : m >= 1 ? `${mult(m)}× slower` : `${mult(1 / m)}× faster`;
     const t = trial.treatment.medianLatencyMs;
     const p = trial.placebo.medianLatencyMs;
     const abs = t !== undefined && p !== undefined ? `   (median ${secs(t)} vs ${secs(p)})` : '';
     rows.push(['Speed', `${T} is ${speed}${abs}`]);
   }
   if (r.prediction) {
-    rows.push(['Prediction', `predicted ${T} wins ${r.prediction.predicted} of ${r.prediction.of} · actual ${r.prediction.actual}`]);
+    rows.push([
+      'Prediction',
+      r.verdict === 'not-enough'
+        ? `predicted ${T} wins ${r.prediction.predicted} of ${r.prediction.of} · too early to compare (fewer than ${MIN_DECISIVE_VOTES} decisive votes)`
+        : `predicted ${T} wins ${r.prediction.predicted} of ${r.prediction.of} · actual ${r.prediction.actual}`,
+    ]);
   }
   if (r.ballots > 0) {
     const clearT = r.items.filter((i) => i.clear && i.winner === 'treatment').length;
@@ -98,17 +125,54 @@ export function formatReport(trial: Trial, r: TrialResult, notes: ParseNotes, op
     if (notes.duplicates > 0) parts.push(`${notes.duplicates} duplicate paste${notes.duplicates === 1 ? '' : 's'} counted once`);
     lines.push(`  ${parts.join(' · ')}`);
   }
+  const unreadable = unreadableNote(notes.rejected);
+  if (unreadable) lines.push(`  ${unreadable}`);
   return `${lines.join('\n')}\n`;
 }
 
+/**
+ * Lines that start like a ballot code but could not be read at all (cut by a line break, mangled
+ * dashes). Their votes are missing from the count, so say so, with the first one as an example.
+ */
+export function unreadableNote(rejected: ParseNotes['rejected']): string {
+  const bad = rejected.filter((r) => r.reason === 'unreadable');
+  if (bad.length === 0) return '';
+  const example = clip(bad[0]!.raw, 32);
+  return (
+    `⚠️  ${bad.length} ballot code${bad.length === 1 ? '' : 's'} could not be read and ${bad.length === 1 ? 'is' : 'are'} not counted ` +
+    `(e.g. "${example}"). Ask ${bad.length === 1 ? 'that voter' : 'those voters'} to copy the code again, as one unbroken line.`
+  );
+}
+
 function verdictText(r: TrialResult, T: string, pill: string, who: string): [string, string] {
+  const fewDecisive =
+    r.decisiveShare !== null && r.decisiveShare < 0.5
+      ? ` Only ${pct(r.decisiveShare)} of votes picked a side; the rest said both fine or neither usable.`
+      : '';
   switch (r.verdict) {
     case 'treatment':
-      return [`💊 ${T} beats the sugar pill.`, `${who} reliably preferred ${T} over ${pill}.`];
+      return [`💊 ${T} beats the sugar pill.`, `${who} reliably preferred ${T} over ${pill}.${fewDecisive}`];
     case 'placebo':
-      return [`🍬 The sugar pill wins.`, `${who} reliably preferred ${pill} over ${T}.`];
-    case 'cant-tell':
-      return [`🤷 Can't tell them apart.`, `${who} did not reliably prefer ${T} over ${pill}.`];
+      return [`🍬 The sugar pill wins.`, `${who} reliably preferred ${pill} over ${T}.${fewDecisive}`];
+    case 'similar': {
+      const lo = pct(0.5 - SIMILAR_MARGIN);
+      const hi = pct(0.5 + SIMILAR_MARGIN);
+      return [
+        `🟰 About the same.`,
+        `${who} preferred neither by much: the whole 95% range of ${T}'s share is between ${lo} and ${hi}.${fewDecisive}`,
+      ];
+    }
+    case 'cant-tell': {
+      const need =
+        r.threshold !== null
+          ? ` With ${r.decisive} decisive votes, one side needs at least ${pct(r.threshold)} of them for a verdict` +
+            (r.winRate !== null ? `; ${T} has ${pct(r.winRate)}.` : '.')
+          : '';
+      return [
+        `🤷 Can't tell yet.`,
+        `${who} did not reliably prefer either side.${need} This usually means too few votes or questions, not that the two are equal.`,
+      ];
+    }
     case 'not-enough':
     default:
       return [
@@ -127,13 +191,13 @@ function usableSection(trial: Trial, r: TrialResult, judge = false): string[] {
   const out = ['', `  Usable answers (share of each system's answers ${judge ? 'the judge found usable' : 'voters could use'})`];
   out.push(`    ${padEnd(T, w)}  ${range(r.usable.treatment.low, r.usable.treatment.high)}`);
   out.push(`    ${padEnd(P, w)}  ${range(r.usable.placebo.low, r.usable.placebo.high)}`);
-  if (r.costPerUsable) {
-    const cost = (c: { low: number; high: number | null }) =>
-      c.high === null
-        ? `${money(c.low, trial.currency)} or more`
-        : sameMoney(c.low, c.high)
-          ? money(c.low, trial.currency)
-          : `${money(c.low, trial.currency)} – ${money(c.high, trial.currency).replace(/^\S+ /, '')}`;
+  if (r.costPerUsable && r.verdict === 'not-enough') {
+    out.push('', `  Cost per usable answer  too early (fewer than ${MIN_DECISIVE_VOTES} decisive votes)`);
+  } else if (r.costPerUsable) {
+    const cost = (c: { low: number; high: number | null }) => {
+      const m = formatMoneyRange(c.low, c.high, trial.currency);
+      return m.high === null ? `${m.low} or more` : m.high === undefined ? m.low : `${m.low} – ${m.high}`;
+    };
     out.push('', '  Cost per usable answer');
     out.push(`    ${padEnd(T, w)}  ${cost(r.costPerUsable.treatment)}`);
     out.push(`    ${padEnd(P, w)}  ${cost(r.costPerUsable.placebo)}`);
@@ -152,7 +216,14 @@ function blindingSection(r: TrialResult, T: string): string[] {
     out.push('    No guesses were collected (ballots from older envelopes do not include them).');
     return out;
   }
-  const head = b.status === 'broken' ? '⚠️  broken' : b.status === 'held' ? '✅ held' : '⏳ too few guesses';
+  const head =
+    b.status === 'broken'
+      ? '⚠️  broken'
+      : b.status === 'held'
+        ? '✅ held'
+        : b.status === 'unclear'
+          ? '❔ unclear'
+          : '⏳ too few guesses';
   out.push(`  Blinding  ${head}`);
   const parts: string[] = [];
   if (b.named > 0 && b.accuracy !== null) {
@@ -162,15 +233,27 @@ function blindingSection(r: TrialResult, T: string): string[] {
   if (b.unsure > 0) parts.push(`${b.unsure} unsure`);
   if (b.index !== null) parts.push(`blinding index ${signed(b.index)}`);
   out.push(`    Voters ${parts.join(' · ')}`);
+  const max = pct(BLIND_HELD_MAX);
   out.push(
     `    ${
       b.status === 'broken'
         ? 'Voters could tell which answer was which, so their picks may reflect what they expect from the AI rather than the answers.'
         : b.status === 'held'
-          ? 'Voters could not reliably tell which answer was which: the blind held.'
-          : `Only ${total} guess${total === 1 ? '' : 'es'} so far; at least ${MIN_GUESSES} are needed to judge the blind.`
+          ? b.named === 0
+            ? "Every guess was \"can't tell\": the blind held."
+            : `Voters could tell which answer was which at best a little (the 95% range stays below ${max}): the blind held.`
+          : b.status === 'unclear'
+            ? `Not shown either way: voters were not clearly able to tell, but the 95% range reaches ${max} or more, so they may have been. More ballots will settle it.`
+            : `Only ${total} guess${total === 1 ? '' : 'es'} so far; at least ${MIN_GUESSES} are needed to judge the blind.`
     }`,
   );
+  if (b.followsPick) {
+    const { matched, of } = b.followsPick;
+    out.push(`    When voters named an answer they had picked or passed over, they named the one they picked ${matched} of ${of} times (${pct(matched / of)}).`);
+  }
+  if (b.byQuality) {
+    out.push(`    So voters may simply have guessed that the better answer came from ${T}, rather than recognizing its style.`);
+  }
   return out;
 }
 
@@ -236,6 +319,7 @@ export function summarizeRejected(rejected: ParseNotes['rejected']): string {
 }
 
 const REJECT_REASONS: Record<string, string> = {
+  unreadable: 'unreadable',
   checksum: 'garbled',
   'other-trial': 'from another trial',
   length: 'wrong number of answers',
@@ -258,10 +342,6 @@ function signed(x: number): string {
   return `${x > 0 ? '+' : x < 0 ? '−' : '±'}${Math.abs(x).toFixed(2)}`;
 }
 
-function sameMoney(a: number, b: number): boolean {
-  return Math.abs(a - b) <= Math.abs(a) * 1e-9;
-}
-
 function formatP(p: number): string {
   if (p < 0.001) return '< 0.001';
   return p < 0.01 ? p.toFixed(3) : p.toFixed(2);
@@ -274,11 +354,6 @@ function mult(x: number): string {
 
 function secs(ms: number): string {
   return ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
-}
-
-function money(n: number, currency: string): string {
-  const amount = Math.abs(n) >= 1 || n === 0 ? n.toFixed(2) : String(Number(n.toPrecision(3)));
-  return `${currency} ${amount}`;
 }
 
 function clip(text: string, max: number): string {

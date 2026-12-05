@@ -5,7 +5,7 @@ import { defineConfig } from 'tsup';
 export default defineConfig({
   entry: { cli: 'src/cli/index.ts', index: 'src/index.ts' },
   format: ['esm'],
-  target: 'node20',
+  target: 'node22',
   platform: 'node',
   // Type declarations come from `npm run build:types` (tsc6), since tsup's dts step
   // needs the TypeScript 6 compiler API that TypeScript 7 no longer ships.

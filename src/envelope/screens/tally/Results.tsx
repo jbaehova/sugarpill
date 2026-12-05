@@ -8,8 +8,8 @@ import Popover from '@cloudscape-design/components/popover';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import StatusIndicator, { type StatusIndicatorProps } from '@cloudscape-design/components/status-indicator';
 import Table from '@cloudscape-design/components/table';
-import type { BlindingResult, ItemResult, Trial, TrialResult, Verdict, WarningCode } from '../../../core';
-import { MIN_GUESSES } from '../../../core';
+import type { BlindingStatus, ItemResult, Trial, TrialResult, Verdict, WarningCode } from '../../../core';
+import { MIN_DECISIVE_VOTES, MIN_GUESSES, SIMILAR_MARGIN } from '../../../core';
 import { Note, Section } from '../../components/Section';
 import { useT } from '../../i18n';
 import { fmtMultiple, pct } from '../../util';
@@ -17,6 +17,7 @@ import {
   buildShareText,
   effectText,
   formatP,
+  isEarly,
   moneyRange,
   pctRange,
   ptsRange,
@@ -26,21 +27,26 @@ import {
 
 export interface Counted {
   result: TrialResult;
+  /** Codes rejected for a reason other than 'unreadable' (checksum, other trial, length, malformed). */
   rejected: number;
+  /** Lines that look like a ballot code but could not be read (broken while copying). */
+  unreadable: number;
   duplicates: number;
 }
 
 const VERDICT_STATUS: Record<Verdict, StatusIndicatorProps.Type> = {
   treatment: 'success',
   placebo: 'error',
+  similar: 'info',
   'cant-tell': 'warning',
   'not-enough': 'pending',
 };
 
-const BLINDING_STATUS: Record<BlindingResult['status'], StatusIndicatorProps.Type> = {
+const BLINDING_STATUS: Record<BlindingStatus, StatusIndicatorProps.Type> = {
   broken: 'error',
   held: 'success',
-  'too-few': 'info',
+  unclear: 'info',
+  'too-few': 'pending',
 };
 
 /** Warnings that have their own section are not repeated in the notes list. */
@@ -66,7 +72,7 @@ export function Results({ trial, counted }: { trial: Trial; counted: Counted }) 
   return (
     <SpaceBetween size="xl" data-testid="tally-results" data-verdict={r.verdict}>
       <VerdictPanel trial={trial} r={r} head={v.head} sub={v.sub} />
-      <Notes r={r} rejected={counted.rejected} duplicates={counted.duplicates} />
+      <Notes r={r} rejected={counted.rejected} unreadable={counted.unreadable} duplicates={counted.duplicates} />
       <UsablePanel trial={trial} r={r} />
 
       {/* Top row: the two arms add up to the decisive votes. Bottom row: the rest. */}
@@ -177,6 +183,11 @@ function VerdictPanel({ trial, r, head, sub }: { trial: Trial; r: TrialResult; h
         {eff !== null && r.winRate !== null && (
           <WinRateLine trial={trial} winRate={r.winRate} low={r.ci?.low ?? r.winRate} high={r.ci?.high ?? r.winRate} />
         )}
+        {r.votes.total > 0 && r.decisiveShare !== null && (
+          <Box color="text-body-secondary" data-testid="decisive-share">
+            {t.tally.decisiveLine(r.decisive, r.votes.total, pct(r.decisiveShare))}
+          </Box>
+        )}
       </SpaceBetween>
     </Section>
   );
@@ -184,8 +195,9 @@ function VerdictPanel({ trial, r, head, sub }: { trial: Trial; r: TrialResult; h
 
 /**
  * The real AI's share of decisive votes as a dot on a line from 0% to 100%, with its 95% range as
- * a band around it and a mark at 50%, where there is no difference. If the band crosses the mark,
- * voters can't tell the two apart.
+ * a band around it, a mark at 50%, where there is no difference, and a faint zone of 50% ± the
+ * "similar" margin. A band entirely inside that zone means the two are about the same; a band that
+ * crosses the mark and leaves the zone means voters can't tell yet.
  */
 function WinRateLine({ trial, winRate, low, high }: { trial: Trial; winRate: number; low: number; high: number }) {
   const { t } = useT();
@@ -195,6 +207,10 @@ function WinRateLine({ trial, winRate, low, high }: { trial: Trial; winRate: num
     <div className="sp-range" data-testid="win-rate-chart" role="img" aria-label={caption}>
       <Box variant="awsui-key-label">{caption}</Box>
       <div className="sp-range-track">
+        <span
+          className="sp-range-similar"
+          style={{ left: at(0.5 - SIMILAR_MARGIN), width: at(2 * SIMILAR_MARGIN) }}
+        />
         <span className="sp-range-band" style={{ left: at(low), width: at(Math.max(0, high - low)) }} />
         <span className="sp-range-half" />
         <span className="sp-range-dot" style={{ left: at(winRate) }} />
@@ -208,10 +224,20 @@ function WinRateLine({ trial, winRate, low, high }: { trial: Trial; winRate: num
   );
 }
 
-function Notes({ r, rejected, duplicates }: { r: TrialResult; rejected: number; duplicates: number }) {
+function Notes({
+  r,
+  rejected,
+  unreadable,
+  duplicates,
+}: {
+  r: TrialResult;
+  rejected: number;
+  unreadable: number;
+  duplicates: number;
+}) {
   const { t } = useT();
   const codes = r.warnings.filter((w) => !SHOWN_ELSEWHERE.includes(w));
-  if (codes.length === 0 && rejected === 0 && duplicates === 0) return null;
+  if (codes.length === 0 && rejected === 0 && unreadable === 0 && duplicates === 0) return null;
   return (
     <SpaceBetween size="xs" data-testid="warnings">
       {codes.map((w) => (
@@ -221,6 +247,7 @@ function Notes({ r, rejected, duplicates }: { r: TrialResult; rejected: number; 
           header={t.tally.warnings[w]}
         />
       ))}
+      {unreadable > 0 && <Note type="warning" header={t.tally.unreadable(unreadable)} data-testid="unreadable" />}
       {rejected > 0 && <Note type="warning" header={t.tally.rejected(rejected)} />}
       {duplicates > 0 && <Note type="info" header={t.tally.duplicates(duplicates)} />}
     </SpaceBetween>
@@ -233,8 +260,10 @@ function UsablePanel({ trial, r }: { trial: Trial; r: TrialResult }) {
   const T = trial.treatment.label;
   const P = trial.placebo.label;
   const c = r.costPerUsable;
-  const tCost = c ? moneyRange(t, c.treatment.low, c.treatment.high, trial.currency) : null;
-  const pCost = c ? moneyRange(t, c.placebo.low, c.placebo.high, trial.currency) : null;
+  // Costs per usable answer and the prediction compare the arms: not shown before a verdict is possible.
+  const early = isEarly(r);
+  const tCost = c ? (early ? t.tally.tooEarlyShort : moneyRange(t, c.treatment.low, c.treatment.high, trial.currency)) : null;
+  const pCost = c ? (early ? t.tally.tooEarlyShort : moneyRange(t, c.placebo.low, c.placebo.high, trial.currency)) : null;
   const facts = [
     ...(r.costMultiple !== null
       ? [
@@ -258,7 +287,9 @@ function UsablePanel({ trial, r }: { trial: Trial; r: TrialResult }) {
             label: t.tally.predictionLabel,
             value: (
               <span data-testid="prediction">
-                {t.tally.predicted(r.prediction.predicted, r.prediction.of, r.prediction.actual)}
+                {early
+                  ? t.tally.predictedEarly(r.prediction.predicted, r.prediction.of, MIN_DECISIVE_VOTES)
+                  : t.tally.predicted(r.prediction.predicted, r.prediction.of, r.prediction.actual)}
               </span>
             ),
           },
@@ -291,7 +322,9 @@ function UsablePanel({ trial, r }: { trial: Trial; r: TrialResult }) {
       title={c ? t.tally.costPerUsableTitle : t.tally.usableTitle}
       info={<Info>{t.tally.usableHelp}</Info>}
       description={
-        c && tCost && pCost ? (
+        c && early ? (
+          <span data-testid="cost-too-early">{t.tally.tooEarly(MIN_DECISIVE_VOTES)}</span>
+        ) : c && tCost && pCost ? (
           <span data-testid="cost-per-usable">{t.tally.costPerUsableHeadline(T, tCost, P, pCost)}</span>
         ) : undefined
       }
@@ -353,7 +386,31 @@ function BlindingPanel({ trial, r }: { trial: Trial; r: TrialResult }) {
                 value: <span data-testid="blinding-index">{b.index === null ? '—' : b.index.toFixed(2)}</span>,
               },
               { label: t.tally.guesses, value: t.tally.guessesValue(b.named, b.unsure, MIN_GUESSES) },
+              ...(b.followsPick
+                ? [
+                    {
+                      label: t.tally.followsPick,
+                      info: <Info>{t.tally.followsPickHelp}</Info>,
+                      value: (
+                        <span data-testid="blinding-follows-pick">
+                          {t.tally.followsPickValue(
+                            b.followsPick.matched,
+                            b.followsPick.of,
+                            pct(b.followsPick.matched / b.followsPick.of),
+                          )}
+                        </span>
+                      ),
+                    },
+                  ]
+                : []),
             ]}
+          />
+        )}
+        {b.byQuality && b.followsPick && (
+          <Note
+            type="info"
+            header={t.tally.byQuality(T, b.followsPick.matched, b.followsPick.of)}
+            data-testid="blinding-by-quality"
           />
         )}
         {r.tells.length > 0 ? (

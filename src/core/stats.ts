@@ -1,15 +1,22 @@
 import {
+  BLIND_HELD_MAX,
   E_THRESHOLD,
+  FOLLOWS_PICK_HIGH,
+  FOLLOWS_PICK_MIN,
   MIN_DECISIVE_VOTES,
   MIN_GUESSES,
+  PLANNING_DECISIVE_SHARE,
+  SIMILAR_MARGIN,
   type Ballot,
   type BlindingResult,
   type Choice,
   type ConfidenceInterval,
+  type IntervalMode,
   type ItemResult,
   type Mapping,
   type Outcome,
   type Side,
+  type TallyOptions,
   type Trial,
   type TrialResult,
   type UsableRange,
@@ -32,13 +39,15 @@ export function outcomeOf(choice: Choice, treatmentSide: Side): Outcome {
  * Aggregate ballots into results. Ballots whose length differs from the item count are ignored.
  *
  * Interval: the wider of
- *   - an anytime-valid 95% confidence sequence (stays valid however often results are checked), and
+ *   - in 'anytime' mode (default), an anytime-valid 95% confidence sequence (stays valid however
+ *     often results are checked); in 'fixed' mode, an exact fixed-sample interval (one look only), and
  *   - a two-way bootstrap 95% interval resampling questions AND voters (2000 resamples, RNG seeded
  *     from the fingerprint so results are reproducible; only when items >= 5 and ballots >= 2).
  * Verdict: 'not-enough' if decisive < MIN_DECISIVE_VOTES; otherwise 'treatment' if ci.low > 0.5,
- * 'placebo' if ci.high < 0.5, else 'cant-tell'.
+ * 'placebo' if ci.high < 0.5, 'similar' if the CI lies within 0.5 ± SIMILAR_MARGIN, else 'cant-tell'.
  */
-export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialResult {
+export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[], opts: TallyOptions = {}): TrialResult {
+  const mode: IntervalMode = opts.interval ?? 'anytime';
   const n = trial.items.length;
   const valid = ballots.filter((b) => b.choices.length === n);
 
@@ -84,8 +93,13 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
   if (decisive > 0) {
     winRate = votes.treatment / decisive;
     e = eValue(votes.treatment, decisive);
-    pValue = Math.min(1, 1 / e);
-    ci = { ...anytimeInterval(votes.treatment, decisive), method: 'anytime' };
+    if (mode === 'fixed') {
+      pValue = signTestP(votes.treatment, decisive);
+      ci = { ...exactInterval(votes.treatment, decisive), method: 'exact' };
+    } else {
+      pValue = Math.min(1, 1 / e);
+      ci = { ...anytimeInterval(votes.treatment, decisive), method: 'anytime' };
+    }
     if (n >= 5 && valid.length >= 2) {
       const boot = twoWayBootstrap(outcomes, seedFrom(trial.fingerprint));
       if (boot && boot.high - boot.low > ci.high - ci.low) ci = { ...boot, method: 'two-way-bootstrap' };
@@ -94,7 +108,14 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
 
   let verdict: Verdict = 'not-enough';
   if (ci && decisive >= MIN_DECISIVE_VOTES) {
-    verdict = ci.low > 0.5 ? 'treatment' : ci.high < 0.5 ? 'placebo' : 'cant-tell';
+    verdict =
+      ci.low > 0.5
+        ? 'treatment'
+        : ci.high < 0.5
+          ? 'placebo'
+          : ci.low >= 0.5 - SIMILAR_MARGIN && ci.high <= 0.5 + SIMILAR_MARGIN
+            ? 'similar'
+            : 'cant-tell';
   }
 
   const itemsWon = { treatment: 0, placebo: 0, tie: 0 };
@@ -122,6 +143,9 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
     ballots: valid.length,
     votes,
     decisive,
+    decisiveShare: votes.total > 0 ? decisive / votes.total : null,
+    threshold: thresholdShare(decisive, mode),
+    mode,
     winRate,
     effectPts: winRate === null ? null : (winRate - 0.5) * 100,
     ci,
@@ -171,24 +195,46 @@ function costPerUsableOf(trial: Trial, usable: TrialResult['usable']): TrialResu
   return { treatment: arm(tc, usable.treatment), placebo: arm(pc, usable.placebo) };
 }
 
-/** Bang-style blinding check from the voters' guesses of which side was the treatment. */
+/**
+ * Bang-style blinding check from the voters' guesses of which side was the treatment.
+ * Status, checked in order: broken (accuracy interval entirely above 50%), too-few (fewer than
+ * MIN_GUESSES guesses), held (interval below BLIND_HELD_MAX, or nobody named a side), unclear.
+ */
 function blindingOf(ballots: Ballot[], mapping: Mapping): BlindingResult {
   let correct = 0;
   let incorrect = 0;
   let unsure = 0;
+  let matched = 0;
+  let of = 0;
   for (const ballot of ballots) {
     ballot.guesses?.forEach((g, i) => {
       if (g === null || g === undefined) return;
-      if (g === 'unsure') unsure++;
-      else if (g === mapping.treatment[i]) correct++;
+      if (g === 'unsure') {
+        unsure++;
+        return;
+      }
+      if (g === mapping.treatment[i]) correct++;
       else incorrect++;
+      const choice = ballot.choices[i];
+      if (choice === 'A' || choice === 'B') {
+        of++;
+        if (choice === g) matched++;
+      }
     });
   }
   const named = correct + incorrect;
   const total = named + unsure;
   const accuracyCi = named > 0 ? exactInterval(correct, named) : null;
   const status: BlindingResult['status'] =
-    accuracyCi && accuracyCi.low > 0.5 ? 'broken' : total >= MIN_GUESSES ? 'held' : 'too-few';
+    accuracyCi && accuracyCi.low > 0.5
+      ? 'broken'
+      : total < MIN_GUESSES
+        ? 'too-few'
+        : !accuracyCi || accuracyCi.high < BLIND_HELD_MAX
+          ? 'held'
+          : 'unclear';
+  const byQuality =
+    (status === 'broken' || status === 'unclear') && of >= FOLLOWS_PICK_MIN && matched / of >= FOLLOWS_PICK_HIGH;
   return {
     named,
     correct,
@@ -198,7 +244,37 @@ function blindingOf(ballots: Ballot[], mapping: Mapping): BlindingResult {
     accuracy: named > 0 ? correct / named : null,
     accuracyCi,
     status,
+    followsPick: of > 0 ? { matched, of } : null,
+    byQuality,
   };
+}
+
+/**
+ * The share of decisive votes one side needs, with n decisive votes, for the verdict to name it:
+ * the smallest k / n (k >= n / 2) with eValue(k, n) >= E_THRESHOLD ('anytime'), or with a two-sided
+ * sign test p < 0.05 ('fixed'). A lower bound: it treats votes as independent, and the bootstrap
+ * can demand more. null when n < MIN_DECISIVE_VOTES or no share would do.
+ */
+export function thresholdShare(n: number, mode: IntervalMode = 'anytime'): number | null {
+  if (!Number.isInteger(n) || n < MIN_DECISIVE_VOTES) return null;
+  for (let k = Math.ceil(n / 2); k <= n; k++) {
+    const clears = mode === 'fixed' ? signTestP(k, n) < 0.05 && k * 2 > n : eValue(k, n) >= E_THRESHOLD;
+    if (clears) return k / n;
+  }
+  return null;
+}
+
+/**
+ * Planning: with `items` questions and `voters` voters, about how many decisive votes to expect
+ * (assuming `decisiveShare` of all votes pick a side) and the share one side would then need.
+ */
+export function plannedThreshold(
+  items: number,
+  voters: number,
+  decisiveShare = PLANNING_DECISIVE_SHARE,
+): { decisive: number; share: number | null } {
+  const decisive = Math.max(0, Math.round(items * voters * decisiveShare));
+  return { decisive, share: thresholdShare(decisive) };
 }
 
 /**

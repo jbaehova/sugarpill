@@ -6,3 +6,4 @@ export * from './tells';
 export * from './judge';
 export * from './html';
 export { canonicalJson, slugify } from './util';
+export * from './format';

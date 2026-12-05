@@ -26,6 +26,8 @@ test('no-code path: create a sealed trial in the blank envelope, vote, reveal wi
     await creator.getByTestId(`create-treatment-${i}`).locator('textarea').fill(treatment);
     await creator.getByTestId(`create-placebo-${i}`).locator('textarea').fill(placebo);
   }
+  // With the questions filled in, the form says how big a preference this many questions can show.
+  await expect(creator.getByTestId('create-plan')).toContainText('With 4 questions, a verdict needs at least');
   await creator.getByTestId('create-prediction').locator('input').fill('3');
   await creator.getByTestId('create-reveal-creator').click();
 
@@ -64,6 +66,10 @@ test('no-code path: create a sealed trial in the blank envelope, vote, reveal wi
   await expect(counter.getByTestId('stat-ballots').locator('.stat-value')).toHaveText('1');
   await expect(counter.getByTestId('stat-decisive').locator('.stat-value')).toHaveText(String(ITEMS.length));
   await expect(counter.getByTestId('tally-results')).toHaveAttribute('data-verdict', 'not-enough');
+  // With fewer than 10 decisive votes, the numbers that compare the two arms wait.
   await expect(counter.getByTestId('prediction')).toContainText(`predicted 3 of ${ITEMS.length}`);
+  await expect(counter.getByTestId('prediction')).toContainText('actual count shows once there are 10 decisive votes');
+  await expect(counter.getByTestId('cost-too-early')).toBeVisible();
+  await expect(counter.getByTestId('cost-per-usable')).toHaveCount(0);
   await expect(counter.getByTestId('cost-multiple')).toContainText('50');
 });

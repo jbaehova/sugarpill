@@ -1,16 +1,22 @@
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { readList } from './questions';
 
 export type ArmRole = 'treatment' | 'placebo';
 export type ArmKind = 'cmd' | 'http' | 'openai' | 'file';
 
-/** Per-arm flags: --<arm>-field, --<arm>-base-url, --<arm>-api-key-env, --<arm>-system. */
+/** Per-arm flags: --<arm>-field, --<arm>-base-url, --<arm>-api-key-env, --<arm>-system, --<arm>-header. */
 export interface ArmOptions {
   field?: string;
   baseUrl?: string;
   apiKeyEnv?: string;
   system?: string;
+  /**
+   * Extra request headers for http and openai arms, each "Name: value". `${VAR}` in a value is
+   * read from the environment. Values are secrets: never stored in the trial or printed.
+   */
+  headers?: string[];
 }
 
 export interface Arm {
@@ -23,6 +29,12 @@ export interface Arm {
   defaultLabel?: string;
   /** Whether answers should be cached and timed (false for precomputed file answers). */
   live: boolean;
+  /**
+   * Whether cached answers are reused unless the user says otherwise. True for openai arms (a model
+   * name pins the answers well enough); false for cmd and http arms, whose code can change behind the
+   * same command or URL. --cache and --no-cache override it.
+   */
+  cacheByDefault: boolean;
   ask(question: string, index: number, signal: AbortSignal): Promise<string>;
 }
 
@@ -44,8 +56,13 @@ export async function createArm(input: CreateArmInput): Promise<Arm> {
   const spec = input.spec.trim();
   if (!spec) throw new Error(`--${input.role} is empty`);
   const opts = input.options ?? {};
-  if (/^https?:\/\//i.test(spec)) return httpArm(spec, opts);
-  if (spec.startsWith('openai:')) return openaiArm(spec.slice('openai:'.length).trim(), input);
+  const isHttp = /^https?:\/\//i.test(spec);
+  const isOpenai = spec.startsWith('openai:');
+  if (opts.headers?.length && !isHttp && !isOpenai) {
+    throw new Error(`--${input.role}-header works only with http(s):// and openai: arms`);
+  }
+  if (isHttp) return httpArm(spec, opts, resolveHeaders(opts.headers, input));
+  if (isOpenai) return openaiArm(spec.slice('openai:'.length).trim(), input, resolveHeaders(opts.headers, input));
   if (spec.startsWith('file:')) return fileArm(spec.slice('file:'.length).trim(), input);
   if (spec.startsWith('cmd:')) return cmdArm(spec.slice('cmd:'.length).trim(), input);
   return cmdArm(spec, input);
@@ -61,6 +78,7 @@ function cmdArm(command: string, input: CreateArmInput): Arm {
     identity: `cmd\n${input.cwd}\n${command}`,
     source: `cmd:${firstWord.split(/[\\/]/).pop()}`,
     live: true,
+    cacheByDefault: false,
     ask: (question, _index, signal) => runCommand(command, question, input, signal),
   };
 }
@@ -108,28 +126,36 @@ function runCommand(command: string, question: string, input: CreateArmInput, si
 
 // ---------------------------------------------------------------- http
 
-function httpArm(url: string, opts: ArmOptions): Arm {
-  let parsed: URL;
+function httpArm(url: string, opts: ArmOptions, extra: ResolvedHeaders): Arm {
   try {
-    parsed = new URL(url);
+    new URL(url);
   } catch {
     throw new Error(`Invalid URL: ${redactUrl(url)}`);
   }
   const field = opts.field?.trim() || undefined;
   return {
     kind: 'http',
-    identity: `http\n${url}\n${field ?? ''}`,
-    source: `http:${parsed.host}`,
+    identity: `http\n${url}\n${field ?? ''}${extra.identity}`,
+    // No host: internal hostnames are not something to send around inside every envelope.
+    source: 'http',
     live: true,
+    cacheByDefault: false,
     async ask(question, _index, signal) {
       const res = await doFetch(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json, text/plain;q=0.9, */*;q=0.5' },
+        headers: {
+          'content-type': 'application/json',
+          accept: 'application/json, text/plain;q=0.9, */*;q=0.5',
+          ...extra.headers,
+        },
         body: JSON.stringify({ question }),
         signal,
       });
       const body = await res.text();
-      if (!res.ok) throw new Error(`HTTP ${res.status}${body ? `: ${truncate(body.trim(), 200)}` : ''}`);
+      if (!res.ok) {
+        const shown = redactSecrets(body.trim(), Object.values(extra.headers));
+        throw new Error(`HTTP ${res.status}${body ? `: ${truncate(shown, 200)}` : ''}`);
+      }
       const type = res.headers.get('content-type') ?? '';
       let json: unknown;
       let isJson = false;
@@ -162,7 +188,7 @@ function httpArm(url: string, opts: ArmOptions): Arm {
 
 // ---------------------------------------------------------------- openai
 
-function openaiArm(model: string, input: CreateArmInput): Arm {
+function openaiArm(model: string, input: CreateArmInput, extra: ResolvedHeaders): Arm {
   if (!model) throw new Error(`--${input.role}: openai:<model> needs a model name`);
   const opts = input.options ?? {};
   const baseUrl = (opts.baseUrl?.trim() || input.env.OPENAI_BASE_URL?.trim() || DEFAULT_OPENAI_BASE_URL).replace(/\/+$/, '');
@@ -173,28 +199,33 @@ function openaiArm(model: string, input: CreateArmInput): Arm {
   if (!apiKey && isDefaultHost) {
     throw new Error(`--${input.role} openai:${model}: environment variable ${keyEnv} is not set`);
   }
-  let host = '';
   try {
-    host = new URL(endpoint).host;
+    new URL(endpoint);
   } catch {
     throw new Error(`Invalid base URL for --${input.role}: ${redactUrl(baseUrl)}`);
   }
   const system = opts.system;
   return {
     kind: 'openai',
-    identity: `openai\n${endpoint}\n${model}\n${system ?? ''}`,
-    source: isDefaultHost ? `openai:${model}` : `openai:${model}@${host}`,
+    identity: `openai\n${endpoint}\n${model}\n${system ?? ''}${extra.identity}`,
+    // A custom endpoint is named without its host: internal hostnames stay out of envelopes.
+    source: isDefaultHost ? `openai:${model}` : `openai-compatible:${model}`,
     defaultLabel: model,
     live: true,
+    cacheByDefault: true,
     async ask(question, _index, signal) {
       const messages: { role: string; content: string }[] = [];
       if (system) messages.push({ role: 'system', content: system });
       messages.push({ role: 'user', content: question });
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (apiKey) headers.authorization = `Bearer ${apiKey}`;
+      Object.assign(headers, extra.headers);
       const res = await doFetch(endpoint, { method: 'POST', headers, body: JSON.stringify({ model, messages }), signal });
       const body = await res.text();
-      if (!res.ok) throw new Error(`HTTP ${res.status}${body ? `: ${truncate(redactSecret(body.trim(), apiKey), 200)}` : ''}`);
+      if (!res.ok) {
+        const shown = redactSecrets(body.trim(), [apiKey, ...Object.values(extra.headers)]);
+        throw new Error(`HTTP ${res.status}${body ? `: ${truncate(shown, 200)}` : ''}`);
+      }
       let json: unknown;
       try {
         json = JSON.parse(body);
@@ -231,10 +262,62 @@ async function fileArm(path: string, input: CreateArmInput): Promise<Arm> {
     identity: `file\n${full}`,
     source: `file:${name}`,
     live: false,
+    cacheByDefault: false,
     async ask(_question, index) {
       return answers[index] ?? '';
     },
   };
+}
+
+// ---------------------------------------------------------------- headers
+
+interface ResolvedHeaders {
+  headers: Record<string, string>;
+  /** Appended to the arm identity (cache key): header names, plus a hash of the values. */
+  identity: string;
+}
+
+const HEADER_RE = /^([A-Za-z0-9!#$%&'*+.^_`|~-]+)\s*:\s*(.*)$/;
+
+/**
+ * Parse "Name: value" header flags and fill in ${VAR} from the environment. Errors name the
+ * flag and the variable, never the value.
+ */
+export function resolveHeaders(raw: string[] | undefined, input: Pick<CreateArmInput, 'role' | 'env'>): ResolvedHeaders {
+  if (!raw || raw.length === 0) return { headers: {}, identity: '' };
+  const flag = `--${input.role}-header`;
+  const headers: Record<string, string> = {};
+  for (const entry of raw) {
+    const match = HEADER_RE.exec(entry.trim());
+    if (!match) {
+      const name = entry.split(':')[0]?.trim();
+      throw new Error(`${flag} must look like "Name: value"${name ? ` (got a header named "${clipName(name)}")` : ''}`);
+    }
+    const name = match[1]!;
+    const value = match[2]!.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (_m, variable: string) => {
+      const found = input.env[variable];
+      if (found === undefined || found === '') throw new Error(`${flag} ${name}: environment variable ${variable} is not set`);
+      return found;
+    });
+    headers[name] = value;
+  }
+  const names = Object.keys(headers)
+    .map((n) => n.toLowerCase())
+    .sort();
+  const digest = createHash('sha256').update(JSON.stringify(Object.entries(headers).sort())).digest('hex').slice(0, 16);
+  return { headers, identity: `\nheaders ${names.join(',')} ${digest}` };
+}
+
+/** Header names (lowercase, sorted) from "Name: value" flags, for keys that must not depend on values. */
+export function headerNames(raw: string[] | undefined): string[] {
+  return (raw ?? [])
+    .map((entry) => HEADER_RE.exec(entry.trim())?.[1]?.toLowerCase())
+    .filter((n): n is string => !!n)
+    .sort();
+}
+
+function clipName(name: string): string {
+  return name.length > 40 ? `${name.slice(0, 39)}…` : name;
 }
 
 // ---------------------------------------------------------------- helpers
@@ -285,6 +368,11 @@ function redactUrl(url: string): string {
   return url.replace(/\/\/[^/@]*@/, '//***@');
 }
 
-function redactSecret(text: string, secret: string | undefined): string {
-  return secret ? text.split(secret).join('***') : text;
+function redactSecrets(text: string, secrets: (string | undefined)[]): string {
+  let out = text;
+  // Longest first, so a secret that contains another is hidden whole.
+  for (const secret of [...secrets].filter((x): x is string => !!x && x.length >= 4).sort((a, b) => b.length - a.length)) {
+    out = out.split(secret).join('***');
+  }
+  return out;
 }

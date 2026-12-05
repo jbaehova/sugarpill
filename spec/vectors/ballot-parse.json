@@ -169,14 +169,19 @@
     }
   },
   {
-    "name": "trailing letter means no code",
+    "name": "trailing letter means no code, reported as unreadable",
     "input": {
       "text": "SP1.a1b2c3.wxyz.abtn.qkx",
       "opts": {}
     },
     "expected": {
       "ballots": [],
-      "rejected": [],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.wxyz.abtn.qkx",
+          "reason": "unreadable"
+        }
+      ],
       "duplicates": 0
     }
   },
@@ -216,13 +221,24 @@
     }
   },
   {
-    "name": "glued codes: only the last one parses",
+    "name": "glued codes: both parse",
     "input": {
       "text": "SP1.a1b2c3.wxyz.abtn.qkSP1.a1b2c3.m2pa.aaaa.bl",
       "opts": {}
     },
     "expected": {
       "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        },
         {
           "version": 1,
           "fp": "a1b2c3",
@@ -513,6 +529,170 @@
     }
   },
   {
+    "name": "recovery: zero-width space and soft hyphen are removed",
+    "input": {
+      "text": "SP2.a1b2c3.k7xq.b-\u200baa.a\u00ad-u-.n0",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "a1b2c3",
+          "voter": "k7xq",
+          "choices": [
+            "B",
+            null,
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            null,
+            "unsure",
+            null
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "recovery: smart dashes for \"-\" and \"--\"",
+    "input": {
+      "text": "SP2.a1b2c3.k7xq.b–aa.a–u–.n0",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "a1b2c3",
+          "voter": "k7xq",
+          "choices": [
+            "B",
+            null,
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            null,
+            "unsure",
+            null
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "recovery: a code hard-wrapped across two lines",
+    "input": {
+      "text": "ballot: SP2.a1b2c3.k7xq.b-aa\n.a-u-.n0",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "a1b2c3",
+          "voter": "k7xq",
+          "choices": [
+            "B",
+            null,
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            null,
+            "unsure",
+            null
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "recovery: an email quote marker inside the wrap",
+    "input": {
+      "text": "> SP1.a1b2c3.wxyz\n> .abtn.qk",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "recovery never accepts a code whose checksum fails",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.ab\u200btb.qk",
+      "opts": {
+        "fp": "a1b2c3"
+      }
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.wxyz.ab\u200btb.qk",
+          "reason": "checksum"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "unreadable: starts like a ballot, then breaks off",
+    "input": {
+      "text": "SP2.a1b2c3.wxyz.ab",
+      "opts": {
+        "fp": "a1b2c3"
+      }
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP2.a1b2c3.wxyz.ab",
+          "reason": "unreadable"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
     "name": "rejected codes are not duplicates",
     "input": {
       "text": "SP1.a1b2c3.wxyz.abtn.qk SP1.a1b2c3.wxyz.abtb.qk",
@@ -549,7 +729,12 @@
     },
     "expected": {
       "ballots": [],
-      "rejected": [],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.Kxyz.ab.5y",
+          "reason": "unreadable"
+        }
+      ],
       "duplicates": 0
     }
   },
@@ -561,7 +746,12 @@
     },
     "expected": {
       "ballots": [],
-      "rejected": [],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.ſxyz.ab.b2",
+          "reason": "unreadable"
+        }
+      ],
       "duplicates": 0
     }
   },

@@ -1,5 +1,5 @@
 // Strings for the Count votes (tally) screen. Accessed as t.tally.*.
-import type { TellCode, Verdict, WarningCode } from '../../core';
+import type { BlindingStatus, ConfidenceInterval, TellCode, Verdict, WarningCode } from '../../core';
 
 /** Arguments for verdict sub-lines. */
 export interface VerdictArgs {
@@ -11,6 +11,12 @@ export interface VerdictArgs {
   have: number;
   /** Decisive votes needed for a verdict. */
   need: number;
+  /** Share of decisive votes one side needs for a verdict now, e.g. "71%"; null when none would do. */
+  threshold: string | null;
+  /** The real AI's share of decisive votes, e.g. "62%"; null when there are none. */
+  share: string | null;
+  /** The "similar" margin in points, e.g. 10. */
+  margin: number;
 }
 
 export const en = {
@@ -27,6 +33,8 @@ export const en = {
   needCode: 'Enter the reveal code you got when you sealed this trial.',
   noBallots: 'No ballot codes for this trial were found in the text.',
   rejected: (n: number) => `${n} code(s) rejected`,
+  unreadable: (n: number) =>
+    `${n} line${n === 1 ? '' : 's'} look${n === 1 ? 's' : ''} like a ballot but could not be read. Ask ${n === 1 ? 'that voter' : 'those voters'} to copy the code again.`,
   duplicates: (n: number) => `${n} duplicate(s) ignored`,
 
   info: 'Info',
@@ -36,13 +44,20 @@ export const en = {
   verdictHead: {
     treatment: (T: string) => `${T} beats the sugar pill`,
     placebo: (_T: string) => 'The sugar pill wins',
-    'cant-tell': (_T: string) => 'Can’t tell them apart',
+    similar: (_T: string) => 'About the same',
+    'cant-tell': (_T: string) => 'Can’t tell yet',
     'not-enough': (_T: string) => 'Not enough votes yet',
   } satisfies Record<Verdict, (T: string) => string>,
   verdictSub: {
     treatment: (a: VerdictArgs) => `Voters preferred ${a.T} over ${a.P} by more than chance would explain.`,
     placebo: (a: VerdictArgs) => `Voters preferred the cheap plain model (${a.P}) by more than chance would explain.`,
-    'cant-tell': (_a: VerdictArgs) => 'The difference is within what chance alone could produce.',
+    similar: (a: VerdictArgs) =>
+      `${a.T} and ${a.P} got about the same share of the decisive votes: any preference is smaller than ${a.margin} points either way.`,
+    'cant-tell': (a: VerdictArgs) =>
+      (a.threshold
+        ? `With ${a.have} decisive votes, one side needs at least ${a.threshold} of them for a verdict${a.share ? `; ${a.T} got ${a.share}` : ''}. `
+        : '') +
+      'This is not evidence that the two are equal: more ballots or more questions can settle it.',
     'not-enough': (a: VerdictArgs) => `A verdict needs at least ${a.need} decisive votes; there are ${a.have}.`,
   } satisfies Record<Verdict, (a: VerdictArgs) => string>,
   effect: 'Effect',
@@ -51,13 +66,16 @@ export const en = {
   rangeValue: (lo: string, hi: string) => `${lo} to ${hi}`,
   method: {
     anytime: 'anytime-valid: stays correct however often you count',
+    exact: 'exact: valid when counted once',
     'two-way-bootstrap': 'resampling questions and voters',
-  } satisfies Record<'anytime' | 'two-way-bootstrap', string>,
+  } satisfies Record<ConfidenceInterval['method'], string>,
   pValue: 'p-value',
   pValueHelp: 'Anytime-valid: you can count as often as you like without inflating it.',
   shareOfDecisive: (T: string, share: string, lo: string, hi: string) =>
     `${T} got ${share} of the decisive votes (95% range ${lo} to ${hi})`,
   chartNoDiff: '50%: no difference',
+  decisiveLine: (decisive: number, total: number, share: string) =>
+    `${decisive} of ${total} votes picked a side (${share}). The rest said both are fine or neither is usable, and do not count toward the verdict.`,
 
   // Vote counts
   votesTitle: 'Votes',
@@ -81,6 +99,10 @@ export const en = {
   latencyLabel: 'Response time',
   predictionLabel: 'Prediction',
   predicted: (p: number, n: number, a: number) => `Creator predicted ${p} of ${n} wins, actual ${a}`,
+  predictedEarly: (p: number, n: number, need: number) =>
+    `Creator predicted ${p} of ${n} wins. The actual count shows once there are ${need} decisive votes.`,
+  tooEarly: (need: number) => `Too early: shown once there are ${need} decisive votes.`,
+  tooEarlyShort: 'Too early',
 
   // Blinding
   blindingTitle: 'Blinding check',
@@ -89,14 +111,17 @@ export const en = {
   blindingStatus: {
     broken: 'Blinding broken',
     held: 'Blinding held',
-    'too-few': 'Blinding unclear: too few guesses',
-  } satisfies Record<'broken' | 'held' | 'too-few', string>,
+    unclear: 'Blinding unclear',
+    'too-few': 'Too few guesses to check the blind',
+  } satisfies Record<BlindingStatus, string>,
   blindingMeaning: {
     broken: (T: string) =>
       `Voters guessed which answer came from ${T} more often than chance. Treat the verdict with caution.`,
     held: (_T: string) => 'Voters could not reliably tell which answer was which.',
+    unclear: (_T: string) =>
+      'There is no clear sign that voters could tell the answers apart, but not enough guesses yet to show that the blind held. More ballots will settle it.',
     'too-few': (_T: string) => 'Not enough guesses to judge whether voters could tell the answers apart.',
-  } satisfies Record<'broken' | 'held' | 'too-few', (T: string) => string>,
+  } satisfies Record<BlindingStatus, (T: string) => string>,
   guessedRight: 'Guessed right',
   guessedRightValue: (c: number, n: number, p: string) => `${c} of ${n} (${p})`,
   blindingIndex: 'Blinding index',
@@ -105,6 +130,12 @@ export const en = {
   guessesValue: (named: number, unsure: number, need: number) =>
     `${named} named, ${unsure} unsure (judged from ${need})`,
   noGuesses: 'No guesses yet. Ballots from older envelopes (SP1.) carry no guesses.',
+  followsPick: 'Guess matched own pick',
+  followsPickHelp:
+    'How often a voter named the answer they had picked as the real AI. A high share means guesses may follow quality rather than style.',
+  followsPickValue: (matched: number, of: number, p: string) => `${matched} of ${of} (${p})`,
+  byQuality: (T: string, matched: number, of: number) =>
+    `Correct guesses may come from voters assuming the better answer was ${T}, not from recognizing its style: on ${matched} of ${of} guesses, voters named the answer they had picked.`,
 
   // Style tells
   tellsTitle: 'Style differences can give the answers away',
@@ -152,8 +183,11 @@ export const en = {
   shareEffect: (eff: string, range: string, method: string) => `Effect: ${eff} (95% range ${range}, ${method})`,
   shareMethod: {
     anytime: 'anytime-valid',
+    exact: 'exact, counted once',
     'two-way-bootstrap': 'resampling questions and voters',
-  } satisfies Record<'anytime' | 'two-way-bootstrap', string>,
+  } satisfies Record<ConfidenceInterval['method'], string>,
+  shareDecisive: (decisive: number, total: number) => `${decisive} of ${total} votes picked a side`,
+  shareCostEarly: '1 usable answer: too early to say',
   shareUsable: (t: string, p: string) => `Usable answers: 💊 ${t} · 🍬 ${p}`,
   shareCostPerUsable: (t: string, p: string) => `1 usable answer: 💊 ${t} · 🍬 ${p}`,
   shareBlinding: (status: string, detail: string) => `🙈 ${status}${detail ? ` (${detail})` : ''}`,
@@ -161,6 +195,7 @@ export const en = {
   shareItems: 'Per question',
   shareItemsLegend: '(▫️ = too close)',
   sharePred: (p: number, n: number, a: number) => `Predicted ${p}/${n} wins · actual ${a}`,
+  sharePredEarly: (p: number, n: number) => `Predicted ${p}/${n} wins · actual: too early`,
   shareFooter: 'Run your own blind trial: sugarpill',
   copyShare: 'Copy summary',
 };

@@ -11,12 +11,17 @@ export interface RunOptions {
   /** Base backoff delay; doubles each retry. Default 500 ms. */
   retryDelayMs?: number;
   cache?: AnswerCache;
+  /**
+   * Whether to reuse cached answers for this arm. Fresh answers are written to the cache either way.
+   * Default: the cache's own `read` setting.
+   */
+  readCache?: boolean;
   /** Called after each question finishes (success or final failure). */
   onProgress?: (done: number, total: number) => void;
 }
 
 export type AnswerResult =
-  | { ok: true; answer: string; latencyMs?: number; cached: boolean }
+  | { ok: true; answer: string; latencyMs?: number; cached: boolean; /** ISO time the cached answer was saved (hits only). */ cachedAt?: string }
   | { ok: false; error: string; attempts: number };
 
 /** Ask every question to one arm with bounded concurrency, retries, timeout and caching. */
@@ -41,9 +46,11 @@ export async function runArm(arm: Arm, questions: string[], opts: RunOptions): P
 
 async function answerOne(arm: Arm, question: string, index: number, opts: RunOptions): Promise<AnswerResult> {
   const useCache = arm.live && opts.cache;
-  if (useCache) {
-    const hit = await opts.cache!.get(arm.identity, question);
-    if (hit) return { ok: true, answer: hit.answer, latencyMs: hit.latencyMs, cached: true };
+  if (useCache && (opts.readCache ?? opts.cache!.read)) {
+    const hit = await opts.cache!.get(arm.identity, question, true);
+    if (hit) {
+      return { ok: true, answer: hit.answer, latencyMs: hit.latencyMs, cached: true, ...(hit.createdAt ? { cachedAt: hit.createdAt } : {}) };
+    }
   }
   const attempts = 1 + Math.max(0, opts.retries);
   const baseDelay = opts.retryDelayMs ?? 500;
@@ -86,6 +93,28 @@ async function attemptOnce(
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** "3 cached (oldest 2 days old)": how old the oldest cache hit among `results` is, or '' without hits. */
+export function oldestCachedAge(results: AnswerResult[], now = Date.now()): string {
+  let oldest: number | undefined;
+  for (const r of results) {
+    if (!r.ok || !r.cached || !r.cachedAt) continue;
+    const t = Date.parse(r.cachedAt);
+    if (Number.isFinite(t) && (oldest === undefined || t < oldest)) oldest = t;
+  }
+  return oldest === undefined ? '' : formatAge(Math.max(0, now - oldest));
+}
+
+/** A coarse age: "under a minute", "5 minutes", "3 hours", "2 days". */
+export function formatAge(ms: number): string {
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return 'under a minute';
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return `${hours} hour${hours === 1 ? '' : 's'}`;
+  const days = Math.floor(hours / 24);
+  return `${days} days`;
 }
 
 export function median(values: number[]): number | undefined {

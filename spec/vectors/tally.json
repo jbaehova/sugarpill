@@ -85,6 +85,9 @@
         "total": 0
       },
       "decisive": 0,
+      "decisiveShare": null,
+      "threshold": null,
+      "mode": "anytime",
       "winRate": null,
       "effectPts": null,
       "ci": null,
@@ -151,7 +154,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -258,6 +263,9 @@
         "total": 4
       },
       "decisive": 2,
+      "decisiveShare": 0.5,
+      "threshold": null,
+      "mode": "anytime",
       "winRate": 0.5,
       "effectPts": 0,
       "ci": {
@@ -346,7 +354,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -498,6 +508,9 @@
         "total": 5
       },
       "decisive": 5,
+      "decisiveShare": 1,
+      "threshold": null,
+      "mode": "anytime",
       "winRate": 0.6,
       "effectPts": 9.999999999999998,
       "ci": {
@@ -586,7 +599,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -716,6 +731,9 @@
         "total": 12
       },
       "decisive": 0,
+      "decisiveShare": 0,
+      "threshold": null,
+      "mode": "anytime",
       "winRate": null,
       "effectPts": null,
       "ci": null,
@@ -791,7 +809,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -955,6 +975,9 @@
         "total": 24
       },
       "decisive": 21,
+      "decisiveShare": 0.875,
+      "threshold": 0.8571428571428571,
+      "mode": "anytime",
       "winRate": 0.9523809523809523,
       "effectPts": 45.238095238095234,
       "ci": {
@@ -1043,7 +1066,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -1387,6 +1412,9 @@
         "total": 80
       },
       "decisive": 80,
+      "decisiveShare": 1,
+      "threshold": 0.6875,
+      "mode": "anytime",
       "winRate": 0.5,
       "effectPts": 0,
       "ci": {
@@ -1635,7 +1663,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -1984,6 +2014,9 @@
         "total": 120
       },
       "decisive": 110,
+      "decisiveShare": 0.9166666666666666,
+      "threshold": 0.6545454545454545,
+      "mode": "anytime",
       "winRate": 0.7909090909090909,
       "effectPts": 29.09090909090909,
       "ci": {
@@ -2132,7 +2165,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -2907,6 +2942,9 @@
         "total": 400
       },
       "decisive": 400,
+      "decisiveShare": 1,
+      "threshold": 0.585,
+      "mode": "anytime",
       "winRate": 0.8,
       "effectPts": 30.000000000000004,
       "ci": {
@@ -3155,7 +3193,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -3470,6 +3510,9 @@
         "total": 100
       },
       "decisive": 86,
+      "decisiveShare": 0.86,
+      "threshold": 0.6744186046511628,
+      "mode": "anytime",
       "winRate": 0.2441860465116279,
       "effectPts": -25.581395348837212,
       "ci": {
@@ -3618,7 +3661,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -3970,6 +4015,9 @@
         "total": 120
       },
       "decisive": 120,
+      "decisiveShare": 1,
+      "threshold": 0.65,
+      "mode": "anytime",
       "winRate": 0.5,
       "effectPts": 0,
       "ci": {
@@ -4098,7 +4146,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -4375,6 +4425,9 @@
         "total": 48
       },
       "decisive": 48,
+      "decisiveShare": 1,
+      "threshold": 0.7291666666666666,
+      "mode": "anytime",
       "winRate": 1,
       "effectPts": 50,
       "ci": {
@@ -4486,7 +4539,12 @@
           "low": 0.8575264022774742,
           "high": 1
         },
-        "status": "broken"
+        "status": "broken",
+        "followsPick": {
+          "matched": 24,
+          "of": 24
+        },
+        "byQuality": true
       },
       "tells": [],
       "warnings": [
@@ -4496,7 +4554,7 @@
     }
   },
   {
-    "name": "blinding held: mixed guesses",
+    "name": "blinding unclear: mixed guesses, too few to show it held",
     "input": {
       "trial": {
         "format": "sugarpill",
@@ -4764,6 +4822,9 @@
         "total": 48
       },
       "decisive": 48,
+      "decisiveShare": 1,
+      "threshold": 0.7291666666666666,
+      "mode": "anytime",
       "winRate": 0.6666666666666666,
       "effectPts": 16.666666666666664,
       "ci": {
@@ -4875,7 +4936,12 @@
           "low": 0.24651011149057533,
           "high": 0.7534898885094246
         },
-        "status": "held"
+        "status": "unclear",
+        "followsPick": {
+          "matched": 8,
+          "of": 16
+        },
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -5026,6 +5092,9 @@
         "total": 12
       },
       "decisive": 0,
+      "decisiveShare": 0,
+      "threshold": null,
+      "mode": "anytime",
       "winRate": null,
       "effectPts": null,
       "ci": null,
@@ -5133,7 +5202,9 @@
           "low": 0.012579117093425043,
           "high": 0.9874208829065749
         },
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -5281,6 +5352,9 @@
         "total": 14
       },
       "decisive": 12,
+      "decisiveShare": 0.8571428571428571,
+      "threshold": 0.9166666666666666,
+      "mode": "anytime",
       "winRate": 0.6666666666666666,
       "effectPts": 16.666666666666664,
       "ci": {
@@ -5387,7 +5461,12 @@
           "low": 0.012579117093425043,
           "high": 0.9874208829065749
         },
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": {
+          "matched": 2,
+          "of": 2
+        },
+        "byQuality": false
       },
       "tells": [
         {
@@ -5518,6 +5597,9 @@
         "total": 10
       },
       "decisive": 10,
+      "decisiveShare": 1,
+      "threshold": 1,
+      "mode": "anytime",
       "winRate": 0.8,
       "effectPts": 30.000000000000004,
       "ci": {
@@ -5616,7 +5698,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [
         {
@@ -5771,6 +5855,9 @@
         "total": 15
       },
       "decisive": 11,
+      "decisiveShare": 0.7333333333333333,
+      "threshold": 1,
+      "mode": "anytime",
       "winRate": 0.7272727272727273,
       "effectPts": 22.72727272727273,
       "ci": {
@@ -5869,7 +5956,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
@@ -6049,6 +6138,9 @@
         "total": 12
       },
       "decisive": 12,
+      "decisiveShare": 1,
+      "threshold": 0.9166666666666666,
+      "mode": "anytime",
       "winRate": 1,
       "effectPts": 50,
       "ci": {
@@ -6208,7 +6300,9 @@
         "index": null,
         "accuracy": null,
         "accuracyCi": null,
-        "status": "too-few"
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
       },
       "tells": [],
       "warnings": []
@@ -7841,6 +7935,9 @@
         "total": 718
       },
       "decisive": 623,
+      "decisiveShare": 0.8676880222841226,
+      "threshold": 0.5698234349919743,
+      "mode": "anytime",
       "winRate": 0.6131621187800963,
       "effectPts": 11.31621187800963,
       "ci": {
@@ -8197,12 +8294,3324 @@
           "low": 0.4902974533481086,
           "high": 0.8144381901740789
         },
-        "status": "held"
+        "status": "unclear",
+        "followsPick": {
+          "matched": 13,
+          "of": 28
+        },
+        "byQuality": false
       },
       "tells": [],
       "warnings": [
         "clustered"
       ]
+    }
+  },
+  {
+    "name": "blinding held: 30 voters guessing at chance",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcak",
+        "title": "Generated trial cak",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer two for 1",
+              "B": "Answer one for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer one for 3",
+              "B": "Answer two for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer one for 4",
+              "B": "Answer two for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer two for 5",
+              "B": "Answer one for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer two for 6",
+              "B": "Answer one for 6"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "b3Z9hIuSmaCnrrW8w8rR2N_m7fT7AgkQFx4lLDM6QUg",
+          "iv": "TlVcY2pxeH-GjZSb",
+          "data": "8E_6UisBJzIB-8hF95RvafAlfgI7mWIwjTrs7G_Z9_M_LGjofo4jDTgpt6GZt3aZw98kmfw38g"
+        },
+        "fingerprint": "10bf80171e282ec721159fe2a5181a92573d9c3393ed71fe5e92c979b5cec58c"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "B",
+          "A",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "B",
+            "B",
+            "unsure",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaab",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "B",
+            "A",
+            "unsure",
+            "B",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaac",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "unsure",
+            "B",
+            "A",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaad",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "A",
+            "A",
+            "unsure",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaae",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "unsure",
+            "A",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaaf",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "unsure",
+            "A",
+            "B",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaag",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "B",
+            "B",
+            "unsure",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaah",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "B",
+            "A",
+            "unsure",
+            "B",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaai",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "unsure",
+            "B",
+            "A",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaaj",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "A",
+            "A",
+            "unsure",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaak",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "unsure",
+            "A",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaal",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "unsure",
+            "A",
+            "B",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaam",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "B",
+            "B",
+            "unsure",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaan",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "B",
+            "A",
+            "unsure",
+            "B",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaao",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "unsure",
+            "B",
+            "A",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaap",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "A",
+            "A",
+            "unsure",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaaq",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "unsure",
+            "A",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaar",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "unsure",
+            "A",
+            "B",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaas",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "B",
+            "B",
+            "unsure",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaat",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "B",
+            "A",
+            "unsure",
+            "B",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaau",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "unsure",
+            "B",
+            "A",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaav",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "A",
+            "A",
+            "unsure",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaaw",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "unsure",
+            "A",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaax",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "unsure",
+            "A",
+            "B",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaay",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "B",
+            "B",
+            "unsure",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaaz",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "B",
+            "A",
+            "unsure",
+            "B",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaa2",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "unsure",
+            "B",
+            "A",
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaa3",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "A",
+            "A",
+            "unsure",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaa4",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "unsure",
+            "A",
+            "A",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaa5",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "unsure",
+            "A",
+            "B",
+            "unsure",
+            null
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 30,
+      "votes": {
+        "treatment": 120,
+        "placebo": 60,
+        "tie": 0,
+        "neither": 0,
+        "total": 180
+      },
+      "decisive": 180,
+      "decisiveShare": 1,
+      "threshold": 0.6222222222222222,
+      "mode": "anytime",
+      "winRate": 0.6666666666666666,
+      "effectPts": 16.666666666666664,
+      "ci": {
+        "low": 0.5459322297073494,
+        "high": 0.7742400759727321,
+        "method": "anytime"
+      },
+      "pValue": 0.00042626736418735234,
+      "eValue": 2345.9454887108873,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 20,
+          "placebo": 10,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 20,
+          "placebo": 10,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 20,
+          "placebo": 10,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 20,
+          "placebo": 10,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 20,
+          "placebo": 10,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 20,
+          "placebo": 10,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 6,
+        "placebo": 0,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.6666666666666666,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.3333333333333333,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.030000000000000002
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.0015
+        }
+      },
+      "blinding": {
+        "named": 100,
+        "correct": 50,
+        "incorrect": 50,
+        "unsure": 50,
+        "index": 0,
+        "accuracy": 0.5,
+        "accuracyCi": {
+          "low": 0.3983211295032997,
+          "high": 0.6016788704967004
+        },
+        "status": "held",
+        "followsPick": {
+          "matched": 50,
+          "of": 100
+        },
+        "byQuality": false
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "blinding broken, and the guesses follow the picks",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcak",
+        "title": "Generated trial cak",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer two for 1",
+              "B": "Answer one for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer one for 3",
+              "B": "Answer two for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer one for 4",
+              "B": "Answer two for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer two for 5",
+              "B": "Answer one for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer two for 6",
+              "B": "Answer one for 6"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "b3Z9hIuSmaCnrrW8w8rR2N_m7fT7AgkQFx4lLDM6QUg",
+          "iv": "TlVcY2pxeH-GjZSb",
+          "data": "8E_6UisBJzIB-8hF95RvafAlfgI7mWIwjTrs7G_Z9_M_LGjofo4jDTgpt6GZt3aZw98kmfw38g"
+        },
+        "fingerprint": "10bf80171e282ec721159fe2a5181a92573d9c3393ed71fe5e92c979b5cec58c"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "B",
+          "A",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "B",
+            "A",
+            "A",
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaab",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "B",
+            "A",
+            "A",
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaac",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "B",
+            "A",
+            "A",
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaad",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "B",
+            "A",
+            "A",
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaae",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "B",
+            "A",
+            "A",
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "10bf80",
+          "voter": "aaaf",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "B",
+            "A",
+            "A",
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 6,
+      "votes": {
+        "treatment": 36,
+        "placebo": 0,
+        "tie": 0,
+        "neither": 0,
+        "total": 36
+      },
+      "decisive": 36,
+      "decisiveShare": 1,
+      "threshold": 0.7777777777777778,
+      "mode": "anytime",
+      "winRate": 1,
+      "effectPts": 50,
+      "ci": {
+        "low": 0.8323368429930444,
+        "high": 1,
+        "method": "anytime"
+      },
+      "pValue": 5.384208634495743e-10,
+      "eValue": 1857283155.027024,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 6,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 6,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 6,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 6,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 6,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 6,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 6,
+        "placebo": 0,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 1,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.02
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": null
+        }
+      },
+      "blinding": {
+        "named": 24,
+        "correct": 24,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": 1,
+        "accuracy": 1,
+        "accuracyCi": {
+          "low": 0.8575264022774742,
+          "high": 1
+        },
+        "status": "broken",
+        "followsPick": {
+          "matched": 24,
+          "of": 24
+        },
+        "byQuality": true
+      },
+      "tells": [],
+      "warnings": [
+        "unblinded",
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "similar: 80 ballots split evenly on 4 questions",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcal",
+        "title": "Generated trial cal",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer two for 1",
+              "B": "Answer one for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer two for 3",
+              "B": "Answer one for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer one for 4",
+              "B": "Answer two for 4"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "cHd-hYyTmqGor7a9xMvS2eDn7vX8AwoRGB8mLTQ7Qkk",
+          "iv": "UVhfZm10e4KJkJee",
+          "data": "LvqHmlj-RIuQZY508HYUt541aKyPqoog7deJvublLVTEzrwfglzYbpyKF_YCrS0"
+        },
+        "fingerprint": "65cfeb10861b9e530cc0fff8e881a8b88ddd3ac30e706b88e206ee820457529a"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "B",
+          "B",
+          "A"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaab",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaac",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaad",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaae",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaaf",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaag",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaah",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaai",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaaj",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaak",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaal",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaam",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaan",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaao",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaap",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaaq",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaar",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaas",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaat",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaau",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaav",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaaw",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaax",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaay",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaaz",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaa2",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaa3",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaa4",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaa5",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaa6",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaa7",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaba",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabb",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabc",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabd",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabe",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabf",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabg",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabh",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabi",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabj",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabk",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabl",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabm",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabn",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabo",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabp",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabq",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabr",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabs",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabt",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabu",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabv",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabw",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabx",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaby",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aabz",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aab2",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aab3",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aab4",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aab5",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aab6",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aab7",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaca",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacb",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacc",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacd",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aace",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacf",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacg",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aach",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaci",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacj",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aack",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacl",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacm",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacn",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aaco",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65cfeb",
+          "voter": "aacp",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 80,
+      "votes": {
+        "treatment": 160,
+        "placebo": 160,
+        "tie": 0,
+        "neither": 0,
+        "total": 320
+      },
+      "decisive": 320,
+      "decisiveShare": 1,
+      "threshold": 0.596875,
+      "mode": "anytime",
+      "winRate": 0.5,
+      "effectPts": 0,
+      "ci": {
+        "low": 0.4068131678052339,
+        "high": 0.5931868321947662,
+        "method": "anytime"
+      },
+      "pValue": 1,
+      "eValue": 0.06989871426291175,
+      "verdict": "similar",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 40,
+          "placebo": 40,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 40,
+          "placebo": 40,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 40,
+          "placebo": 40,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 40,
+          "placebo": 40,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 0,
+        "placebo": 0,
+        "tie": 4
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.5,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.5,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.04
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.001
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
+      },
+      "tells": [],
+      "warnings": [
+        "clustered",
+        "few-items"
+      ]
+    }
+  },
+  {
+    "name": "fixed mode: one judge ballot, 15 of 20",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcam",
+        "title": "Generated trial cam",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer two for 1",
+              "B": "Answer one for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer one for 3",
+              "B": "Answer two for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer one for 4",
+              "B": "Answer two for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer one for 6",
+              "B": "Answer two for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer one for 7",
+              "B": "Answer two for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer two for 8",
+              "B": "Answer one for 8"
+            }
+          },
+          {
+            "id": "q9",
+            "question": "Question 9?",
+            "answers": {
+              "A": "Answer two for 9",
+              "B": "Answer one for 9"
+            }
+          },
+          {
+            "id": "q10",
+            "question": "Question 10?",
+            "answers": {
+              "A": "Answer two for 10",
+              "B": "Answer one for 10"
+            }
+          },
+          {
+            "id": "q11",
+            "question": "Question 11?",
+            "answers": {
+              "A": "Answer two for 11",
+              "B": "Answer one for 11"
+            }
+          },
+          {
+            "id": "q12",
+            "question": "Question 12?",
+            "answers": {
+              "A": "Answer two for 12",
+              "B": "Answer one for 12"
+            }
+          },
+          {
+            "id": "q13",
+            "question": "Question 13?",
+            "answers": {
+              "A": "Answer two for 13",
+              "B": "Answer one for 13"
+            }
+          },
+          {
+            "id": "q14",
+            "question": "Question 14?",
+            "answers": {
+              "A": "Answer one for 14",
+              "B": "Answer two for 14"
+            }
+          },
+          {
+            "id": "q15",
+            "question": "Question 15?",
+            "answers": {
+              "A": "Answer two for 15",
+              "B": "Answer one for 15"
+            }
+          },
+          {
+            "id": "q16",
+            "question": "Question 16?",
+            "answers": {
+              "A": "Answer one for 16",
+              "B": "Answer two for 16"
+            }
+          },
+          {
+            "id": "q17",
+            "question": "Question 17?",
+            "answers": {
+              "A": "Answer one for 17",
+              "B": "Answer two for 17"
+            }
+          },
+          {
+            "id": "q18",
+            "question": "Question 18?",
+            "answers": {
+              "A": "Answer two for 18",
+              "B": "Answer one for 18"
+            }
+          },
+          {
+            "id": "q19",
+            "question": "Question 19?",
+            "answers": {
+              "A": "Answer one for 19",
+              "B": "Answer two for 19"
+            }
+          },
+          {
+            "id": "q20",
+            "question": "Question 20?",
+            "answers": {
+              "A": "Answer one for 20",
+              "B": "Answer two for 20"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "cXh_ho2Um6KpsLe-xczT2uHo7_b9BAsSGSAnLjU8Q0o",
+          "iv": "VFtiaXB3foWMk5qh",
+          "data": "OP_W1aXs28PgOmYxsQtAmc41lZo75PmI2kESvJ3_oALQW618uEVj2CeBIuTuFPFG_dymShTCapcb_1ac-5rbkzJIjLUWLi2HkoFAJkDUWP4YMRbn3r1sBFYDI3d6y1yk-GOLO99XGnHFzr96keL1"
+        },
+        "fingerprint": "a797e3929ae40f25239136d6b111460c9423ab362d041c74832b4cff9131a356"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a797e3",
+          "voter": "jaaa",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        }
+      ],
+      "options": {
+        "interval": "fixed"
+      }
+    },
+    "expected": {
+      "ballots": 1,
+      "votes": {
+        "treatment": 15,
+        "placebo": 5,
+        "tie": 0,
+        "neither": 0,
+        "total": 20
+      },
+      "decisive": 20,
+      "decisiveShare": 1,
+      "threshold": 0.75,
+      "mode": "fixed",
+      "winRate": 0.75,
+      "effectPts": 25,
+      "ci": {
+        "low": 0.5089541282920425,
+        "high": 0.9134285308985655,
+        "method": "exact"
+      },
+      "pValue": 0.04138946533203116,
+      "eValue": 3.220600520910135,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q9",
+          "question": "Question 9?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q10",
+          "question": "Question 10?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q11",
+          "question": "Question 11?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q12",
+          "question": "Question 12?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q13",
+          "question": "Question 13?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q14",
+          "question": "Question 14?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q15",
+          "question": "Question 15?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q16",
+          "question": "Question 16?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q17",
+          "question": "Question 17?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q18",
+          "question": "Question 18?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q19",
+          "question": "Question 19?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q20",
+          "question": "Question 20?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 15,
+        "placebo": 5,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.75,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.25,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.02666666666666667
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.002
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
+      },
+      "tells": [],
+      "warnings": []
+    }
+  },
+  {
+    "name": "anytime mode: the same ballot",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcam",
+        "title": "Generated trial cam",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer two for 1",
+              "B": "Answer one for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer one for 3",
+              "B": "Answer two for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer one for 4",
+              "B": "Answer two for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer one for 6",
+              "B": "Answer two for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer one for 7",
+              "B": "Answer two for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer two for 8",
+              "B": "Answer one for 8"
+            }
+          },
+          {
+            "id": "q9",
+            "question": "Question 9?",
+            "answers": {
+              "A": "Answer two for 9",
+              "B": "Answer one for 9"
+            }
+          },
+          {
+            "id": "q10",
+            "question": "Question 10?",
+            "answers": {
+              "A": "Answer two for 10",
+              "B": "Answer one for 10"
+            }
+          },
+          {
+            "id": "q11",
+            "question": "Question 11?",
+            "answers": {
+              "A": "Answer two for 11",
+              "B": "Answer one for 11"
+            }
+          },
+          {
+            "id": "q12",
+            "question": "Question 12?",
+            "answers": {
+              "A": "Answer two for 12",
+              "B": "Answer one for 12"
+            }
+          },
+          {
+            "id": "q13",
+            "question": "Question 13?",
+            "answers": {
+              "A": "Answer two for 13",
+              "B": "Answer one for 13"
+            }
+          },
+          {
+            "id": "q14",
+            "question": "Question 14?",
+            "answers": {
+              "A": "Answer one for 14",
+              "B": "Answer two for 14"
+            }
+          },
+          {
+            "id": "q15",
+            "question": "Question 15?",
+            "answers": {
+              "A": "Answer two for 15",
+              "B": "Answer one for 15"
+            }
+          },
+          {
+            "id": "q16",
+            "question": "Question 16?",
+            "answers": {
+              "A": "Answer one for 16",
+              "B": "Answer two for 16"
+            }
+          },
+          {
+            "id": "q17",
+            "question": "Question 17?",
+            "answers": {
+              "A": "Answer one for 17",
+              "B": "Answer two for 17"
+            }
+          },
+          {
+            "id": "q18",
+            "question": "Question 18?",
+            "answers": {
+              "A": "Answer two for 18",
+              "B": "Answer one for 18"
+            }
+          },
+          {
+            "id": "q19",
+            "question": "Question 19?",
+            "answers": {
+              "A": "Answer one for 19",
+              "B": "Answer two for 19"
+            }
+          },
+          {
+            "id": "q20",
+            "question": "Question 20?",
+            "answers": {
+              "A": "Answer one for 20",
+              "B": "Answer two for 20"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "cXh_ho2Um6KpsLe-xczT2uHo7_b9BAsSGSAnLjU8Q0o",
+          "iv": "VFtiaXB3foWMk5qh",
+          "data": "OP_W1aXs28PgOmYxsQtAmc41lZo75PmI2kESvJ3_oALQW618uEVj2CeBIuTuFPFG_dymShTCapcb_1ac-5rbkzJIjLUWLi2HkoFAJkDUWP4YMRbn3r1sBFYDI3d6y1yk-GOLO99XGnHFzr96keL1"
+        },
+        "fingerprint": "a797e3929ae40f25239136d6b111460c9423ab362d041c74832b4cff9131a356"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a797e3",
+          "voter": "jaaa",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 1,
+      "votes": {
+        "treatment": 15,
+        "placebo": 5,
+        "tie": 0,
+        "neither": 0,
+        "total": 20
+      },
+      "decisive": 20,
+      "decisiveShare": 1,
+      "threshold": 0.85,
+      "mode": "anytime",
+      "winRate": 0.75,
+      "effectPts": 25,
+      "ci": {
+        "low": 0.42174164951797466,
+        "high": 0.9492940236217569,
+        "method": "anytime"
+      },
+      "pValue": 0.3105010986328109,
+      "eValue": 3.220600520910135,
+      "verdict": "cant-tell",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q9",
+          "question": "Question 9?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q10",
+          "question": "Question 10?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q11",
+          "question": "Question 11?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q12",
+          "question": "Question 12?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q13",
+          "question": "Question 13?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q14",
+          "question": "Question 14?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q15",
+          "question": "Question 15?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q16",
+          "question": "Question 16?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q17",
+          "question": "Question 17?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q18",
+          "question": "Question 18?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q19",
+          "question": "Question 19?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q20",
+          "question": "Question 20?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 15,
+        "placebo": 5,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.75,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.25,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.02666666666666667
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.002
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few",
+        "followsPick": null,
+        "byQuality": false
+      },
+      "tells": [],
+      "warnings": []
     }
   }
 ]

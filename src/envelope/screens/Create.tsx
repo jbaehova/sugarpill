@@ -14,12 +14,12 @@ import RadioGroup from '@cloudscape-design/components/radio-group';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Textarea from '@cloudscape-design/components/textarea';
 import { useEffect, useMemo, useState } from 'react';
-import { detectTells, injectTrial, sealTrial } from '../../core';
+import { detectTells, injectTrial, plannedThreshold, sealTrial } from '../../core';
 import type { RevealMode, Tell, Trial, TrialDraft } from '../../core';
 import { Note, Section } from '../components/Section';
 import { useT, type Dict } from '../i18n';
 import { storage } from '../storage';
-import { downloadText, slugify } from '../util';
+import { downloadText, pct, slugify } from '../util';
 
 interface FormItem {
   id: number;
@@ -455,6 +455,22 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
               <Button iconName="add-plus" onClick={addItem} data-testid="create-add-item">
                 {c.addItem}
               </Button>
+
+              {filled.length >= 2 && (
+                <Note
+                  type="info"
+                  data-testid="create-plan"
+                  header={c.planHeader(
+                    filled.length,
+                    c.planVoters.map((voters) => {
+                      const { share } = plannedThreshold(filled.length, voters);
+                      return { voters, share: share === null ? null : pct(share) };
+                    }),
+                  )}
+                >
+                  {c.planBody}
+                </Note>
+              )}
             </SpaceBetween>
           </Section>
 

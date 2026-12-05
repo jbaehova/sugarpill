@@ -2,7 +2,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseList, readList } from '../../src/runner';
+import { parseList, parseListInfo, readList, readListInfo } from '../../src/runner';
 
 describe('parseList', () => {
   it('reads one non-empty line per question from .txt', () => {
@@ -35,7 +35,30 @@ describe('parseList', () => {
   });
 });
 
+describe('parseListInfo', () => {
+  it('says how the text was split', () => {
+    expect(parseListInfo('a\nb', 'q.txt', 'question').format).toBe('lines');
+    expect(parseListInfo('a\n---\nb', 'q.txt', 'question').format).toBe('blocks');
+    expect(parseListInfo('["a"]', 'q.json', 'question').format).toBe('json');
+    expect(parseListInfo('"a"', 'q.jsonl', 'question').format).toBe('jsonl');
+  });
+
+  it('flags lines ending with a colon in one-per-line files, which usually belong with the next line', () => {
+    const info = parseListInfo('Summarize this email:\nHi team, the launch moved to Friday.\n\nWhat is our refund policy?\nTranslate：\n', 'q.txt', 'question');
+    expect(info.items).toHaveLength(4);
+    expect(info.colonLines).toEqual([1, 5]);
+    // With --- separators a colon is fine: the block keeps its lines together.
+    expect(parseListInfo('Summarize this email:\nHi team.\n---\nNext?', 'q.txt', 'question').colonLines).toEqual([]);
+  });
+});
+
 describe('readList', () => {
+  it('readListInfo reads a file with its format', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'sugarpill-qi-'));
+    await writeFile(join(dir, 'q.txt'), 'one:\ntwo\n');
+    expect(await readListInfo(join(dir, 'q.txt'), 'question')).toEqual({ items: ['one:', 'two'], format: 'lines', colonLines: [1] });
+  });
+
   it('reads a file and errors on empty or missing files', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'sugarpill-q-'));
     await writeFile(join(dir, 'q.txt'), 'one\ntwo\n');

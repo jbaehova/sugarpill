@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   anytimeInterval,
+  BLIND_HELD_MAX,
   detectTells,
   encodeBallot,
   eValue,
   exactInterval,
   parseBallots,
+  plannedThreshold,
   sealTrial,
   signTestP,
   tally,
+  thresholdShare,
   unsealMapping,
   type Ballot,
   type Choice,
@@ -156,14 +159,93 @@ describe('tally with the new engine', () => {
     const blind = Array.from({ length: 8 }, (_, v) =>
       ballot(trial, mapping, voterId(v), () => 'T', (i) => (!guessed(i) ? null : (i + v) % 3 === 0 ? 'unsure' : (i + v) % 2 ? 'right' : 'wrong')),
     );
-    const held = tally(trial, mapping, blind);
+    // 16 named guesses near chance: no sign that voters could tell, but too few to show the blind held.
+    const unclear = tally(trial, mapping, blind);
+    expect(unclear.blinding.status).toBe('unclear');
+    expect(Math.abs(unclear.blinding.index!)).toBeLessThan(0.3);
+    expect(unclear.warnings).not.toContain('unblinded');
+
+    // 30 voters, 5 guesses each, near chance: the accuracy interval stays below BLIND_HELD_MAX.
+    const many = Array.from({ length: 30 }, (_, v) =>
+      ballot(trial, mapping, voterId(v), () => 'T', (i) => (i >= 5 ? null : (i + v) % 3 === 0 ? 'unsure' : (i + v) % 2 ? 'right' : 'wrong')),
+    );
+    const held = tally(trial, mapping, many);
     expect(held.blinding.status).toBe('held');
-    expect(Math.abs(held.blinding.index!)).toBeLessThan(0.3);
-    expect(held.warnings).not.toContain('unblinded');
+    expect(held.blinding.accuracyCi!.high).toBeLessThan(BLIND_HELD_MAX);
+
+    // Everyone says "can't tell": held as soon as there are enough guesses.
+    const unsure = Array.from({ length: 4 }, (_, v) => ballot(trial, mapping, voterId(v), () => 'T', (i) => (i < 3 ? 'unsure' : null)));
+    expect(tally(trial, mapping, unsure).blinding).toMatchObject({ named: 0, unsure: 12, status: 'held', followsPick: null });
 
     const few = tally(trial, mapping, knowing.slice(0, 1));
     expect(few.blinding.status).toBe('too-few');
     expect(tally(trial, mapping, []).blinding).toMatchObject({ named: 0, index: null, accuracy: null, status: 'too-few' });
+  });
+
+  it('notes when correct guesses follow the voters\' own picks', async () => {
+    const { trial } = await sealTrial(draft(6));
+    const mapping = await unsealMapping(trial);
+    // Every voter picks the real AI and guesses the answer they picked: right every time.
+    const following = Array.from({ length: 4 }, (_, v) => ballot(trial, mapping, voterId(v), () => 'T', (i) => (i < 3 ? 'right' : null)));
+    const r = tally(trial, mapping, following);
+    expect(r.blinding).toMatchObject({ status: 'broken', followsPick: { matched: 12, of: 12 }, byQuality: true });
+    // Guessing the answer they did NOT pick: still broken, but not explained by quality.
+    const against = Array.from({ length: 4 }, (_, v) => ballot(trial, mapping, voterId(v), () => 'P', (i) => (i < 3 ? 'right' : null)));
+    expect(tally(trial, mapping, against).blinding).toMatchObject({ status: 'broken', followsPick: { matched: 0, of: 12 }, byQuality: false });
+    // "both fine" picks don't count toward followsPick.
+    const ties = Array.from({ length: 4 }, (_, v) => ballot(trial, mapping, voterId(v), () => 'tie', (i) => (i < 3 ? 'right' : null)));
+    expect(tally(trial, mapping, ties).blinding).toMatchObject({ followsPick: null, byQuality: false });
+  });
+
+  it('calls the two similar only when the whole range is within 10 points of 50%', async () => {
+    const { trial } = await sealTrial(draft(2));
+    const mapping = await unsealMapping(trial);
+    // One voter per ballot and 2 items: no bootstrap, the anytime interval decides.
+    const mk = (t: number, p: number) => {
+      const out: ReturnType<typeof ballot>[] = [];
+      let v = 0;
+      for (let i = 0; i < t; i++) out.push(ballot(trial, mapping, voterId(v++), () => 'T'));
+      for (let i = 0; i < p; i++) out.push(ballot(trial, mapping, voterId(v++), () => 'P'));
+      return out;
+    };
+    const big = tally(trial, mapping, mk(500, 500));
+    expect(big.verdict).toBe('similar');
+    expect(big.ci!.low).toBeGreaterThanOrEqual(0.4);
+    expect(big.ci!.high).toBeLessThanOrEqual(0.6);
+    const small = tally(trial, mapping, mk(10, 10));
+    expect(small.verdict).toBe('cant-tell');
+    expect(small.threshold).toBe(thresholdShare(40));
+    expect(small.decisiveShare).toBe(1);
+  });
+
+  it('uses an exact fixed-sample interval in fixed mode', async () => {
+    const { trial } = await sealTrial(draft(20));
+    const mapping = await unsealMapping(trial);
+    // One judge-like ballot: 15 of 20 decisive picks for the real AI.
+    const one = ballot(trial, mapping, 'jaaa', (i) => (i < 15 ? 'T' : 'P'));
+    const anytime = tally(trial, mapping, [one]);
+    const fixed = tally(trial, mapping, [one], { interval: 'fixed' });
+    expect(anytime).toMatchObject({ verdict: 'cant-tell', mode: 'anytime' });
+    expect(fixed).toMatchObject({ verdict: 'treatment', mode: 'fixed' });
+    expect(fixed.ci!.method).toBe('exact');
+    expect(fixed.pValue).toBeCloseTo(signTestP(15, 20), 12);
+    expect(fixed.threshold).toBe(15 / 20);
+    expect(anytime.threshold).toBe(17 / 20);
+  });
+
+  it('gives the share a side needs for a verdict, now and when planning', () => {
+    expect(thresholdShare(9)).toBeNull();
+    expect(thresholdShare(20)).toBe(17 / 20);
+    expect(thresholdShare(100)).toBe(0.66);
+    expect(thresholdShare(30, 'fixed')).toBe(21 / 30);
+    for (const n of [10, 37, 58, 200]) {
+      const k = Math.round(thresholdShare(n)! * n);
+      expect(eValue(k, n)).toBeGreaterThanOrEqual(20);
+      expect(eValue(k - 1, n)).toBeLessThan(20);
+    }
+    expect(plannedThreshold(10, 8)).toEqual({ decisive: 60, share: thresholdShare(60) });
+    expect(plannedThreshold(10, 8, 1).decisive).toBe(80);
+    expect(plannedThreshold(1, 1).share).toBeNull();
   });
 
   it('flags style tells that can break blinding', async () => {

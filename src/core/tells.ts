@@ -2,7 +2,12 @@ import type { Tell, TellCode } from './types';
 
 type FeatureCode = Exclude<TellCode, 'length'>;
 
-/** Patterns that make an answer recognizable. An answer "has" a feature if any pattern matches. */
+/**
+ * Patterns that make an answer recognizable. An answer "has" a feature if any pattern matches.
+ * English and Korean. Korean patterns never use \b: JavaScript treats Hangul as a non-word
+ * character, so \b next to Hangul does not mark a word edge. (English patterns still work next to
+ * Hangul, as in "ChatGPT는", for the same reason.)
+ */
 const FEATURES: { code: FeatureCode; patterns: RegExp[] }[] = [
   {
     code: 'formatting',
@@ -22,6 +27,10 @@ const FEATURES: { code: FeatureCode; patterns: RegExp[] }[] = [
       /\b(?:section|sec\.|article|clause|chapter|policy)\s*\d+(?:\.\d+)*/i,
       /§\s*\d/,
       /\baccording to (?:the|our|your)\b/i,
+      /(?:출처|참고|참조|근거)\s*[:：]/, // 출처: 인사 규정
+      /제\s*\d+\s*(?:조|항|장|절)/, // 제5조, 제 3 항
+      /\d+\s*항(?!목|공)/, // 3항 (not 항목 "item" or 항공 "aviation")
+      /에\s*(?:따르면|의하면)/, // 규정에 따르면, 핸드북에 의하면
     ],
   },
   {
@@ -36,6 +45,13 @@ const FEATURES: { code: FeatureCode; patterns: RegExp[] }[] = [
       /\bI (?:don't|do not|can't|cannot|couldn't|could not) (?:have access|access|find)\b/i,
       /\b(?:documents?|knowledge base|sources?|files?) (?:I have|I can|available to me|you provided|provided to me)\b/i,
       /\b(?:ChatGPT|GPT-\d|Claude|Gemini|Llama|Copilot|Mistral)\b/,
+      /(?:AI|인공지능|언어\s*모델)\s*(?:으로서|로서)/i, // AI로서, 인공지능으로서
+      /저는\s*(?:AI|인공지능|언어\s*모델|챗봇)/i, // 저는 AI 어시스턴트라서
+      /언어\s*모델/, // 대규모 언어 모델
+      /(?:찾을|접근할|확인할)\s*수\s*(?:가\s*)?없/, // 찾을 수 없습니다, 접근할 수가 없어요
+      /접근\s*권한이\s*없/, // 접근 권한이 없습니다
+      /제공(?:된|하신|해\s*주신)\s*(?:문서|자료|파일|정보)/, // 제공된 문서에는
+      /제가\s*(?:가진|가지고\s*있는|보유한|참고한|학습한|접근할\s*수\s*있는)\s*(?:자료|문서|정보|데이터|파일)/, // 제가 가진 자료로는
     ],
   },
 ];
