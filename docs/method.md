@@ -148,9 +148,9 @@ Some differences give the answers away before anyone reads them closely. sugarpi
 |---|---|
 | `length` | the median answer length (characters, trimmed) of one arm is at least 1.5× the other's |
 | `formatting` | the share of answers with list items, bold, headings, inline code, or table rows differs by at least 40 points |
-| `citations` | the same, for source references such as `[1]`, `Sources:`, `section 5.1`, `§ 3`, `according to the …`, `제12조`, `출처:` |
+| `citations` | the same, for source references such as `[1]`, `Sources:`, `section 5.1`, `§ 3`, `according to the …` |
 | `links` | the same, for `http(s)://` and `www.` URLs |
-| `self-reference` | the same, for the system talking about itself or its documents: "as an AI", "language model", "I couldn't find", "documents I have", product names such as ChatGPT or Claude, `AI 어시스턴트`, `제공된 문서` |
+| `self-reference` | the same, for the system talking about itself or its documents: "as an AI", "language model", "I couldn't find", "documents I have", product names such as ChatGPT or Claude |
 
 The check runs in three places:
 
@@ -158,7 +158,7 @@ The check runs in three places:
 - The envelope's create screen shows the same warnings before sealing.
 - `sugarpill tally` and the count screen list the tells and add the `style-tells` warning.
 
-These are heuristics built from regular expressions, mostly English with a few Korean patterns. They miss tells they don't know about, such as tone, and they can flag harmless differences. The fix for a real tell is to make the answers look alike before sending: give the placebo a style instruction (`--placebo-system`), or trim the formatting.
+These are heuristics built from regular expressions, for English. They miss tells they don't know about, such as tone, and they can flag harmless differences. The fix for a real tell is to make the answers look alike before sending: give the placebo a style instruction (`--placebo-system`), or trim the formatting.
 
 ## Other numbers
 

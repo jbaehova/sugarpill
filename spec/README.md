@@ -39,7 +39,7 @@ Output that is itself a string must match byte for byte. That covers canonical J
 | `ballot-encode.json` | 13 | `encodeBallot`: SP1/SP2 codes, body, FNV-1a, checksum, validation errors |
 | `ballot-parse.json` | 23 | `parseBallots(text, opts)`: SP1, SP2, uppercase, chat noise, trailing period, glued codes, duplicates, other-trial, checksum, length, malformed, non-ASCII look-alikes |
 | `emoji-line.json` | 6 | `emojiLine(choices, mapping?)` |
-| `tells.json` | 44 | `detectTells(pairs)`: length (median, trim, UTF-16), every feature pattern, near misses, Unicode whitespace, share-gap float edges |
+| `tells.json` | 41 | `detectTells(pairs)`: length (median, trim, UTF-16), every feature pattern, near misses, Unicode whitespace, share-gap float edges |
 | `stats-primitives.json` | 1144 | `eValue`, `anytimeInterval`, `exactInterval`, `signTestP` on a k × n grid (n = 0 … 1000), plus α = 0.1 / 0.01 |
 | `util.json` | 15 | `fnv1a(text)` and `mulberry32(seed)` sequences (as uint32 words and floats) |
 | `tally.json` | 18 | `tally(trial, mapping, ballots)` → the full `TrialResult`, covering every CI path (anytime without bootstrap, anytime beating the bootstrap, two-way bootstrap), blinding broken/held/too-few, tells, prediction, costs, latency and the all-"neither" case |
@@ -168,9 +168,9 @@ The patterns, all ECMAScript:
 | Feature | Patterns |
 | --- | --- |
 | formatting | `/^\s{0,3}(?:[-*+]\|\d{1,2}[.)])\s+\S/m`, `/\*\*[^*\n]+\*\*\|__[^_\n]+__/`, `/^\s{0,3}#{1,6}\s+\S/m`, ``/`[^`\n]+`/``, `/^\s*\|.*\|\s*$/m` |
-| citations | `/\[\d{1,3}\]/`, `/\b(?:sources?\|references?)\s*:/i`, `/\b(?:section\|sec\.\|article\|clause\|chapter\|policy)\s*\d+(?:\.\d+)*/i`, `/§\s*\d/`, `/\baccording to (?:the\|our\|your)\b/i`, `/제\s*\d+\s*조/`, `/출처\s*[:：]/` |
+| citations | `/\[\d{1,3}\]/`, `/\b(?:sources?\|references?)\s*:/i`, `/\b(?:section\|sec\.\|article\|clause\|chapter\|policy)\s*\d+(?:\.\d+)*/i`, `/§\s*\d/`, `/\baccording to (?:the\|our\|your)\b/i` |
 | links | `/\bhttps?:\/\/\S+/i`, `/\bwww\.\S+/i` |
-| self-reference | `/\bas an ai\b/i`, `/\b(?:large )?language model\b/i`, `/\bI (?:don't\|do not\|can't\|cannot\|couldn't\|could not) (?:have access\|access\|find)\b/i`, `/\b(?:documents?\|knowledge base\|sources?\|files?) (?:I have\|I can\|available to me\|you provided\|provided to me)\b/i`, `/\b(?:ChatGPT\|GPT-\d\|Claude\|Gemini\|Llama\|Copilot\|Mistral)\b/`, `/AI\s*(?:어시스턴트\|모델)/`, `/(?:제공된\|참고한\|검색된\|등록된)\s*(?:문서\|자료)/` |
+| self-reference | `/\bas an ai\b/i`, `/\b(?:large )?language model\b/i`, `/\bI (?:don't\|do not\|can't\|cannot\|couldn't\|could not) (?:have access\|access\|find)\b/i`, `/\b(?:documents?\|knowledge base\|sources?\|files?) (?:I have\|I can\|available to me\|you provided\|provided to me)\b/i`, `/\b(?:ChatGPT\|GPT-\d\|Claude\|Gemini\|Llama\|Copilot\|Mistral)\b/` |
 
 (In the table, `\|` is the regex alternation `|`.)
 

@@ -1,13 +1,13 @@
 import { MIN_DECISIVE_VOTES } from '../../../core';
 import type { ItemResult, Tell, Trial, TrialResult } from '../../../core';
-import type { Dict, Lang } from '../../i18n';
+import type { Dict } from '../../i18n';
 import { fmtMultiple, pct, signedPts } from '../../util';
 import type { VerdictArgs } from '../../i18n/tally';
 
 /** Money with ~2 significant digits so tiny per-answer prices stay readable ($0.0011). */
-export function money(value: number, currency: string, lang: Lang): string {
+export function money(value: number, currency: string): string {
   try {
-    return new Intl.NumberFormat(lang === 'ko' ? 'ko-KR' : 'en-US', {
+    return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency,
       currencyDisplay: 'narrowSymbol',
@@ -19,10 +19,10 @@ export function money(value: number, currency: string, lang: Lang): string {
   }
 }
 
-export function moneyRange(t: Dict, low: number, high: number | null, currency: string, lang: Lang): string {
-  const a = money(low, currency, lang);
+export function moneyRange(t: Dict, low: number, high: number | null, currency: string): string {
+  const a = money(low, currency);
   if (high === null || !Number.isFinite(high)) return t.tally.orMore(a);
-  const b = money(high, currency, lang);
+  const b = money(high, currency);
   return a === b ? a : `${a}–${b}`;
 }
 
@@ -78,7 +78,7 @@ export function effectText(t: Dict, r: TrialResult): string | null {
   return r.effectPts === null ? null : signedPts(r.effectPts, t.common.ptsUnit);
 }
 
-export function buildShareText(t: Dict, lang: Lang, trial: Trial, r: TrialResult): string {
+export function buildShareText(t: Dict, trial: Trial, r: TrialResult): string {
   const v = verdictText(t, trial, r);
   const lines = [t.tally.shareHeading(trial.title), `${t.tally.shareVerdict}: ${v.head}`];
   lines.push(
@@ -100,8 +100,8 @@ export function buildShareText(t: Dict, lang: Lang, trial: Trial, r: TrialResult
     const c = r.costPerUsable;
     lines.push(
       t.tally.shareCostPerUsable(
-        moneyRange(t, c.treatment.low, c.treatment.high, trial.currency, lang),
-        moneyRange(t, c.placebo.low, c.placebo.high, trial.currency, lang),
+        moneyRange(t, c.treatment.low, c.treatment.high, trial.currency),
+        moneyRange(t, c.placebo.low, c.placebo.high, trial.currency),
       ),
     );
   }

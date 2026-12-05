@@ -537,46 +537,6 @@
     }
   },
   {
-    "name": "citations: Korean article (제12조)",
-    "input": {
-      "pairs": [
-        {
-          "treatment": "취업규칙 제 12 조에 따라",
-          "placebo": "xxxxxxxxxxxxxxx"
-        }
-      ]
-    },
-    "expected": {
-      "tells": [
-        {
-          "code": "citations",
-          "treatment": 1,
-          "placebo": 0
-        }
-      ]
-    }
-  },
-  {
-    "name": "citations: Korean source (출처：)",
-    "input": {
-      "pairs": [
-        {
-          "treatment": "출처： 인사팀 공지",
-          "placebo": "xxxxxxxxxx"
-        }
-      ]
-    },
-    "expected": {
-      "tells": [
-        {
-          "code": "citations",
-          "treatment": 1,
-          "placebo": 0
-        }
-      ]
-    }
-  },
-  {
     "name": "links: https",
     "input": {
       "pairs": [
@@ -742,26 +702,6 @@
     },
     "expected": {
       "tells": []
-    }
-  },
-  {
-    "name": "self-reference: Korean (AI 어시스턴트, 제공된 문서)",
-    "input": {
-      "pairs": [
-        {
-          "treatment": "저는 AI 어시스턴트로서 제공된 문서만 봅니다",
-          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxx"
-        }
-      ]
-    },
-    "expected": {
-      "tells": [
-        {
-          "code": "self-reference",
-          "treatment": 1,
-          "placebo": 0
-        }
-      ]
     }
   },
   {
