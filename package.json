@@ -1,0 +1,57 @@
+{
+  "name": "sugarpill",
+  "version": "0.1.0",
+  "description": "Blind-test your AI against a sugar pill. Does it actually beat a cheap plain model on real questions?",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "sugarpill": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:envelope && npm run build:cli",
+    "build:envelope": "vite build",
+    "build:cli": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "keywords": [
+    "ai",
+    "llm",
+    "evaluation",
+    "blind-test",
+    "placebo",
+    "rag",
+    "ax"
+  ],
+  "dependencies": {
+    "markdown-it": "^15.0.3",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.11",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}

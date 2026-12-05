@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.sugarpill/
+test-results/
+playwright-report/
+*.log
+.DS_Store
