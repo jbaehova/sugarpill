@@ -1,0 +1,952 @@
+[
+  {
+    "name": "raw key (immediate reveal)",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    },
+    "expected": {
+      "mapping": {
+        "treatment": [
+          "B",
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "plaintext": "{\"treatment\":[\"B\",\"A\",\"A\",\"B\"]}"
+    }
+  },
+  {
+    "name": "raw key, hostile trial",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A"
+        ]
+      },
+      "plaintext": "{\"treatment\":[\"A\",\"B\",\"A\"]}"
+    }
+  },
+  {
+    "name": "PBKDF2 200000 iterations, exact code",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorab",
+        "title": "연차 규정 비교 (HR 챗봇)",
+        "createdAt": "2026-02-01T00:00:00.000Z",
+        "treatment": {
+          "label": "사내 AI 비서",
+          "costPerAnswer": 15,
+          "medianLatencyMs": 4100
+        },
+        "placebo": {
+          "label": "소형 모델",
+          "costPerAnswer": 0.5,
+          "medianLatencyMs": 800
+        },
+        "currency": "KRW",
+        "prediction": 3,
+        "reveal": "creator",
+        "items": [
+          {
+            "id": "q1",
+            "question": "입사 첫해 연차는 며칠인가요?",
+            "answers": {
+              "A": "입사 첫해에는 매달 1일씩, 최대 11일이 생깁니다.",
+              "B": "보통 15일입니다."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "반차도 쓸 수 있나요?",
+            "answers": {
+              "A": "네, 가능합니다. 팀장 승인이 필요할 수 있어요.",
+              "B": "네, 오전/오후 반차 모두 가능합니다."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "연차를 이월할 수 있나요?",
+            "answers": {
+              "A": "회사마다 다릅니다.",
+              "B": "최대 5일까지 다음 해 3월까지 이월됩니다."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "병가는 연차에서 빠지나요?",
+            "answers": {
+              "A": "아니요, 병가는 별도로 연 10일까지 유급입니다.",
+              "B": "보통 연차에서 차감됩니다."
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Can I take leave in hours?",
+            "answers": {
+              "A": "Some companies allow hourly leave 🙂",
+              "B": "Yes, in 2-hour blocks."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "PBKDF2",
+          "salt": "ISgvNj1ES1JZYGdudXyDig",
+          "iterations": 200000,
+          "iv": "TVRbYmlwd36FjJOa",
+          "data": "UrHNVmzhm657HE7HQH-Ji5ZHDCug30GjYnWdYDtbHSJOFN7Le1G9w2ahnNGmhhtCWMCs"
+        },
+        "fingerprint": "7694e021ccf8f20cd52a28cc7c57ca8ca4e607478f65b1007a7b701f76792b43"
+      },
+      "revealCode": "BOIL-K7XQ-M2PA"
+    },
+    "expected": {
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "B",
+          "A",
+          "B"
+        ]
+      },
+      "plaintext": "{\"treatment\":[\"A\",\"B\",\"B\",\"A\",\"B\"]}",
+      "key": "9c47d082cb1279b31bca3c716a0da319ea0022db86e7274b50bfecbe22d93bdb"
+    }
+  },
+  {
+    "name": "PBKDF2, code typed lowercase with 8/0/1 lookalikes and spaces",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorab",
+        "title": "연차 규정 비교 (HR 챗봇)",
+        "createdAt": "2026-02-01T00:00:00.000Z",
+        "treatment": {
+          "label": "사내 AI 비서",
+          "costPerAnswer": 15,
+          "medianLatencyMs": 4100
+        },
+        "placebo": {
+          "label": "소형 모델",
+          "costPerAnswer": 0.5,
+          "medianLatencyMs": 800
+        },
+        "currency": "KRW",
+        "prediction": 3,
+        "reveal": "creator",
+        "items": [
+          {
+            "id": "q1",
+            "question": "입사 첫해 연차는 며칠인가요?",
+            "answers": {
+              "A": "입사 첫해에는 매달 1일씩, 최대 11일이 생깁니다.",
+              "B": "보통 15일입니다."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "반차도 쓸 수 있나요?",
+            "answers": {
+              "A": "네, 가능합니다. 팀장 승인이 필요할 수 있어요.",
+              "B": "네, 오전/오후 반차 모두 가능합니다."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "연차를 이월할 수 있나요?",
+            "answers": {
+              "A": "회사마다 다릅니다.",
+              "B": "최대 5일까지 다음 해 3월까지 이월됩니다."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "병가는 연차에서 빠지나요?",
+            "answers": {
+              "A": "아니요, 병가는 별도로 연 10일까지 유급입니다.",
+              "B": "보통 연차에서 차감됩니다."
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Can I take leave in hours?",
+            "answers": {
+              "A": "Some companies allow hourly leave 🙂",
+              "B": "Yes, in 2-hour blocks."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "PBKDF2",
+          "salt": "ISgvNj1ES1JZYGdudXyDig",
+          "iterations": 200000,
+          "iv": "TVRbYmlwd36FjJOa",
+          "data": "UrHNVmzhm657HE7HQH-Ji5ZHDCug30GjYnWdYDtbHSJOFN7Le1G9w2ahnNGmhhtCWMCs"
+        },
+        "fingerprint": "7694e021ccf8f20cd52a28cc7c57ca8ca4e607478f65b1007a7b701f76792b43"
+      },
+      "revealCode": " 8o1l k7xq-m2pa "
+    },
+    "expected": {
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "B",
+          "A",
+          "B"
+        ]
+      },
+      "plaintext": "{\"treatment\":[\"A\",\"B\",\"B\",\"A\",\"B\"]}",
+      "key": "9c47d082cb1279b31bca3c716a0da319ea0022db86e7274b50bfecbe22d93bdb"
+    }
+  },
+  {
+    "name": "PBKDF2 1000 iterations (iterations come from the trial)",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorac",
+        "title": "Light PBKDF2 trial",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "T"
+        },
+        "placebo": {
+          "label": "P"
+        },
+        "currency": "USD",
+        "reveal": "creator",
+        "items": [
+          {
+            "id": "q1",
+            "question": "One?",
+            "answers": {
+              "A": "Yes.",
+              "B": "No."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Two?",
+            "answers": {
+              "A": "Three.",
+              "B": "Two."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "PBKDF2",
+          "salt": "yM_W3eTr8vkABw4VHCMqMQ",
+          "iterations": 1000,
+          "iv": "BQwTGiEoLzY9REtS",
+          "data": "L3AjTVsRgzB094KKMIAmGz3xMTBzDOiL3wmGO3LSrrgmJSqObksJ"
+        },
+        "fingerprint": "246a990b696b9511348245dcf92cf93f57aefb9b976ac609258e85c39feaee08"
+      },
+      "revealCode": "wxyz2345 6abc"
+    },
+    "expected": {
+      "mapping": {
+        "treatment": [
+          "A",
+          "B"
+        ]
+      },
+      "plaintext": "{\"treatment\":[\"A\",\"B\"]}",
+      "key": "17f49919b117e4f8eb68222e3df260dbab67bcd421302fd2850cea531b70d92a"
+    }
+  },
+  {
+    "name": "PBKDF2, wrong code",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorab",
+        "title": "연차 규정 비교 (HR 챗봇)",
+        "createdAt": "2026-02-01T00:00:00.000Z",
+        "treatment": {
+          "label": "사내 AI 비서",
+          "costPerAnswer": 15,
+          "medianLatencyMs": 4100
+        },
+        "placebo": {
+          "label": "소형 모델",
+          "costPerAnswer": 0.5,
+          "medianLatencyMs": 800
+        },
+        "currency": "KRW",
+        "prediction": 3,
+        "reveal": "creator",
+        "items": [
+          {
+            "id": "q1",
+            "question": "입사 첫해 연차는 며칠인가요?",
+            "answers": {
+              "A": "입사 첫해에는 매달 1일씩, 최대 11일이 생깁니다.",
+              "B": "보통 15일입니다."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "반차도 쓸 수 있나요?",
+            "answers": {
+              "A": "네, 가능합니다. 팀장 승인이 필요할 수 있어요.",
+              "B": "네, 오전/오후 반차 모두 가능합니다."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "연차를 이월할 수 있나요?",
+            "answers": {
+              "A": "회사마다 다릅니다.",
+              "B": "최대 5일까지 다음 해 3월까지 이월됩니다."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "병가는 연차에서 빠지나요?",
+            "answers": {
+              "A": "아니요, 병가는 별도로 연 10일까지 유급입니다.",
+              "B": "보통 연차에서 차감됩니다."
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Can I take leave in hours?",
+            "answers": {
+              "A": "Some companies allow hourly leave 🙂",
+              "B": "Yes, in 2-hour blocks."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "PBKDF2",
+          "salt": "ISgvNj1ES1JZYGdudXyDig",
+          "iterations": 200000,
+          "iv": "TVRbYmlwd36FjJOa",
+          "data": "UrHNVmzhm657HE7HQH-Ji5ZHDCug30GjYnWdYDtbHSJOFN7Le1G9w2ahnNGmhhtCWMCs"
+        },
+        "fingerprint": "7694e021ccf8f20cd52a28cc7c57ca8ca4e607478f65b1007a7b701f76792b43"
+      },
+      "revealCode": "BOIL-K7XQ-M2PB"
+    },
+    "expected": {
+      "error": "Wrong reveal code"
+    }
+  },
+  {
+    "name": "PBKDF2, missing code",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorac",
+        "title": "Light PBKDF2 trial",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "T"
+        },
+        "placebo": {
+          "label": "P"
+        },
+        "currency": "USD",
+        "reveal": "creator",
+        "items": [
+          {
+            "id": "q1",
+            "question": "One?",
+            "answers": {
+              "A": "Yes.",
+              "B": "No."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Two?",
+            "answers": {
+              "A": "Three.",
+              "B": "Two."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "PBKDF2",
+          "salt": "yM_W3eTr8vkABw4VHCMqMQ",
+          "iterations": 1000,
+          "iv": "BQwTGiEoLzY9REtS",
+          "data": "L3AjTVsRgzB094KKMIAmGz3xMTBzDOiL3wmGO3LSrrgmJSqObksJ"
+        },
+        "fingerprint": "246a990b696b9511348245dcf92cf93f57aefb9b976ac609258e85c39feaee08"
+      }
+    },
+    "expected": {
+      "error": "This trial needs the reveal code"
+    }
+  },
+  {
+    "name": "PBKDF2, blank code",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorac",
+        "title": "Light PBKDF2 trial",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "T"
+        },
+        "placebo": {
+          "label": "P"
+        },
+        "currency": "USD",
+        "reveal": "creator",
+        "items": [
+          {
+            "id": "q1",
+            "question": "One?",
+            "answers": {
+              "A": "Yes.",
+              "B": "No."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Two?",
+            "answers": {
+              "A": "Three.",
+              "B": "Two."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "PBKDF2",
+          "salt": "yM_W3eTr8vkABw4VHCMqMQ",
+          "iterations": 1000,
+          "iv": "BQwTGiEoLzY9REtS",
+          "data": "L3AjTVsRgzB094KKMIAmGz3xMTBzDOiL3wmGO3LSrrgmJSqObksJ"
+        },
+        "fingerprint": "246a990b696b9511348245dcf92cf93f57aefb9b976ac609258e85c39feaee08"
+      },
+      "revealCode": "  - "
+    },
+    "expected": {
+      "error": "Wrong reveal code"
+    }
+  },
+  {
+    "name": "raw key, tampered ciphertext",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "AXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    },
+    "expected": {
+      "error": "Sealed mapping is corrupted"
+    }
+  },
+  {
+    "name": "raw key, trial id is the AAD (changed id fails)",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorzz",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    },
+    "expected": {
+      "error": "Sealed mapping is corrupted"
+    }
+  },
+  {
+    "name": "mapping length must match the items",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorae",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "PENKUVhfZm10e4KJkJeepayzusHIz9bd5Ovy-QAHDhU",
+          "iv": "PURLUllgZ251fIOK",
+          "data": "q65dagks5OIgfPirmUVt8RUb-TF9MnkMY6FIvX9zGCP9yQ0kD6e09rDuFA"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    },
+    "expected": {
+      "error": "Sealed mapping does not match the trial"
+    }
+  },
+  {
+    "name": "mapping sides must be A or B",
+    "input": {
+      "op": "unseal",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraf",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "PENKUVhfZm10e4KJkJeepayzusHIz9bd5Ovy-QAHDhU",
+          "iv": "PURLUllgZ251fIOK",
+          "data": "q65dagks5OIgfPirmUVt8RUb-TF9MnkMY9AXx07aKbzXOi0FnXMzhHCrtpx_5C8"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    },
+    "expected": {
+      "error": "Sealed mapping does not match the trial"
+    }
+  },
+  {
+    "name": "normalize: already normal",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": "ABCDEFGHIJKL"
+    },
+    "expected": {
+      "normalized": "ABCDEFGHIJKL"
+    }
+  },
+  {
+    "name": "normalize: dashes removed",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": "ABCD-EFGH-IJKL"
+    },
+    "expected": {
+      "normalized": "ABCDEFGHIJKL"
+    }
+  },
+  {
+    "name": "normalize: lowercase and spaces",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": " abcd efgh ijkl "
+    },
+    "expected": {
+      "normalized": "ABCDEFGHIJKL"
+    }
+  },
+  {
+    "name": "normalize: 0 → O, 1 → I, 8 → B",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": "0O1I8B"
+    },
+    "expected": {
+      "normalized": "OOIIBB"
+    }
+  },
+  {
+    "name": "normalize: 9 is not base32 and is dropped",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": "WXYZ-2345-6789"
+    },
+    "expected": {
+      "normalized": "WXYZ234567B"
+    }
+  },
+  {
+    "name": "normalize: punctuation and newlines dropped",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": "k7xq.m2pa_wzrt\n"
+    },
+    "expected": {
+      "normalized": "K7XQM2PAWZRT"
+    }
+  },
+  {
+    "name": "normalize: full Unicode uppercasing first: ß → SS, ı → I",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": "straße ıı"
+    },
+    "expected": {
+      "normalized": "STRASSEII"
+    }
+  },
+  {
+    "name": "normalize: fullwidth letters are dropped",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": "ＡＢＣ abc"
+    },
+    "expected": {
+      "normalized": "ABC"
+    }
+  },
+  {
+    "name": "normalize: empty",
+    "input": {
+      "op": "normalize-reveal-code",
+      "code": ""
+    },
+    "expected": {
+      "normalized": ""
+    }
+  }
+]

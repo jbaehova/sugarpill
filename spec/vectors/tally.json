@@ -1,0 +1,8208 @@
+[
+  {
+    "name": "no ballots",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": []
+    },
+    "expected": {
+      "ballots": 0,
+      "votes": {
+        "treatment": 0,
+        "placebo": 0,
+        "tie": 0,
+        "neither": 0,
+        "total": 0
+      },
+      "decisive": 0,
+      "winRate": null,
+      "effectPts": null,
+      "ci": null,
+      "pValue": null,
+      "eValue": null,
+      "verdict": "not-enough",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "How many vacation days do new hires get?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Can I expense a home-office chair?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Who approves overtime?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Is there a parental leave policy?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 0,
+        "placebo": 0,
+        "tie": 4
+      },
+      "costMultiple": 30,
+      "latencyMultiple": 2.5555555555555554,
+      "neitherRate": 0,
+      "usable": null,
+      "costPerUsable": null,
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "few-votes",
+        "few-items"
+      ]
+    }
+  },
+  {
+    "name": "one ballot with every kind of choice",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            "B",
+            "tie",
+            "neither"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 1,
+      "votes": {
+        "treatment": 1,
+        "placebo": 1,
+        "tie": 1,
+        "neither": 1,
+        "total": 4
+      },
+      "decisive": 2,
+      "winRate": 0.5,
+      "effectPts": 0,
+      "ci": {
+        "low": 0.008403959874912482,
+        "high": 0.9915960401250876,
+        "method": "anytime"
+      },
+      "pValue": 1,
+      "eValue": 0.6666666666666666,
+      "verdict": "not-enough",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "How many vacation days do new hires get?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Can I expense a home-office chair?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Who approves overtime?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 1,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Is there a parental leave policy?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 1,
+          "winner": "tie",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 1,
+        "placebo": 1,
+        "tie": 2
+      },
+      "costMultiple": 30,
+      "latencyMultiple": 2.5555555555555554,
+      "neitherRate": 0.25,
+      "usable": {
+        "treatment": {
+          "low": 0.5,
+          "high": 0.75
+        },
+        "placebo": {
+          "low": 0.5,
+          "high": 0.75
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.016,
+          "high": 0.024
+        },
+        "placebo": {
+          "low": 0.0005333333333333334,
+          "high": 0.0008
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "few-votes",
+        "many-neither",
+        "few-items"
+      ]
+    }
+  },
+  {
+    "name": "skips, and ballots of the wrong length are ignored",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            null,
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "A",
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaac",
+          "choices": [
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaad",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaae",
+          "choices": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 3,
+      "votes": {
+        "treatment": 3,
+        "placebo": 2,
+        "tie": 0,
+        "neither": 0,
+        "total": 5
+      },
+      "decisive": 5,
+      "winRate": 0.6,
+      "effectPts": 9.999999999999998,
+      "ci": {
+        "low": 0.10102809698469689,
+        "high": 0.9697723283958826,
+        "method": "anytime"
+      },
+      "pValue": 1,
+      "eValue": 0.533333333333333,
+      "verdict": "not-enough",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "How many vacation days do new hires get?",
+          "treatment": 1,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Can I expense a home-office chair?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Who approves overtime?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Is there a parental leave policy?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 2,
+        "placebo": 1,
+        "tie": 1
+      },
+      "costMultiple": 30,
+      "latencyMultiple": 2.5555555555555554,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.6,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.4,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.012,
+          "high": 0.02
+        },
+        "placebo": {
+          "low": 0.0004,
+          "high": 0.001
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "few-votes",
+        "clustered",
+        "few-items"
+      ]
+    }
+  },
+  {
+    "name": "all neither: no usable answers, so no cost per usable answer",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaaa",
+          "choices": [
+            "neither",
+            "neither",
+            "neither",
+            "neither"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaab",
+          "choices": [
+            "neither",
+            "neither",
+            "neither",
+            "neither"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaac",
+          "choices": [
+            "neither",
+            "neither",
+            "neither",
+            "neither"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 3,
+      "votes": {
+        "treatment": 0,
+        "placebo": 0,
+        "tie": 0,
+        "neither": 12,
+        "total": 12
+      },
+      "decisive": 0,
+      "winRate": null,
+      "effectPts": null,
+      "ci": null,
+      "pValue": null,
+      "eValue": null,
+      "verdict": "not-enough",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "How many vacation days do new hires get?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 3,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Can I expense a home-office chair?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 3,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Who approves overtime?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 3,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Is there a parental leave policy?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 3,
+          "winner": "tie",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 0,
+        "placebo": 0,
+        "tie": 4
+      },
+      "costMultiple": 30,
+      "latencyMultiple": 2.5555555555555554,
+      "neitherRate": 1,
+      "usable": {
+        "treatment": {
+          "low": 0,
+          "high": 0
+        },
+        "placebo": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      "costPerUsable": null,
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "few-votes",
+        "clustered",
+        "many-neither",
+        "few-items"
+      ]
+    }
+  },
+  {
+    "name": "fewer than 5 items: no bootstrap",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaab",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "tie"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaac",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaad",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "tie"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaae",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "afc1f0",
+          "voter": "aaaf",
+          "choices": [
+            "A",
+            "A",
+            "tie",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 6,
+      "votes": {
+        "treatment": 20,
+        "placebo": 1,
+        "tie": 3,
+        "neither": 0,
+        "total": 24
+      },
+      "decisive": 21,
+      "winRate": 0.9523809523809523,
+      "effectPts": 45.238095238095234,
+      "ci": {
+        "low": 0.6695124308949858,
+        "high": 0.9998915398620041,
+        "method": "anytime"
+      },
+      "pValue": 0.00022029876708984445,
+      "eValue": 4539.290043290029,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "How many vacation days do new hires get?",
+          "treatment": 5,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Can I expense a home-office chair?",
+          "treatment": 6,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Who approves overtime?",
+          "treatment": 5,
+          "placebo": 0,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Is there a parental leave policy?",
+          "treatment": 4,
+          "placebo": 0,
+          "tie": 2,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 4,
+        "placebo": 0,
+        "tie": 0
+      },
+      "costMultiple": 30,
+      "latencyMultiple": 2.5555555555555554,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.9583333333333334,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.16666666666666666,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.012,
+          "high": 0.012521739130434783
+        },
+        "placebo": {
+          "low": 0.0004,
+          "high": 0.0024000000000000002
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered",
+        "few-items"
+      ]
+    }
+  },
+  {
+    "name": "clustered voters: two always pick the treatment, two the sugar pill",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcaa",
+        "title": "Generated trial caa",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer two for 3",
+              "B": "Answer one for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer two for 6",
+              "B": "Answer one for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer two for 7",
+              "B": "Answer one for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer two for 8",
+              "B": "Answer one for 8"
+            }
+          },
+          {
+            "id": "q9",
+            "question": "Question 9?",
+            "answers": {
+              "A": "Answer one for 9",
+              "B": "Answer two for 9"
+            }
+          },
+          {
+            "id": "q10",
+            "question": "Question 10?",
+            "answers": {
+              "A": "Answer one for 10",
+              "B": "Answer two for 10"
+            }
+          },
+          {
+            "id": "q11",
+            "question": "Question 11?",
+            "answers": {
+              "A": "Answer one for 11",
+              "B": "Answer two for 11"
+            }
+          },
+          {
+            "id": "q12",
+            "question": "Question 12?",
+            "answers": {
+              "A": "Answer two for 12",
+              "B": "Answer one for 12"
+            }
+          },
+          {
+            "id": "q13",
+            "question": "Question 13?",
+            "answers": {
+              "A": "Answer one for 13",
+              "B": "Answer two for 13"
+            }
+          },
+          {
+            "id": "q14",
+            "question": "Question 14?",
+            "answers": {
+              "A": "Answer two for 14",
+              "B": "Answer one for 14"
+            }
+          },
+          {
+            "id": "q15",
+            "question": "Question 15?",
+            "answers": {
+              "A": "Answer one for 15",
+              "B": "Answer two for 15"
+            }
+          },
+          {
+            "id": "q16",
+            "question": "Question 16?",
+            "answers": {
+              "A": "Answer one for 16",
+              "B": "Answer two for 16"
+            }
+          },
+          {
+            "id": "q17",
+            "question": "Question 17?",
+            "answers": {
+              "A": "Answer one for 17",
+              "B": "Answer two for 17"
+            }
+          },
+          {
+            "id": "q18",
+            "question": "Question 18?",
+            "answers": {
+              "A": "Answer one for 18",
+              "B": "Answer two for 18"
+            }
+          },
+          {
+            "id": "q19",
+            "question": "Question 19?",
+            "answers": {
+              "A": "Answer one for 19",
+              "B": "Answer two for 19"
+            }
+          },
+          {
+            "id": "q20",
+            "question": "Question 20?",
+            "answers": {
+              "A": "Answer one for 20",
+              "B": "Answer two for 20"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "ZWxzeoGIj5adpKuyucDHztXc4-rx-P8GDRQbIikwNz4",
+          "iv": "MDc-RUxTWmFob3Z9",
+          "data": "P2fPDzexA1qATKtob3LOoJf6bFamKj7v3lTZt3Y0YzBJdf0hhz_imLzaU7XvyAZkSPHo_wkT_zWVXZW7Blu67FvQ9Lk4vAvlcPyj035DovGii8b7FOuoDgBVUY-DowfwOYa5gOOpUuLTHK8pK4RA"
+        },
+        "fingerprint": "d1300c6fa02f3997fb6a45b138d4c91c6c69a3146affe782608cdec8f14c902d"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B",
+          "B",
+          "A",
+          "A",
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "d1300c",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "d1300c",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "d1300c",
+          "voter": "aaac",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "d1300c",
+          "voter": "aaad",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 4,
+      "votes": {
+        "treatment": 40,
+        "placebo": 40,
+        "tie": 0,
+        "neither": 0,
+        "total": 80
+      },
+      "decisive": 80,
+      "winRate": 0.5,
+      "effectPts": 0,
+      "ci": {
+        "low": 0,
+        "high": 1,
+        "method": "two-way-bootstrap"
+      },
+      "pValue": 1,
+      "eValue": 0.138827993904291,
+      "verdict": "cant-tell",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q9",
+          "question": "Question 9?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q10",
+          "question": "Question 10?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q11",
+          "question": "Question 11?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q12",
+          "question": "Question 12?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q13",
+          "question": "Question 13?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q14",
+          "question": "Question 14?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q15",
+          "question": "Question 15?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q16",
+          "question": "Question 16?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q17",
+          "question": "Question 17?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q18",
+          "question": "Question 18?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q19",
+          "question": "Question 19?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q20",
+          "question": "Question 20?",
+          "treatment": 2,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 0,
+        "placebo": 0,
+        "tie": 20
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.5,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.5,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.04
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.001
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "independent votes, treatment ahead",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcab",
+        "title": "Generated trial cab",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer two for 1",
+              "B": "Answer one for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer two for 3",
+              "B": "Answer one for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer two for 5",
+              "B": "Answer one for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer two for 6",
+              "B": "Answer one for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer two for 7",
+              "B": "Answer one for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer two for 8",
+              "B": "Answer one for 8"
+            }
+          },
+          {
+            "id": "q9",
+            "question": "Question 9?",
+            "answers": {
+              "A": "Answer one for 9",
+              "B": "Answer two for 9"
+            }
+          },
+          {
+            "id": "q10",
+            "question": "Question 10?",
+            "answers": {
+              "A": "Answer one for 10",
+              "B": "Answer two for 10"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "Zm10e4KJkJeepayzusHIz9bd5Ovy-QAHDhUcIyoxOD8",
+          "iv": "MzpBSE9WXWRrcnmA",
+          "data": "S0_N-VR94aNiH95dUjF6GTOAr6P490Sc3a4CLZIJyRfIq2K44Y9xgpBPpsnhYeYibbalXpYz0okJPa_jBcE5SfEnYUDD6pA"
+        },
+        "fingerprint": "65a20b1d2b1d0d9f566b0c0ea534890dd2ebc9f88a6b9647f2bc9a8eef298ff3"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaab",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "tie",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaac",
+          "choices": [
+            "neither",
+            "tie",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaad",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaae",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "tie",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaaf",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "neither",
+            "tie",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaag",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaah",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "tie",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaai",
+          "choices": [
+            "neither",
+            "B",
+            "tie",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaaj",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "tie"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaak",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "65a20b",
+          "voter": "aaal",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 12,
+      "votes": {
+        "treatment": 87,
+        "placebo": 23,
+        "tie": 7,
+        "neither": 3,
+        "total": 120
+      },
+      "decisive": 110,
+      "winRate": 0.7909090909090909,
+      "effectPts": 29.09090909090909,
+      "ci": {
+        "low": 0.6483859008710293,
+        "high": 0.8969845812183124,
+        "method": "anytime"
+      },
+      "pValue": 2.4924477934423942e-8,
+      "eValue": 40121201.44024642,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 5,
+          "placebo": 5,
+          "tie": 0,
+          "neither": 2,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 7,
+          "placebo": 4,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 10,
+          "placebo": 1,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 10,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 10,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 8,
+          "placebo": 3,
+          "tie": 0,
+          "neither": 1,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 9,
+          "placebo": 1,
+          "tie": 2,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 10,
+          "placebo": 1,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q9",
+          "question": "Question 9?",
+          "treatment": 9,
+          "placebo": 2,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q10",
+          "question": "Question 10?",
+          "treatment": 9,
+          "placebo": 2,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 9,
+        "placebo": 0,
+        "tie": 1
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0.025,
+      "usable": {
+        "treatment": {
+          "low": 0.7833333333333333,
+          "high": 0.975
+        },
+        "placebo": {
+          "low": 0.25,
+          "high": 0.975
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.020512820512820513,
+          "high": 0.025531914893617023
+        },
+        "placebo": {
+          "low": 0.0005128205128205128,
+          "high": 0.002
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "question-driven: 17 of 20 questions favour the treatment",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcac",
+        "title": "Generated trial cac",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer one for 3",
+              "B": "Answer two for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer one for 6",
+              "B": "Answer two for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer one for 7",
+              "B": "Answer two for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer one for 8",
+              "B": "Answer two for 8"
+            }
+          },
+          {
+            "id": "q9",
+            "question": "Question 9?",
+            "answers": {
+              "A": "Answer two for 9",
+              "B": "Answer one for 9"
+            }
+          },
+          {
+            "id": "q10",
+            "question": "Question 10?",
+            "answers": {
+              "A": "Answer one for 10",
+              "B": "Answer two for 10"
+            }
+          },
+          {
+            "id": "q11",
+            "question": "Question 11?",
+            "answers": {
+              "A": "Answer one for 11",
+              "B": "Answer two for 11"
+            }
+          },
+          {
+            "id": "q12",
+            "question": "Question 12?",
+            "answers": {
+              "A": "Answer one for 12",
+              "B": "Answer two for 12"
+            }
+          },
+          {
+            "id": "q13",
+            "question": "Question 13?",
+            "answers": {
+              "A": "Answer one for 13",
+              "B": "Answer two for 13"
+            }
+          },
+          {
+            "id": "q14",
+            "question": "Question 14?",
+            "answers": {
+              "A": "Answer two for 14",
+              "B": "Answer one for 14"
+            }
+          },
+          {
+            "id": "q15",
+            "question": "Question 15?",
+            "answers": {
+              "A": "Answer one for 15",
+              "B": "Answer two for 15"
+            }
+          },
+          {
+            "id": "q16",
+            "question": "Question 16?",
+            "answers": {
+              "A": "Answer one for 16",
+              "B": "Answer two for 16"
+            }
+          },
+          {
+            "id": "q17",
+            "question": "Question 17?",
+            "answers": {
+              "A": "Answer one for 17",
+              "B": "Answer two for 17"
+            }
+          },
+          {
+            "id": "q18",
+            "question": "Question 18?",
+            "answers": {
+              "A": "Answer two for 18",
+              "B": "Answer one for 18"
+            }
+          },
+          {
+            "id": "q19",
+            "question": "Question 19?",
+            "answers": {
+              "A": "Answer two for 19",
+              "B": "Answer one for 19"
+            }
+          },
+          {
+            "id": "q20",
+            "question": "Question 20?",
+            "answers": {
+              "A": "Answer two for 20",
+              "B": "Answer one for 20"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "Z251fIOKkZifpq20u8LJ0Nfe5ezz-gEIDxYdJCsyOUA",
+          "iv": "Nj1ES1JZYGdudXyD",
+          "data": "pmoXKTXa6tfV8GcnUUHKkPKZL4rQ0v9aj8jmuNNssybyJElujjbhUlCLEhJnobc4Vv9GKnAgc3j6v7hggGif8FMtNOQB5f29qgs-KcGsCAcKU5BDG3dBIqqaOOVYkhlX92JJNMUbLdfENf_pvl8s"
+        },
+        "fingerprint": "e8fffd156a71a8da95d9af5c9119c648c3c6d79646ea97ecdc5b33096f60c5e0"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaac",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaad",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaae",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaaf",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaag",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaah",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaai",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaaj",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaak",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaal",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaam",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaan",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaao",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaap",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaaq",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaar",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaas",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e8fffd",
+          "voter": "aaat",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 20,
+      "votes": {
+        "treatment": 320,
+        "placebo": 80,
+        "tie": 0,
+        "neither": 0,
+        "total": 400
+      },
+      "decisive": 400,
+      "winRate": 0.8,
+      "effectPts": 30.000000000000004,
+      "ci": {
+        "low": 0.6,
+        "high": 0.95,
+        "method": "two-way-bootstrap"
+      },
+      "pValue": 6.565921529608756e-33,
+      "eValue": 1.5230154601917502e+32,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 0,
+          "placebo": 20,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q9",
+          "question": "Question 9?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q10",
+          "question": "Question 10?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q11",
+          "question": "Question 11?",
+          "treatment": 0,
+          "placebo": 20,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        },
+        {
+          "itemId": "q12",
+          "question": "Question 12?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q13",
+          "question": "Question 13?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q14",
+          "question": "Question 14?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q15",
+          "question": "Question 15?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q16",
+          "question": "Question 16?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q17",
+          "question": "Question 17?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q18",
+          "question": "Question 18?",
+          "treatment": 0,
+          "placebo": 20,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        },
+        {
+          "itemId": "q19",
+          "question": "Question 19?",
+          "treatment": 0,
+          "placebo": 20,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        },
+        {
+          "itemId": "q20",
+          "question": "Question 20?",
+          "treatment": 20,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        }
+      ],
+      "itemsWon": {
+        "treatment": 16,
+        "placebo": 4,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.8,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.2,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.024999999999999998
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.0025
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "sugar pill ahead",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcad",
+        "title": "Generated trial cad",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer two for 1",
+              "B": "Answer one for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer two for 3",
+              "B": "Answer one for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer one for 4",
+              "B": "Answer two for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer one for 6",
+              "B": "Answer two for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer two for 7",
+              "B": "Answer one for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer two for 8",
+              "B": "Answer one for 8"
+            }
+          },
+          {
+            "id": "q9",
+            "question": "Question 9?",
+            "answers": {
+              "A": "Answer one for 9",
+              "B": "Answer two for 9"
+            }
+          },
+          {
+            "id": "q10",
+            "question": "Question 10?",
+            "answers": {
+              "A": "Answer one for 10",
+              "B": "Answer two for 10"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "aG92fYSLkpmgp661vMPK0djf5u30-wIJEBceJSwzOkE",
+          "iv": "OUBHTlVcY2pxeH-G",
+          "data": "dgqB--K9Soxtq3pWqjS_53_NyiS7kWQOPceviq4J2EwEJ3culXryEQQVPuK7g31A5Mt3unXtC6gwBqel2YFn7QnHgsshGYA"
+        },
+        "fingerprint": "08c0bf862cad7de9aaaf1ebd3f8ef2ce7ca4df40a60d7d0c39e83d5025a96ae1"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "B",
+          "B",
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            "B",
+            "neither",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "neither"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaac",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "tie"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaad",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "neither",
+            "B",
+            "tie",
+            "A",
+            "B",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaae",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "tie",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaaf",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "A",
+            "tie",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaag",
+          "choices": [
+            "A",
+            "tie",
+            "A",
+            "B",
+            "B",
+            "tie",
+            "B",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaah",
+          "choices": [
+            "neither",
+            "A",
+            "A",
+            "neither",
+            "neither",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaai",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "neither",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08c0bf",
+          "voter": "aaaj",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "A",
+            "tie",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 10,
+      "votes": {
+        "treatment": 21,
+        "placebo": 65,
+        "tie": 7,
+        "neither": 7,
+        "total": 100
+      },
+      "decisive": 86,
+      "winRate": 0.2441860465116279,
+      "effectPts": -25.581395348837212,
+      "ci": {
+        "low": 0.11877399747684206,
+        "high": 0.40898241348207554,
+        "method": "anytime"
+      },
+      "pValue": 0.00006464974393776677,
+      "eValue": 15467.965363677562,
+      "verdict": "placebo",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 1,
+          "placebo": 8,
+          "tie": 0,
+          "neither": 1,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 3,
+          "placebo": 6,
+          "tie": 1,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 4,
+          "placebo": 5,
+          "tie": 0,
+          "neither": 1,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 3,
+          "placebo": 4,
+          "tie": 0,
+          "neither": 3,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 2,
+          "placebo": 5,
+          "tie": 2,
+          "neither": 1,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 0,
+          "placebo": 8,
+          "tie": 2,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 2,
+          "placebo": 8,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 3,
+          "placebo": 6,
+          "tie": 1,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q9",
+          "question": "Question 9?",
+          "treatment": 2,
+          "placebo": 8,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q10",
+          "question": "Question 10?",
+          "treatment": 1,
+          "placebo": 7,
+          "tie": 1,
+          "neither": 1,
+          "winner": "placebo",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 0,
+        "placebo": 10,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0.07,
+      "usable": {
+        "treatment": {
+          "low": 0.28,
+          "high": 0.93
+        },
+        "placebo": {
+          "low": 0.72,
+          "high": 0.93
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02150537634408602,
+          "high": 0.07142857142857142
+        },
+        "placebo": {
+          "low": 0.0005376344086021505,
+          "high": 0.0006944444444444445
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "question-driven split: half the questions each way",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcae",
+        "title": "Generated trial cae",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer one for 2",
+              "B": "Answer two for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer two for 3",
+              "B": "Answer one for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer two for 5",
+              "B": "Answer one for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer one for 6",
+              "B": "Answer two for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer two for 7",
+              "B": "Answer one for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer two for 8",
+              "B": "Answer one for 8"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "aXB3foWMk5qhqK-2vcTL0tng5-71_AMKERgfJi00O0I",
+          "iv": "PENKUVhfZm10e4KJ",
+          "data": "Qc57j0sWtGoaTbv2PflyoMoXDTYurxKLmWsITDhabzEL5RG3DudbZosL13L6BtoW-yN48zq5oZgdyypFA13D"
+        },
+        "fingerprint": "2d421b4cb747875f04fb3c7b052e7e0a4a68bd948c3a098efc038381cf276e2e"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "A",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaac",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaad",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaae",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaaf",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaag",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaah",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaai",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaaj",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaak",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaal",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaam",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaan",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "2d421b",
+          "voter": "aaao",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 15,
+      "votes": {
+        "treatment": 60,
+        "placebo": 60,
+        "tie": 0,
+        "neither": 0,
+        "total": 120
+      },
+      "decisive": 120,
+      "winRate": 0.5,
+      "effectPts": 0,
+      "ci": {
+        "low": 0.125,
+        "high": 0.75,
+        "method": "two-way-bootstrap"
+      },
+      "pValue": 1,
+      "eValue": 0.11370248617856345,
+      "verdict": "cant-tell",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 15,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 15,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 15,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 15,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 0,
+          "placebo": 15,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 0,
+          "placebo": 15,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 0,
+          "placebo": 15,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 0,
+          "placebo": 15,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": true
+        }
+      ],
+      "itemsWon": {
+        "treatment": 4,
+        "placebo": 4,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.5,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.5,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.04
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.001
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "blinding broken: every guess is right",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcaf",
+        "title": "Generated trial caf",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer one for 3",
+              "B": "Answer two for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer two for 6",
+              "B": "Answer one for 6"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "anF4f4aNlJuiqbC3vsXM09rh6O_2_QQLEhkgJy41PEM",
+          "iv": "P0ZNVFtiaXB3foWM",
+          "data": "ncrzEcgBbagcCl3O8QKUHqJwORbwGGnB_FTZ3_8-_eJxVfC0N_riyKNoCAj-kXN9UWMKM-V1jw"
+        },
+        "fingerprint": "214bee207cd9e379b3a3c2899cbdad0bce905046c54978480fb23f7d8062eb58"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaac",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaad",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaae",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaaf",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaag",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaah",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "B",
+            "A",
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 8,
+      "votes": {
+        "treatment": 48,
+        "placebo": 0,
+        "tie": 0,
+        "neither": 0,
+        "total": 48
+      },
+      "decisive": 48,
+      "winRate": 1,
+      "effectPts": 50,
+      "ci": {
+        "low": 0.8663288755680805,
+        "high": 1,
+        "method": "anytime"
+      },
+      "pValue": 1.7408297026122323e-13,
+      "eValue": 5744387279809.35,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 8,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 8,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 8,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 8,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 8,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 8,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": true
+        }
+      ],
+      "itemsWon": {
+        "treatment": 6,
+        "placebo": 0,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 1,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.02
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": null
+        }
+      },
+      "blinding": {
+        "named": 24,
+        "correct": 24,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": 1,
+        "accuracy": 1,
+        "accuracyCi": {
+          "low": 0.8575264022774742,
+          "high": 1
+        },
+        "status": "broken"
+      },
+      "tells": [],
+      "warnings": [
+        "unblinded",
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "blinding held: mixed guesses",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcaf",
+        "title": "Generated trial caf",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer one for 3",
+              "B": "Answer two for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer two for 6",
+              "B": "Answer one for 6"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "anF4f4aNlJuiqbC3vsXM09rh6O_2_QQLEhkgJy41PEM",
+          "iv": "P0ZNVFtiaXB3foWM",
+          "data": "ncrzEcgBbagcCl3O8QKUHqJwORbwGGnB_FTZ3_8-_eJxVfC0N_riyKNoCAj-kXN9UWMKM-V1jw"
+        },
+        "fingerprint": "214bee207cd9e379b3a3c2899cbdad0bce905046c54978480fb23f7d8062eb58"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "B",
+            "B",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            "A",
+            "unsure",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaac",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "B",
+            "unsure",
+            "B",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaad",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "A",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaae",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "B",
+            "B",
+            "unsure",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaaf",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            "A",
+            "unsure",
+            "A",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaag",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            "unsure",
+            "B",
+            "B",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaah",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            "A",
+            "unsure",
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 8,
+      "votes": {
+        "treatment": 32,
+        "placebo": 16,
+        "tie": 0,
+        "neither": 0,
+        "total": 48
+      },
+      "decisive": 48,
+      "winRate": 0.6666666666666666,
+      "effectPts": 16.666666666666664,
+      "ci": {
+        "low": 0.44497052030653894,
+        "high": 0.8467125852369475,
+        "method": "anytime"
+      },
+      "pValue": 0.392530796377968,
+      "eValue": 2.547570812856935,
+      "verdict": "cant-tell",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 5,
+          "placebo": 3,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 6,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 5,
+          "placebo": 3,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 5,
+          "placebo": 3,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 6,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 5,
+          "placebo": 3,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 6,
+        "placebo": 0,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.6666666666666666,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.3333333333333333,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.030000000000000002
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.0015
+        }
+      },
+      "blinding": {
+        "named": 16,
+        "correct": 8,
+        "incorrect": 8,
+        "unsure": 8,
+        "index": 0,
+        "accuracy": 0.5,
+        "accuracyCi": {
+          "low": 0.24651011149057533,
+          "high": 0.7534898885094246
+        },
+        "status": "held"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "blinding too few: mostly unsure",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcaf",
+        "title": "Generated trial caf",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer one for 3",
+              "B": "Answer two for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer two for 6",
+              "B": "Answer one for 6"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "anF4f4aNlJuiqbC3vsXM09rh6O_2_QQLEhkgJy41PEM",
+          "iv": "P0ZNVFtiaXB3foWM",
+          "data": "ncrzEcgBbagcCl3O8QKUHqJwORbwGGnB_FTZ3_8-_eJxVfC0N_riyKNoCAj-kXN9UWMKM-V1jw"
+        },
+        "fingerprint": "214bee207cd9e379b3a3c2899cbdad0bce905046c54978480fb23f7d8062eb58"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaaa",
+          "choices": [
+            "tie",
+            "tie",
+            "tie",
+            "tie",
+            "tie",
+            "tie"
+          ],
+          "guesses": [
+            "unsure",
+            "unsure",
+            "B",
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "214bee",
+          "voter": "aaab",
+          "choices": [
+            "tie",
+            "tie",
+            "tie",
+            "tie",
+            "tie",
+            "tie"
+          ],
+          "guesses": [
+            "unsure",
+            "unsure",
+            "A",
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 2,
+      "votes": {
+        "treatment": 0,
+        "placebo": 0,
+        "tie": 12,
+        "neither": 0,
+        "total": 12
+      },
+      "decisive": 0,
+      "winRate": null,
+      "effectPts": null,
+      "ci": null,
+      "pValue": null,
+      "eValue": null,
+      "verdict": "not-enough",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 2,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 2,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 2,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 2,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 2,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 2,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 0,
+        "placebo": 0,
+        "tie": 6
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 1,
+          "high": 1
+        },
+        "placebo": {
+          "low": 1,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.02
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.0005
+        }
+      },
+      "blinding": {
+        "named": 2,
+        "correct": 1,
+        "incorrect": 1,
+        "unsure": 4,
+        "index": 0,
+        "accuracy": 0.5,
+        "accuracyCi": {
+          "low": 0.012579117093425043,
+          "high": 0.9874208829065749
+        },
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "few-votes",
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "creator trial with a prediction and latencies",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorab",
+        "title": "연차 규정 비교 (HR 챗봇)",
+        "createdAt": "2026-02-01T00:00:00.000Z",
+        "treatment": {
+          "label": "사내 AI 비서",
+          "costPerAnswer": 15,
+          "medianLatencyMs": 4100
+        },
+        "placebo": {
+          "label": "소형 모델",
+          "costPerAnswer": 0.5,
+          "medianLatencyMs": 800
+        },
+        "currency": "KRW",
+        "prediction": 3,
+        "reveal": "creator",
+        "items": [
+          {
+            "id": "q1",
+            "question": "입사 첫해 연차는 며칠인가요?",
+            "answers": {
+              "A": "입사 첫해에는 매달 1일씩, 최대 11일이 생깁니다.",
+              "B": "보통 15일입니다."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "반차도 쓸 수 있나요?",
+            "answers": {
+              "A": "네, 가능합니다. 팀장 승인이 필요할 수 있어요.",
+              "B": "네, 오전/오후 반차 모두 가능합니다."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "연차를 이월할 수 있나요?",
+            "answers": {
+              "A": "회사마다 다릅니다.",
+              "B": "최대 5일까지 다음 해 3월까지 이월됩니다."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "병가는 연차에서 빠지나요?",
+            "answers": {
+              "A": "아니요, 병가는 별도로 연 10일까지 유급입니다.",
+              "B": "보통 연차에서 차감됩니다."
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Can I take leave in hours?",
+            "answers": {
+              "A": "Some companies allow hourly leave 🙂",
+              "B": "Yes, in 2-hour blocks."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "PBKDF2",
+          "salt": "ISgvNj1ES1JZYGdudXyDig",
+          "iterations": 200000,
+          "iv": "TVRbYmlwd36FjJOa",
+          "data": "UrHNVmzhm657HE7HQH-Ji5ZHDCug30GjYnWdYDtbHSJOFN7Le1G9w2ahnNGmhhtCWMCs"
+        },
+        "fingerprint": "7694e021ccf8f20cd52a28cc7c57ca8ca4e607478f65b1007a7b701f76792b43"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "B",
+          "A",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "7694e0",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "tie"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "7694e0",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "A",
+            "neither"
+          ],
+          "guesses": [
+            "A",
+            null,
+            "A",
+            null,
+            "unsure"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "7694e0",
+          "voter": "aaac",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            null,
+            "A"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 3,
+      "votes": {
+        "treatment": 8,
+        "placebo": 4,
+        "tie": 1,
+        "neither": 1,
+        "total": 14
+      },
+      "decisive": 12,
+      "winRate": 0.6666666666666666,
+      "effectPts": 16.666666666666664,
+      "ci": {
+        "low": 0.25,
+        "high": 1,
+        "method": "two-way-bootstrap"
+      },
+      "pValue": 1,
+      "eValue": 0.6365190365190352,
+      "verdict": "cant-tell",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "입사 첫해 연차는 며칠인가요?",
+          "treatment": 3,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "반차도 쓸 수 있나요?",
+          "treatment": 2,
+          "placebo": 1,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "연차를 이월할 수 있나요?",
+          "treatment": 1,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "병가는 연차에서 빠지나요?",
+          "treatment": 2,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Can I take leave in hours?",
+          "treatment": 0,
+          "placebo": 1,
+          "tie": 1,
+          "neither": 1,
+          "winner": "placebo",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 3,
+        "placebo": 2,
+        "tie": 0
+      },
+      "prediction": {
+        "predicted": 3,
+        "actual": 3,
+        "of": 5
+      },
+      "costMultiple": 30,
+      "latencyMultiple": 5.125,
+      "neitherRate": 0.07142857142857142,
+      "usable": {
+        "treatment": {
+          "low": 0.6428571428571429,
+          "high": 0.9285714285714286
+        },
+        "placebo": {
+          "low": 0.35714285714285715,
+          "high": 0.9285714285714286
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 16.153846153846153,
+          "high": 23.333333333333332
+        },
+        "placebo": {
+          "low": 0.5384615384615384,
+          "high": 1.4
+        }
+      },
+      "blinding": {
+        "named": 2,
+        "correct": 1,
+        "incorrect": 1,
+        "unsure": 1,
+        "index": 0,
+        "accuracy": 0.5,
+        "accuracyCi": {
+          "low": 0.012579117093425043,
+          "high": 0.9874208829065749
+        },
+        "status": "too-few"
+      },
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 24,
+          "placebo": 14
+        }
+      ],
+      "warnings": [
+        "style-tells",
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "style tells",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcag",
+        "title": "Generated trial cag",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Policy question 1?",
+            "answers": {
+              "A": "It depends on your company policy.",
+              "B": "**Short answer:** see section 5.0.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail "
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Policy question 2?",
+            "answers": {
+              "A": "**Short answer:** see section 5.1.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail ",
+              "B": "It depends on your company policy."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Policy question 3?",
+            "answers": {
+              "A": "It depends on your company policy.",
+              "B": "**Short answer:** see section 5.2.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail "
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Policy question 4?",
+            "answers": {
+              "A": "It depends on your company policy.",
+              "B": "**Short answer:** see section 5.3.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail "
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Policy question 5?",
+            "answers": {
+              "A": "It depends on your company policy.",
+              "B": "**Short answer:** see section 5.4.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail "
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "a3J5gIeOlZyjqrG4v8bN1Nvi6fD3_gUMExohKC82PUQ",
+          "iv": "QklQV15lbHN6gYiP",
+          "data": "wPkgvuh48xKBSIpH_3Zlgp66gSmdWC42Gka0k39jCdiyrAcAb6SBEleWUnWdfef0v47Q"
+        },
+        "fingerprint": "e6dc513954b647ca90818695461861cfb37411a15640df1863b96f15cd2ff28b"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "A",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "e6dc51",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "e6dc51",
+          "voter": "aaab",
+          "choices": [
+            "B",
+            "A",
+            "A",
+            "B",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 2,
+      "votes": {
+        "treatment": 8,
+        "placebo": 2,
+        "tie": 0,
+        "neither": 0,
+        "total": 10
+      },
+      "decisive": 10,
+      "winRate": 0.8,
+      "effectPts": 30.000000000000004,
+      "ci": {
+        "low": 0.3530421920756931,
+        "high": 0.9895169047810854,
+        "method": "anytime"
+      },
+      "pValue": 0.4833984375,
+      "eValue": 2.0686868686868687,
+      "verdict": "cant-tell",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Policy question 1?",
+          "treatment": 2,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Policy question 2?",
+          "treatment": 2,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Policy question 3?",
+          "treatment": 0,
+          "placebo": 2,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Policy question 4?",
+          "treatment": 2,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Policy question 5?",
+          "treatment": 2,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 4,
+        "placebo": 1,
+        "tie": 0
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 0.8,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0.2,
+          "high": 1
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.02,
+          "high": 0.024999999999999998
+        },
+        "placebo": {
+          "low": 0.0005,
+          "high": 0.0025
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 325,
+          "placebo": 34
+        },
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        },
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ],
+      "warnings": [
+        "style-tells",
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "zero cost and zero latency give null multiples",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcah",
+        "title": "Generated trial cah",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Paid",
+          "costPerAnswer": 0.05,
+          "medianLatencyMs": 0
+        },
+        "placebo": {
+          "label": "Free",
+          "costPerAnswer": 0,
+          "medianLatencyMs": 300
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer one for 2",
+              "B": "Answer two for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer two for 3",
+              "B": "Answer one for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer two for 5",
+              "B": "Answer one for 5"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "bHN6gYiPlp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkU",
+          "iv": "RUxTWmFob3Z9hIuS",
+          "data": "jFbdNb5Hx30X6MGXg7kNV0UjwZaBqaSHC4n9SvQ6if93ggWym_Nk4tlp8oMB9cyKHrno"
+        },
+        "fingerprint": "ef394aa699bf981cee7fcd4f3609399312438b94c580109dff81e399499f41ee"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "A",
+          "B",
+          "B",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "ef394a",
+          "voter": "aaaa",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "ef394a",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "ef394a",
+          "voter": "aaac",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 3,
+      "votes": {
+        "treatment": 8,
+        "placebo": 3,
+        "tie": 3,
+        "neither": 1,
+        "total": 15
+      },
+      "decisive": 11,
+      "winRate": 0.7272727272727273,
+      "effectPts": 22.72727272727273,
+      "ci": {
+        "low": 0.25,
+        "high": 1,
+        "method": "two-way-bootstrap"
+      },
+      "pValue": 0.9667968750000019,
+      "eValue": 1.0343434343434323,
+      "verdict": "cant-tell",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 3,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 0,
+          "placebo": 3,
+          "tie": 0,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 0,
+          "placebo": 0,
+          "tie": 3,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 2,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 1,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 3,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 3,
+        "placebo": 1,
+        "tie": 1
+      },
+      "costMultiple": null,
+      "latencyMultiple": null,
+      "neitherRate": 0.06666666666666667,
+      "usable": {
+        "treatment": {
+          "low": 0.7333333333333333,
+          "high": 0.9333333333333333
+        },
+        "placebo": {
+          "low": 0.4,
+          "high": 0.9333333333333333
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.053571428571428575,
+          "high": 0.06818181818181819
+        },
+        "placebo": {
+          "low": 0,
+          "high": 0
+        }
+      },
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  },
+  {
+    "name": "one voter, many items, no costs",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcai",
+        "title": "Generated trial cai",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "A"
+        },
+        "placebo": {
+          "label": "B"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer two for 1",
+              "B": "Answer one for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer two for 3",
+              "B": "Answer one for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer one for 4",
+              "B": "Answer two for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer two for 6",
+              "B": "Answer one for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer two for 7",
+              "B": "Answer one for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer one for 8",
+              "B": "Answer two for 8"
+            }
+          },
+          {
+            "id": "q9",
+            "question": "Question 9?",
+            "answers": {
+              "A": "Answer one for 9",
+              "B": "Answer two for 9"
+            }
+          },
+          {
+            "id": "q10",
+            "question": "Question 10?",
+            "answers": {
+              "A": "Answer two for 10",
+              "B": "Answer one for 10"
+            }
+          },
+          {
+            "id": "q11",
+            "question": "Question 11?",
+            "answers": {
+              "A": "Answer one for 11",
+              "B": "Answer two for 11"
+            }
+          },
+          {
+            "id": "q12",
+            "question": "Question 12?",
+            "answers": {
+              "A": "Answer one for 12",
+              "B": "Answer two for 12"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "bXR7gomQl56lrLO6wcjP1t3k6_L5AAcOFRwjKjE4P0Y",
+          "iv": "SE9WXWRrcnmAh46V",
+          "data": "KjcCC3RSwP6Z0-DmsCy8fN5252XaVYYPT_4ssHUjcGsFJi6mBFG_aSnFd40wKwkQyQsCc3hcPKIO3OHJuLmp1_ue_Eed-b5ctUWNfd8FFQ"
+        },
+        "fingerprint": "6f5a6608b5962b76e2aacf40804cb86266e095810f6627753bc4cd14b793270d"
+      },
+      "mapping": {
+        "treatment": [
+          "B",
+          "B",
+          "B",
+          "A",
+          "A",
+          "B",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "A"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "6f5a66",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 1,
+      "votes": {
+        "treatment": 12,
+        "placebo": 0,
+        "tie": 0,
+        "neither": 0,
+        "total": 12
+      },
+      "decisive": 12,
+      "winRate": 1,
+      "effectPts": 50,
+      "ci": {
+        "low": 0.6291471317281716,
+        "high": 1,
+        "method": "anytime"
+      },
+      "pValue": 0.003173828125000001,
+      "eValue": 315.076923076923,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q9",
+          "question": "Question 9?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q10",
+          "question": "Question 10?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q11",
+          "question": "Question 11?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q12",
+          "question": "Question 12?",
+          "treatment": 1,
+          "placebo": 0,
+          "tie": 0,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 12,
+        "placebo": 0,
+        "tie": 0
+      },
+      "costMultiple": null,
+      "latencyMultiple": null,
+      "neitherRate": 0,
+      "usable": {
+        "treatment": {
+          "low": 1,
+          "high": 1
+        },
+        "placebo": {
+          "low": 0,
+          "high": 1
+        }
+      },
+      "costPerUsable": null,
+      "blinding": {
+        "named": 0,
+        "correct": 0,
+        "incorrect": 0,
+        "unsure": 0,
+        "index": null,
+        "accuracy": null,
+        "accuracyCi": null,
+        "status": "too-few"
+      },
+      "tells": [],
+      "warnings": []
+    }
+  },
+  {
+    "name": "30 questions, 25 voters with personal leanings",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialcaj",
+        "title": "Generated trial caj",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.02
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0005
+        },
+        "currency": "USD",
+        "prediction": 18,
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer two for 2",
+              "B": "Answer one for 2"
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Question 3?",
+            "answers": {
+              "A": "Answer two for 3",
+              "B": "Answer one for 3"
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Question 4?",
+            "answers": {
+              "A": "Answer two for 4",
+              "B": "Answer one for 4"
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Question 5?",
+            "answers": {
+              "A": "Answer one for 5",
+              "B": "Answer two for 5"
+            }
+          },
+          {
+            "id": "q6",
+            "question": "Question 6?",
+            "answers": {
+              "A": "Answer one for 6",
+              "B": "Answer two for 6"
+            }
+          },
+          {
+            "id": "q7",
+            "question": "Question 7?",
+            "answers": {
+              "A": "Answer two for 7",
+              "B": "Answer one for 7"
+            }
+          },
+          {
+            "id": "q8",
+            "question": "Question 8?",
+            "answers": {
+              "A": "Answer one for 8",
+              "B": "Answer two for 8"
+            }
+          },
+          {
+            "id": "q9",
+            "question": "Question 9?",
+            "answers": {
+              "A": "Answer two for 9",
+              "B": "Answer one for 9"
+            }
+          },
+          {
+            "id": "q10",
+            "question": "Question 10?",
+            "answers": {
+              "A": "Answer two for 10",
+              "B": "Answer one for 10"
+            }
+          },
+          {
+            "id": "q11",
+            "question": "Question 11?",
+            "answers": {
+              "A": "Answer one for 11",
+              "B": "Answer two for 11"
+            }
+          },
+          {
+            "id": "q12",
+            "question": "Question 12?",
+            "answers": {
+              "A": "Answer two for 12",
+              "B": "Answer one for 12"
+            }
+          },
+          {
+            "id": "q13",
+            "question": "Question 13?",
+            "answers": {
+              "A": "Answer one for 13",
+              "B": "Answer two for 13"
+            }
+          },
+          {
+            "id": "q14",
+            "question": "Question 14?",
+            "answers": {
+              "A": "Answer two for 14",
+              "B": "Answer one for 14"
+            }
+          },
+          {
+            "id": "q15",
+            "question": "Question 15?",
+            "answers": {
+              "A": "Answer two for 15",
+              "B": "Answer one for 15"
+            }
+          },
+          {
+            "id": "q16",
+            "question": "Question 16?",
+            "answers": {
+              "A": "Answer two for 16",
+              "B": "Answer one for 16"
+            }
+          },
+          {
+            "id": "q17",
+            "question": "Question 17?",
+            "answers": {
+              "A": "Answer one for 17",
+              "B": "Answer two for 17"
+            }
+          },
+          {
+            "id": "q18",
+            "question": "Question 18?",
+            "answers": {
+              "A": "Answer one for 18",
+              "B": "Answer two for 18"
+            }
+          },
+          {
+            "id": "q19",
+            "question": "Question 19?",
+            "answers": {
+              "A": "Answer one for 19",
+              "B": "Answer two for 19"
+            }
+          },
+          {
+            "id": "q20",
+            "question": "Question 20?",
+            "answers": {
+              "A": "Answer two for 20",
+              "B": "Answer one for 20"
+            }
+          },
+          {
+            "id": "q21",
+            "question": "Question 21?",
+            "answers": {
+              "A": "Answer two for 21",
+              "B": "Answer one for 21"
+            }
+          },
+          {
+            "id": "q22",
+            "question": "Question 22?",
+            "answers": {
+              "A": "Answer two for 22",
+              "B": "Answer one for 22"
+            }
+          },
+          {
+            "id": "q23",
+            "question": "Question 23?",
+            "answers": {
+              "A": "Answer two for 23",
+              "B": "Answer one for 23"
+            }
+          },
+          {
+            "id": "q24",
+            "question": "Question 24?",
+            "answers": {
+              "A": "Answer two for 24",
+              "B": "Answer one for 24"
+            }
+          },
+          {
+            "id": "q25",
+            "question": "Question 25?",
+            "answers": {
+              "A": "Answer one for 25",
+              "B": "Answer two for 25"
+            }
+          },
+          {
+            "id": "q26",
+            "question": "Question 26?",
+            "answers": {
+              "A": "Answer two for 26",
+              "B": "Answer one for 26"
+            }
+          },
+          {
+            "id": "q27",
+            "question": "Question 27?",
+            "answers": {
+              "A": "Answer one for 27",
+              "B": "Answer two for 27"
+            }
+          },
+          {
+            "id": "q28",
+            "question": "Question 28?",
+            "answers": {
+              "A": "Answer one for 28",
+              "B": "Answer two for 28"
+            }
+          },
+          {
+            "id": "q29",
+            "question": "Question 29?",
+            "answers": {
+              "A": "Answer two for 29",
+              "B": "Answer one for 29"
+            }
+          },
+          {
+            "id": "q30",
+            "question": "Question 30?",
+            "answers": {
+              "A": "Answer two for 30",
+              "B": "Answer one for 30"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "bnV8g4qRmJ-mrbS7wsnQ197l7PP6AQgPFh0kKzI5QEc",
+          "iv": "S1JZYGdudXyDipGY",
+          "data": "CAaxq2r36GcvcjZwHxVuXBaHFRu229QcG5tEjfKd8cXNWc_N7hJ9v2slEgn1dVZa4NnRl-C2ooDXw_-m9GiaoA16uNsmTHlDXZtncs6zuqUdc-uqTbPKnHi__RzazU4R095VxDjBwIIqBSPUGU9w4HZFsxbJB6LK116elqNt1DZpTYXTGurdion_drcSdQNDPg7BZWYQrw"
+        },
+        "fingerprint": "08dabce9e95ce7e68aca9ba0aeb53ef768092135e94d6f70d9c1faa88c4cc046"
+      },
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "B",
+          "B",
+          "A",
+          "A",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B",
+          "B",
+          "B",
+          "A",
+          "A",
+          "A",
+          "B",
+          "B",
+          "B",
+          "B",
+          "B",
+          "A",
+          "B",
+          "A",
+          "A",
+          "B",
+          "B"
+        ]
+      },
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaaa",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "neither",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "neither",
+            "tie",
+            "B",
+            "B",
+            "A",
+            "tie",
+            null,
+            "B",
+            "A",
+            "A",
+            "A",
+            null,
+            "B",
+            "A",
+            "B",
+            null
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaab",
+          "choices": [
+            "A",
+            "B",
+            "neither",
+            "A",
+            "neither",
+            "A",
+            "A",
+            "A",
+            "tie",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "neither",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "neither",
+            "A",
+            "tie",
+            "B"
+          ],
+          "guesses": [
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaac",
+          "choices": [
+            "B",
+            "tie",
+            "A",
+            "B",
+            null,
+            "tie",
+            "tie",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "tie",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "tie",
+            "A"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaad",
+          "choices": [
+            "B",
+            "B",
+            "neither",
+            "neither",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "neither",
+            "B",
+            "A",
+            "B",
+            "tie",
+            "A",
+            "neither",
+            "A",
+            "A",
+            "A",
+            "B",
+            null,
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaae",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "neither",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "tie",
+            "B",
+            "tie",
+            null,
+            "A",
+            "tie",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaaf",
+          "choices": [
+            "B",
+            "B",
+            "tie",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "tie",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "tie",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "neither",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaag",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "tie",
+            "B",
+            "A",
+            "tie",
+            "A",
+            "A",
+            "B",
+            "A",
+            null,
+            "A",
+            "B",
+            "B",
+            null,
+            "A",
+            "neither",
+            "A",
+            "B",
+            "tie",
+            "B",
+            "B",
+            "B",
+            "A",
+            "neither",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaah",
+          "choices": [
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            null,
+            "neither",
+            "A",
+            "B",
+            "A",
+            "neither",
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "tie",
+            "A"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaai",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "neither",
+            "A",
+            "A",
+            "B",
+            "B",
+            "tie",
+            "B",
+            "A",
+            "A",
+            null,
+            "B",
+            "neither",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaaj",
+          "choices": [
+            "B",
+            "A",
+            null,
+            "B",
+            "B",
+            "A",
+            "tie",
+            "tie",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "neither",
+            "B",
+            "A",
+            "A",
+            null,
+            "A",
+            "A",
+            "B",
+            "B",
+            null,
+            "A",
+            "B",
+            "B",
+            "A",
+            "tie",
+            "tie"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaak",
+          "choices": [
+            null,
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "tie",
+            "B",
+            null,
+            "tie",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaal",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "tie",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "tie",
+            "tie",
+            "A",
+            "B",
+            "A",
+            null
+          ],
+          "guesses": [
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaam",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "B",
+            null,
+            "neither",
+            "A",
+            "tie",
+            "B",
+            "B",
+            "B",
+            "tie",
+            "A",
+            "B",
+            "B",
+            "B",
+            "tie",
+            "A",
+            "B",
+            "A",
+            "B",
+            null,
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaan",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "neither",
+            "B",
+            "A",
+            "tie",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "tie",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaao",
+          "choices": [
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            null,
+            "A",
+            "tie",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            null,
+            "B",
+            "B",
+            "B",
+            "neither",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaap",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "B",
+            "neither",
+            "B",
+            "B",
+            "A",
+            "neither",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaaq",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            null,
+            "A",
+            "A",
+            "A",
+            "tie",
+            "A",
+            "B",
+            "A",
+            "A",
+            "neither",
+            null,
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "neither",
+            "B",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaar",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "tie",
+            "A",
+            "A",
+            "B",
+            "neither",
+            "A",
+            "A",
+            "A"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaas",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            null,
+            null,
+            "B",
+            "A",
+            "A",
+            "A",
+            "tie",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "B"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaat",
+          "choices": [
+            "neither",
+            "B",
+            "tie",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "tie",
+            "tie",
+            "tie",
+            "B",
+            "A",
+            "tie",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "tie",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "neither"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaau",
+          "choices": [
+            "A",
+            "B",
+            "A",
+            "B",
+            "A",
+            "A",
+            null,
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "neither",
+            "neither",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            null,
+            "B",
+            "A",
+            "A",
+            "A",
+            "A",
+            "B",
+            "B"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaav",
+          "choices": [
+            "B",
+            "tie",
+            "B",
+            "B",
+            "B",
+            "A",
+            "A",
+            "neither",
+            "B",
+            "B",
+            "A",
+            null,
+            "B",
+            "neither",
+            "A",
+            "A",
+            "tie",
+            "B",
+            "neither",
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "A",
+            "neither",
+            "B"
+          ],
+          "guesses": [
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaaw",
+          "choices": [
+            "A",
+            "A",
+            "B",
+            "neither",
+            "B",
+            "A",
+            "A",
+            "tie",
+            null,
+            "A",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            "B",
+            "A",
+            "B",
+            null,
+            "B",
+            "A",
+            "A",
+            "A",
+            "tie",
+            null,
+            "tie"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "08dabc",
+          "voter": "aaax",
+          "choices": [
+            "B",
+            "A",
+            "B",
+            "B",
+            "B",
+            "neither",
+            "B",
+            "B",
+            "B",
+            "B",
+            "B",
+            "tie",
+            "A",
+            "B",
+            "A",
+            "neither",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "A",
+            "tie",
+            "B",
+            "neither",
+            "A",
+            "B"
+          ],
+          "guesses": [
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "A",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "08dabc",
+          "voter": "aaay",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "B",
+            "B",
+            "B",
+            null,
+            "B",
+            "B",
+            "B",
+            "tie",
+            "A",
+            "A",
+            "B",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B",
+            "neither",
+            "B",
+            "B",
+            null,
+            "tie",
+            "A",
+            "B",
+            "A",
+            "A",
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "ballots": 25,
+      "votes": {
+        "treatment": 382,
+        "placebo": 241,
+        "tie": 55,
+        "neither": 40,
+        "total": 718
+      },
+      "decisive": 623,
+      "winRate": 0.6131621187800963,
+      "effectPts": 11.31621187800963,
+      "ci": {
+        "low": 0.53156146179402,
+        "high": 0.6908517350157729,
+        "method": "two-way-bootstrap"
+      },
+      "pValue": 0.0000020949107861821244,
+      "eValue": 477347.29640800244,
+      "verdict": "treatment",
+      "items": [
+        {
+          "itemId": "q1",
+          "question": "Question 1?",
+          "treatment": 9,
+          "placebo": 14,
+          "tie": 0,
+          "neither": 1,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q2",
+          "question": "Question 2?",
+          "treatment": 17,
+          "placebo": 6,
+          "tie": 2,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q3",
+          "question": "Question 3?",
+          "treatment": 13,
+          "placebo": 6,
+          "tie": 3,
+          "neither": 2,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q4",
+          "question": "Question 4?",
+          "treatment": 16,
+          "placebo": 5,
+          "tie": 1,
+          "neither": 3,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q5",
+          "question": "Question 5?",
+          "treatment": 8,
+          "placebo": 13,
+          "tie": 0,
+          "neither": 2,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q6",
+          "question": "Question 6?",
+          "treatment": 19,
+          "placebo": 2,
+          "tie": 1,
+          "neither": 3,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q7",
+          "question": "Question 7?",
+          "treatment": 5,
+          "placebo": 14,
+          "tie": 3,
+          "neither": 0,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q8",
+          "question": "Question 8?",
+          "treatment": 9,
+          "placebo": 10,
+          "tie": 3,
+          "neither": 3,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q9",
+          "question": "Question 9?",
+          "treatment": 17,
+          "placebo": 6,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q10",
+          "question": "Question 10?",
+          "treatment": 16,
+          "placebo": 5,
+          "tie": 1,
+          "neither": 1,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q11",
+          "question": "Question 11?",
+          "treatment": 10,
+          "placebo": 10,
+          "tie": 4,
+          "neither": 0,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q12",
+          "question": "Question 12?",
+          "treatment": 4,
+          "placebo": 12,
+          "tie": 5,
+          "neither": 1,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q13",
+          "question": "Question 13?",
+          "treatment": 13,
+          "placebo": 11,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q14",
+          "question": "Question 14?",
+          "treatment": 13,
+          "placebo": 7,
+          "tie": 3,
+          "neither": 2,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q15",
+          "question": "Question 15?",
+          "treatment": 10,
+          "placebo": 10,
+          "tie": 2,
+          "neither": 2,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q16",
+          "question": "Question 16?",
+          "treatment": 8,
+          "placebo": 10,
+          "tie": 2,
+          "neither": 3,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q17",
+          "question": "Question 17?",
+          "treatment": 14,
+          "placebo": 6,
+          "tie": 3,
+          "neither": 2,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q18",
+          "question": "Question 18?",
+          "treatment": 15,
+          "placebo": 5,
+          "tie": 2,
+          "neither": 2,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q19",
+          "question": "Question 19?",
+          "treatment": 12,
+          "placebo": 9,
+          "tie": 0,
+          "neither": 3,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q20",
+          "question": "Question 20?",
+          "treatment": 14,
+          "placebo": 8,
+          "tie": 1,
+          "neither": 1,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q21",
+          "question": "Question 21?",
+          "treatment": 12,
+          "placebo": 9,
+          "tie": 2,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q22",
+          "question": "Question 22?",
+          "treatment": 17,
+          "placebo": 5,
+          "tie": 1,
+          "neither": 1,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q23",
+          "question": "Question 23?",
+          "treatment": 11,
+          "placebo": 9,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q24",
+          "question": "Question 24?",
+          "treatment": 13,
+          "placebo": 8,
+          "tie": 3,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q25",
+          "question": "Question 25?",
+          "treatment": 19,
+          "placebo": 5,
+          "tie": 1,
+          "neither": 0,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q26",
+          "question": "Question 26?",
+          "treatment": 14,
+          "placebo": 7,
+          "tie": 2,
+          "neither": 1,
+          "winner": "treatment",
+          "clear": false
+        },
+        {
+          "itemId": "q27",
+          "question": "Question 27?",
+          "treatment": 11,
+          "placebo": 11,
+          "tie": 0,
+          "neither": 3,
+          "winner": "tie",
+          "clear": false
+        },
+        {
+          "itemId": "q28",
+          "question": "Question 28?",
+          "treatment": 19,
+          "placebo": 3,
+          "tie": 1,
+          "neither": 2,
+          "winner": "treatment",
+          "clear": true
+        },
+        {
+          "itemId": "q29",
+          "question": "Question 29?",
+          "treatment": 9,
+          "placebo": 10,
+          "tie": 4,
+          "neither": 1,
+          "winner": "placebo",
+          "clear": false
+        },
+        {
+          "itemId": "q30",
+          "question": "Question 30?",
+          "treatment": 15,
+          "placebo": 5,
+          "tie": 2,
+          "neither": 1,
+          "winner": "treatment",
+          "clear": false
+        }
+      ],
+      "itemsWon": {
+        "treatment": 20,
+        "placebo": 7,
+        "tie": 3
+      },
+      "prediction": {
+        "predicted": 18,
+        "actual": 20,
+        "of": 30
+      },
+      "costMultiple": 40,
+      "latencyMultiple": null,
+      "neitherRate": 0.055710306406685235,
+      "usable": {
+        "treatment": {
+          "low": 0.6086350974930362,
+          "high": 0.9442896935933147
+        },
+        "placebo": {
+          "low": 0.41225626740947074,
+          "high": 0.9442896935933147
+        }
+      },
+      "costPerUsable": {
+        "treatment": {
+          "low": 0.021179941002949853,
+          "high": 0.0328604118993135
+        },
+        "placebo": {
+          "low": 0.0005294985250737463,
+          "high": 0.001212837837837838
+        }
+      },
+      "blinding": {
+        "named": 36,
+        "correct": 24,
+        "incorrect": 12,
+        "unsure": 0,
+        "index": 0.3333333333333333,
+        "accuracy": 0.6666666666666666,
+        "accuracyCi": {
+          "low": 0.4902974533481086,
+          "high": 0.8144381901740789
+        },
+        "status": "held"
+      },
+      "tells": [],
+      "warnings": [
+        "clustered"
+      ]
+    }
+  }
+]

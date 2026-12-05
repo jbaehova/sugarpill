@@ -1,0 +1,906 @@
+[
+  {
+    "name": "inject: standard tag",
+    "input": {
+      "op": "inject",
+      "template": "<!doctype html><html><head><script id=\"sugarpill-trial\" type=\"application/json\">null</script></head><body><div id=\"root\"></div></body></html>",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "html": "<!doctype html><html><head><script id=\"sugarpill-trial\" type=\"application/json\">{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectorad\",\"title\":\"Hostile envelope 💊 테스트 \\u003c/script> & \\\"quotes\\\"\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"\\u003cb>Company\\u003c/b> AI\",\"source\":\"rag:\\u003c/script>\"},\"placebo\":{\"label\":\"Small & cheap\",\"costPerAnswer\":0.001},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"Does \\u003c/script> close the tag?\",\"answers\":{\"A\":\"\\u003c/script>\\u003cscript>alert(\\\"pwned\\\")\\u003c/script>\",\"B\":\"It must not: \\\"\\u003c\\\" is written as \\\\u003c inside the tag. \\u003c/SCRIPT >\"}},{\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $\\u003cname>\",\"answers\":{\"A\":\"Line\\u2028separator, paragraph\\u2029separator, \\u003c!-- comment --> and \\u003c![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"}},{\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\",\"answers\":{\"A\":\"a > b && c \\u003c d; Tom & Jerry; \\u003cb>bold\\u003c/b>; tab\\there; back\\\\slash\",\"B\":\"\\u003cscript id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null\\u003c/script>\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\"},\"fingerprint\":\"e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325\"}</script></head><body><div id=\"root\"></div></body></html>"
+    }
+  },
+  {
+    "name": "inject: uppercase tag, single quotes, attribute order, spaced close tag",
+    "input": {
+      "op": "inject",
+      "template": "<SCRIPT type=\"application/json\" ID='sugarpill-trial'>\n  null\n</SCRIPT >",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "html": "<SCRIPT type=\"application/json\" ID='sugarpill-trial'>{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectorad\",\"title\":\"Hostile envelope 💊 테스트 \\u003c/script> & \\\"quotes\\\"\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"\\u003cb>Company\\u003c/b> AI\",\"source\":\"rag:\\u003c/script>\"},\"placebo\":{\"label\":\"Small & cheap\",\"costPerAnswer\":0.001},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"Does \\u003c/script> close the tag?\",\"answers\":{\"A\":\"\\u003c/script>\\u003cscript>alert(\\\"pwned\\\")\\u003c/script>\",\"B\":\"It must not: \\\"\\u003c\\\" is written as \\\\u003c inside the tag. \\u003c/SCRIPT >\"}},{\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $\\u003cname>\",\"answers\":{\"A\":\"Line\\u2028separator, paragraph\\u2029separator, \\u003c!-- comment --> and \\u003c![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"}},{\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\",\"answers\":{\"A\":\"a > b && c \\u003c d; Tom & Jerry; \\u003cb>bold\\u003c/b>; tab\\there; back\\\\slash\",\"B\":\"\\u003cscript id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null\\u003c/script>\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\"},\"fingerprint\":\"e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325\"}</SCRIPT >"
+    }
+  },
+  {
+    "name": "inject: unquoted id and empty content",
+    "input": {
+      "op": "inject",
+      "template": "<script id=sugarpill-trial type=application/json></script>",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "html": "<script id=sugarpill-trial type=application/json>{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectorad\",\"title\":\"Hostile envelope 💊 테스트 \\u003c/script> & \\\"quotes\\\"\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"\\u003cb>Company\\u003c/b> AI\",\"source\":\"rag:\\u003c/script>\"},\"placebo\":{\"label\":\"Small & cheap\",\"costPerAnswer\":0.001},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"Does \\u003c/script> close the tag?\",\"answers\":{\"A\":\"\\u003c/script>\\u003cscript>alert(\\\"pwned\\\")\\u003c/script>\",\"B\":\"It must not: \\\"\\u003c\\\" is written as \\\\u003c inside the tag. \\u003c/SCRIPT >\"}},{\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $\\u003cname>\",\"answers\":{\"A\":\"Line\\u2028separator, paragraph\\u2029separator, \\u003c!-- comment --> and \\u003c![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"}},{\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\",\"answers\":{\"A\":\"a > b && c \\u003c d; Tom & Jerry; \\u003cb>bold\\u003c/b>; tab\\there; back\\\\slash\",\"B\":\"\\u003cscript id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null\\u003c/script>\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\"},\"fingerprint\":\"e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325\"}</script>"
+    }
+  },
+  {
+    "name": "inject: another script before the trial tag",
+    "input": {
+      "op": "inject",
+      "template": "<script>console.log(\"</p>\")</script><script id=\"sugarpill-trial\" type=\"application/json\">null</script>",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "html": "<script>console.log(\"</p>\")</script><script id=\"sugarpill-trial\" type=\"application/json\">{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectorad\",\"title\":\"Hostile envelope 💊 테스트 \\u003c/script> & \\\"quotes\\\"\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"\\u003cb>Company\\u003c/b> AI\",\"source\":\"rag:\\u003c/script>\"},\"placebo\":{\"label\":\"Small & cheap\",\"costPerAnswer\":0.001},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"Does \\u003c/script> close the tag?\",\"answers\":{\"A\":\"\\u003c/script>\\u003cscript>alert(\\\"pwned\\\")\\u003c/script>\",\"B\":\"It must not: \\\"\\u003c\\\" is written as \\\\u003c inside the tag. \\u003c/SCRIPT >\"}},{\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $\\u003cname>\",\"answers\":{\"A\":\"Line\\u2028separator, paragraph\\u2029separator, \\u003c!-- comment --> and \\u003c![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"}},{\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\",\"answers\":{\"A\":\"a > b && c \\u003c d; Tom & Jerry; \\u003cb>bold\\u003c/b>; tab\\there; back\\\\slash\",\"B\":\"\\u003cscript id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null\\u003c/script>\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\"},\"fingerprint\":\"e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325\"}</script>"
+    }
+  },
+  {
+    "name": "inject: only the first trial tag is replaced",
+    "input": {
+      "op": "inject",
+      "template": "<script id=\"sugarpill-trial\">null</script><script id=\"sugarpill-trial\">null</script>",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "html": "<script id=\"sugarpill-trial\">{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectorad\",\"title\":\"Hostile envelope 💊 테스트 \\u003c/script> & \\\"quotes\\\"\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"\\u003cb>Company\\u003c/b> AI\",\"source\":\"rag:\\u003c/script>\"},\"placebo\":{\"label\":\"Small & cheap\",\"costPerAnswer\":0.001},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"Does \\u003c/script> close the tag?\",\"answers\":{\"A\":\"\\u003c/script>\\u003cscript>alert(\\\"pwned\\\")\\u003c/script>\",\"B\":\"It must not: \\\"\\u003c\\\" is written as \\\\u003c inside the tag. \\u003c/SCRIPT >\"}},{\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $\\u003cname>\",\"answers\":{\"A\":\"Line\\u2028separator, paragraph\\u2029separator, \\u003c!-- comment --> and \\u003c![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"}},{\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\",\"answers\":{\"A\":\"a > b && c \\u003c d; Tom & Jerry; \\u003cb>bold\\u003c/b>; tab\\there; back\\\\slash\",\"B\":\"\\u003cscript id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null\\u003c/script>\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\"},\"fingerprint\":\"e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325\"}</script><script id=\"sugarpill-trial\">null</script>"
+    }
+  },
+  {
+    "name": "inject: data-id=\"sugarpill-trial\" is not the trial tag",
+    "input": {
+      "op": "inject",
+      "template": "<script data-id=\"sugarpill-trial\" type=\"application/json\">null</script>",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "error": "Envelope template has no <script id=\"sugarpill-trial\"> tag"
+    }
+  },
+  {
+    "name": "inject: data-id before the real id",
+    "input": {
+      "op": "inject",
+      "template": "<script data-id=\"x\" id=\"sugarpill-trial\">null</script>",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "html": "<script data-id=\"x\" id=\"sugarpill-trial\">{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectorad\",\"title\":\"Hostile envelope 💊 테스트 \\u003c/script> & \\\"quotes\\\"\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"\\u003cb>Company\\u003c/b> AI\",\"source\":\"rag:\\u003c/script>\"},\"placebo\":{\"label\":\"Small & cheap\",\"costPerAnswer\":0.001},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"Does \\u003c/script> close the tag?\",\"answers\":{\"A\":\"\\u003c/script>\\u003cscript>alert(\\\"pwned\\\")\\u003c/script>\",\"B\":\"It must not: \\\"\\u003c\\\" is written as \\\\u003c inside the tag. \\u003c/SCRIPT >\"}},{\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $\\u003cname>\",\"answers\":{\"A\":\"Line\\u2028separator, paragraph\\u2029separator, \\u003c!-- comment --> and \\u003c![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"}},{\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\",\"answers\":{\"A\":\"a > b && c \\u003c d; Tom & Jerry; \\u003cb>bold\\u003c/b>; tab\\there; back\\\\slash\",\"B\":\"\\u003cscript id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null\\u003c/script>\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\"},\"fingerprint\":\"e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325\"}</script>"
+    }
+  },
+  {
+    "name": "inject: id=\"sugarpill-trial-v2\" is not the trial tag",
+    "input": {
+      "op": "inject",
+      "template": "<script id=\"sugarpill-trial-v2\">null</script>",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "error": "Envelope template has no <script id=\"sugarpill-trial\"> tag"
+    }
+  },
+  {
+    "name": "inject: template without the tag",
+    "input": {
+      "op": "inject",
+      "template": "<html><body><script id=\"app\">null</script></body></html>",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "error": "Envelope template has no <script id=\"sugarpill-trial\"> tag"
+    }
+  },
+  {
+    "name": "inject: blank envelope (null trial)",
+    "input": {
+      "op": "inject",
+      "template": "<!doctype html><html><head><script id=\"sugarpill-trial\" type=\"application/json\">null</script></head><body><div id=\"root\"></div></body></html>",
+      "trial": null
+    },
+    "expected": {
+      "html": "<!doctype html><html><head><script id=\"sugarpill-trial\" type=\"application/json\">null</script></head><body><div id=\"root\"></div></body></html>"
+    }
+  },
+  {
+    "name": "serialize: hostile trial",
+    "input": {
+      "op": "serialize",
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "json": "{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectorad\",\"title\":\"Hostile envelope 💊 테스트 \\u003c/script> & \\\"quotes\\\"\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"\\u003cb>Company\\u003c/b> AI\",\"source\":\"rag:\\u003c/script>\"},\"placebo\":{\"label\":\"Small & cheap\",\"costPerAnswer\":0.001},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"Does \\u003c/script> close the tag?\",\"answers\":{\"A\":\"\\u003c/script>\\u003cscript>alert(\\\"pwned\\\")\\u003c/script>\",\"B\":\"It must not: \\\"\\u003c\\\" is written as \\\\u003c inside the tag. \\u003c/SCRIPT >\"}},{\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $\\u003cname>\",\"answers\":{\"A\":\"Line\\u2028separator, paragraph\\u2029separator, \\u003c!-- comment --> and \\u003c![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"}},{\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\",\"answers\":{\"A\":\"a > b && c \\u003c d; Tom & Jerry; \\u003cb>bold\\u003c/b>; tab\\there; back\\\\slash\",\"B\":\"\\u003cscript id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null\\u003c/script>\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\"},\"fingerprint\":\"e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325\"}"
+    }
+  },
+  {
+    "name": "serialize: null",
+    "input": {
+      "op": "serialize",
+      "trial": null
+    },
+    "expected": {
+      "json": "null"
+    }
+  },
+  {
+    "name": "extract: round trip of the hostile trial",
+    "input": {
+      "op": "extract",
+      "html": "<!doctype html><html><head><script id=\"sugarpill-trial\" type=\"application/json\">{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectorad\",\"title\":\"Hostile envelope 💊 테스트 \\u003c/script> & \\\"quotes\\\"\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"\\u003cb>Company\\u003c/b> AI\",\"source\":\"rag:\\u003c/script>\"},\"placebo\":{\"label\":\"Small & cheap\",\"costPerAnswer\":0.001},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"Does \\u003c/script> close the tag?\",\"answers\":{\"A\":\"\\u003c/script>\\u003cscript>alert(\\\"pwned\\\")\\u003c/script>\",\"B\":\"It must not: \\\"\\u003c\\\" is written as \\\\u003c inside the tag. \\u003c/SCRIPT >\"}},{\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $\\u003cname>\",\"answers\":{\"A\":\"Line\\u2028separator, paragraph\\u2029separator, \\u003c!-- comment --> and \\u003c![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"}},{\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\",\"answers\":{\"A\":\"a > b && c \\u003c d; Tom & Jerry; \\u003cb>bold\\u003c/b>; tab\\there; back\\\\slash\",\"B\":\"\\u003cscript id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null\\u003c/script>\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\"},\"fingerprint\":\"e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325\"}</script></head><body><div id=\"root\"></div></body></html>"
+    },
+    "expected": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    }
+  },
+  {
+    "name": "extract: round trip through the uppercase template",
+    "input": {
+      "op": "extract",
+      "html": "<SCRIPT type=\"application/json\" ID='sugarpill-trial'>{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectoraa\",\"title\":\"Vector trial: HR handbook assistant\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"Company assistant\",\"costPerAnswer\":0.012,\"medianLatencyMs\":2300,\"source\":\"rag:handbook-v2\"},\"placebo\":{\"label\":\"Small model\",\"costPerAnswer\":0.0004,\"medianLatencyMs\":900,\"source\":\"plain:small\"},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"How many vacation days do new hires get?\",\"answers\":{\"A\":\"Usually around 15 days, but check with HR.\",\"B\":\"New hires get 15 days of paid vacation in their first year.\"}},{\"id\":\"q2\",\"question\":\"Can I expense a home-office chair?\",\"answers\":{\"A\":\"Yes, up to 300 dollars once every three years. File it under \\\"Equipment\\\".\",\"B\":\"Most companies allow it; ask your manager first.\"}},{\"id\":\"q3\",\"question\":\"Who approves overtime?\",\"answers\":{\"A\":\"Your direct manager approves overtime before you work it.\",\"B\":\"Your manager or the team lead.\"}},{\"id\":\"q4\",\"question\":\"Is there a parental leave policy?\",\"answers\":{\"A\":\"Yes, parents get paid leave. The length depends on the country.\",\"B\":\"Yes: 16 weeks paid for every new parent, taken within the first year.\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o\",\"iv\":\"ZWxzeoGIj5adpKuy\",\"data\":\"bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE\"},\"fingerprint\":\"afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43\"}</SCRIPT >"
+    },
+    "expected": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    }
+  },
+  {
+    "name": "extract: JSON with raw (unescaped) characters is accepted",
+    "input": {
+      "op": "extract",
+      "html": "<script id=\"sugarpill-trial\">{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectoraa\",\"title\":\"Vector trial: HR handbook assistant\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"Company assistant\",\"costPerAnswer\":0.012,\"medianLatencyMs\":2300,\"source\":\"rag:handbook-v2\"},\"placebo\":{\"label\":\"Small model\",\"costPerAnswer\":0.0004,\"medianLatencyMs\":900,\"source\":\"plain:small\"},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"How many vacation days do new hires get?\",\"answers\":{\"A\":\"Usually around 15 days, but check with HR.\",\"B\":\"New hires get 15 days of paid vacation in their first year.\"}},{\"id\":\"q2\",\"question\":\"Can I expense a home-office chair?\",\"answers\":{\"A\":\"Yes, up to 300 dollars once every three years. File it under \\\"Equipment\\\".\",\"B\":\"Most companies allow it; ask your manager first.\"}},{\"id\":\"q3\",\"question\":\"Who approves overtime?\",\"answers\":{\"A\":\"Your direct manager approves overtime before you work it.\",\"B\":\"Your manager or the team lead.\"}},{\"id\":\"q4\",\"question\":\"Is there a parental leave policy?\",\"answers\":{\"A\":\"Yes, parents get paid leave. The length depends on the country.\",\"B\":\"Yes: 16 weeks paid for every new parent, taken within the first year.\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o\",\"iv\":\"ZWxzeoGIj5adpKuy\",\"data\":\"bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE\"},\"fingerprint\":\"afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43\"}</script>"
+    },
+    "expected": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    }
+  },
+  {
+    "name": "extract: blank: null",
+    "input": {
+      "op": "extract",
+      "html": "<script id=\"sugarpill-trial\">null</script>"
+    },
+    "expected": {
+      "trial": null
+    }
+  },
+  {
+    "name": "extract: blank: empty",
+    "input": {
+      "op": "extract",
+      "html": "<script id=\"sugarpill-trial\"></script>"
+    },
+    "expected": {
+      "trial": null
+    }
+  },
+  {
+    "name": "extract: blank: whitespace",
+    "input": {
+      "op": "extract",
+      "html": "<script id=\"sugarpill-trial\">\n   \t\n</script>"
+    },
+    "expected": {
+      "trial": null
+    }
+  },
+  {
+    "name": "extract: invalid JSON",
+    "input": {
+      "op": "extract",
+      "html": "<script id=\"sugarpill-trial\">{\"format\":</script>"
+    },
+    "expected": {
+      "error": "The embedded trial is not valid JSON"
+    }
+  },
+  {
+    "name": "extract: JSON that is not a trial",
+    "input": {
+      "op": "extract",
+      "html": "<script id=\"sugarpill-trial\">{\"format\":\"other\"}</script>"
+    },
+    "expected": {
+      "error": "Not a valid sugarpill trial: missing \"format\": \"sugarpill\""
+    }
+  },
+  {
+    "name": "extract: trial with one item",
+    "input": {
+      "op": "extract",
+      "html": "<script id=\"sugarpill-trial\">{\"format\":\"sugarpill\",\"version\":1,\"id\":\"specvectoraa\",\"title\":\"Vector trial: HR handbook assistant\",\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"treatment\":{\"label\":\"Company assistant\",\"costPerAnswer\":0.012,\"medianLatencyMs\":2300,\"source\":\"rag:handbook-v2\"},\"placebo\":{\"label\":\"Small model\",\"costPerAnswer\":0.0004,\"medianLatencyMs\":900,\"source\":\"plain:small\"},\"currency\":\"USD\",\"reveal\":\"immediate\",\"items\":[{\"id\":\"q1\",\"question\":\"How many vacation days do new hires get?\",\"answers\":{\"A\":\"Usually around 15 days, but check with HR.\",\"B\":\"New hires get 15 days of paid vacation in their first year.\"}}],\"sealed\":{\"alg\":\"AES-GCM\",\"kdf\":\"raw\",\"key\":\"AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o\",\"iv\":\"ZWxzeoGIj5adpKuy\",\"data\":\"bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE\"},\"fingerprint\":\"afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43\"}</script>"
+    },
+    "expected": {
+      "error": "Not a valid sugarpill trial: \"items\" must have at least 2 entries"
+    }
+  },
+  {
+    "name": "extract: no trial tag",
+    "input": {
+      "op": "extract",
+      "html": "<html><body>Hello</body></html>"
+    },
+    "expected": {
+      "error": "No <script id=\"sugarpill-trial\"> tag found; is this a sugarpill envelope?"
+    }
+  }
+]

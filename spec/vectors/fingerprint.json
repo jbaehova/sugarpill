@@ -1,0 +1,419 @@
+[
+  {
+    "name": "immediate trial (raw key)",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    },
+    "expected": {
+      "canonical": "{\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"currency\":\"USD\",\"format\":\"sugarpill\",\"id\":\"specvectoraa\",\"items\":[{\"answers\":{\"A\":\"Usually around 15 days, but check with HR.\",\"B\":\"New hires get 15 days of paid vacation in their first year.\"},\"id\":\"q1\",\"question\":\"How many vacation days do new hires get?\"},{\"answers\":{\"A\":\"Yes, up to 300 dollars once every three years. File it under \\\"Equipment\\\".\",\"B\":\"Most companies allow it; ask your manager first.\"},\"id\":\"q2\",\"question\":\"Can I expense a home-office chair?\"},{\"answers\":{\"A\":\"Your direct manager approves overtime before you work it.\",\"B\":\"Your manager or the team lead.\"},\"id\":\"q3\",\"question\":\"Who approves overtime?\"},{\"answers\":{\"A\":\"Yes, parents get paid leave. The length depends on the country.\",\"B\":\"Yes: 16 weeks paid for every new parent, taken within the first year.\"},\"id\":\"q4\",\"question\":\"Is there a parental leave policy?\"}],\"placebo\":{\"costPerAnswer\":0.0004,\"label\":\"Small model\",\"medianLatencyMs\":900,\"source\":\"plain:small\"},\"reveal\":\"immediate\",\"sealed\":{\"alg\":\"AES-GCM\",\"data\":\"bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE\",\"iv\":\"ZWxzeoGIj5adpKuy\",\"kdf\":\"raw\",\"key\":\"AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o\"},\"title\":\"Vector trial: HR handbook assistant\",\"treatment\":{\"costPerAnswer\":0.012,\"label\":\"Company assistant\",\"medianLatencyMs\":2300,\"source\":\"rag:handbook-v2\"},\"version\":1}",
+      "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43",
+      "valid": true
+    }
+  },
+  {
+    "name": "creator trial (PBKDF2, Korean text, prediction)",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorab",
+        "title": "연차 규정 비교 (HR 챗봇)",
+        "createdAt": "2026-02-01T00:00:00.000Z",
+        "treatment": {
+          "label": "사내 AI 비서",
+          "costPerAnswer": 15,
+          "medianLatencyMs": 4100
+        },
+        "placebo": {
+          "label": "소형 모델",
+          "costPerAnswer": 0.5,
+          "medianLatencyMs": 800
+        },
+        "currency": "KRW",
+        "prediction": 3,
+        "reveal": "creator",
+        "items": [
+          {
+            "id": "q1",
+            "question": "입사 첫해 연차는 며칠인가요?",
+            "answers": {
+              "A": "입사 첫해에는 매달 1일씩, 최대 11일이 생깁니다.",
+              "B": "보통 15일입니다."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "반차도 쓸 수 있나요?",
+            "answers": {
+              "A": "네, 가능합니다. 팀장 승인이 필요할 수 있어요.",
+              "B": "네, 오전/오후 반차 모두 가능합니다."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "연차를 이월할 수 있나요?",
+            "answers": {
+              "A": "회사마다 다릅니다.",
+              "B": "최대 5일까지 다음 해 3월까지 이월됩니다."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "병가는 연차에서 빠지나요?",
+            "answers": {
+              "A": "아니요, 병가는 별도로 연 10일까지 유급입니다.",
+              "B": "보통 연차에서 차감됩니다."
+            }
+          },
+          {
+            "id": "q5",
+            "question": "Can I take leave in hours?",
+            "answers": {
+              "A": "Some companies allow hourly leave 🙂",
+              "B": "Yes, in 2-hour blocks."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "PBKDF2",
+          "salt": "ISgvNj1ES1JZYGdudXyDig",
+          "iterations": 200000,
+          "iv": "TVRbYmlwd36FjJOa",
+          "data": "UrHNVmzhm657HE7HQH-Ji5ZHDCug30GjYnWdYDtbHSJOFN7Le1G9w2ahnNGmhhtCWMCs"
+        },
+        "fingerprint": "7694e021ccf8f20cd52a28cc7c57ca8ca4e607478f65b1007a7b701f76792b43"
+      }
+    },
+    "expected": {
+      "canonical": "{\"createdAt\":\"2026-02-01T00:00:00.000Z\",\"currency\":\"KRW\",\"format\":\"sugarpill\",\"id\":\"specvectorab\",\"items\":[{\"answers\":{\"A\":\"입사 첫해에는 매달 1일씩, 최대 11일이 생깁니다.\",\"B\":\"보통 15일입니다.\"},\"id\":\"q1\",\"question\":\"입사 첫해 연차는 며칠인가요?\"},{\"answers\":{\"A\":\"네, 가능합니다. 팀장 승인이 필요할 수 있어요.\",\"B\":\"네, 오전/오후 반차 모두 가능합니다.\"},\"id\":\"q2\",\"question\":\"반차도 쓸 수 있나요?\"},{\"answers\":{\"A\":\"회사마다 다릅니다.\",\"B\":\"최대 5일까지 다음 해 3월까지 이월됩니다.\"},\"id\":\"q3\",\"question\":\"연차를 이월할 수 있나요?\"},{\"answers\":{\"A\":\"아니요, 병가는 별도로 연 10일까지 유급입니다.\",\"B\":\"보통 연차에서 차감됩니다.\"},\"id\":\"q4\",\"question\":\"병가는 연차에서 빠지나요?\"},{\"answers\":{\"A\":\"Some companies allow hourly leave 🙂\",\"B\":\"Yes, in 2-hour blocks.\"},\"id\":\"q5\",\"question\":\"Can I take leave in hours?\"}],\"placebo\":{\"costPerAnswer\":0.5,\"label\":\"소형 모델\",\"medianLatencyMs\":800},\"prediction\":3,\"reveal\":\"creator\",\"sealed\":{\"alg\":\"AES-GCM\",\"data\":\"UrHNVmzhm657HE7HQH-Ji5ZHDCug30GjYnWdYDtbHSJOFN7Le1G9w2ahnNGmhhtCWMCs\",\"iterations\":200000,\"iv\":\"TVRbYmlwd36FjJOa\",\"kdf\":\"PBKDF2\",\"salt\":\"ISgvNj1ES1JZYGdudXyDig\"},\"title\":\"연차 규정 비교 (HR 챗봇)\",\"treatment\":{\"costPerAnswer\":15,\"label\":\"사내 AI 비서\",\"medianLatencyMs\":4100},\"version\":1}",
+      "fingerprint": "7694e021ccf8f20cd52a28cc7c57ca8ca4e607478f65b1007a7b701f76792b43",
+      "valid": true
+    }
+  },
+  {
+    "name": "hostile text",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectorad",
+        "title": "Hostile envelope 💊 테스트 </script> & \"quotes\"",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "<b>Company</b> AI",
+          "source": "rag:</script>"
+        },
+        "placebo": {
+          "label": "Small & cheap",
+          "costPerAnswer": 0.001
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Does </script> close the tag?",
+            "answers": {
+              "A": "</script><script>alert(\"pwned\")</script>",
+              "B": "It must not: \"<\" is written as \\u003c inside the tag. </SCRIPT >"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Replacement patterns: $& $1 $` $' $$ $<name>",
+            "answers": {
+              "A": "Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>",
+              "B": "Keep \"$&\" and \"$1\" literal; also $$, $` and $'."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Ampersands & angle brackets",
+            "answers": {
+              "A": "a > b && c < d; Tom & Jerry; <b>bold</b>; tab\there; back\\slash",
+              "B": "<script id=\"sugarpill-trial\" type=\"application/json\">null</script>"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8",
+          "iv": "CRAXHiUsMzpBSE9W",
+          "data": "YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg"
+        },
+        "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325"
+      }
+    },
+    "expected": {
+      "canonical": "{\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"currency\":\"USD\",\"format\":\"sugarpill\",\"id\":\"specvectorad\",\"items\":[{\"answers\":{\"A\":\"</script><script>alert(\\\"pwned\\\")</script>\",\"B\":\"It must not: \\\"<\\\" is written as \\\\u003c inside the tag. </SCRIPT >\"},\"id\":\"q1\",\"question\":\"Does </script> close the tag?\"},{\"answers\":{\"A\":\"Line\u2028separator, paragraph\u2029separator, <!-- comment --> and <![CDATA[x]]>\",\"B\":\"Keep \\\"$&\\\" and \\\"$1\\\" literal; also $$, $` and $'.\"},\"id\":\"q2\",\"question\":\"Replacement patterns: $& $1 $` $' $$ $<name>\"},{\"answers\":{\"A\":\"a > b && c < d; Tom & Jerry; <b>bold</b>; tab\\there; back\\\\slash\",\"B\":\"<script id=\\\"sugarpill-trial\\\" type=\\\"application/json\\\">null</script>\"},\"id\":\"q3\",\"question\":\"Ampersands & angle brackets\"}],\"placebo\":{\"costPerAnswer\":0.001,\"label\":\"Small & cheap\"},\"reveal\":\"immediate\",\"sealed\":{\"alg\":\"AES-GCM\",\"data\":\"YMw9ytYw6TKNmN6an6Q_fl0xxILl9bzB-BqoLrV8Hvhs7SiFU8Eg4Pivzg\",\"iv\":\"CRAXHiUsMzpBSE9W\",\"kdf\":\"raw\",\"key\":\"lp2kq7K5wMfO1dzj6vH4_wYNFBsiKTA3PkVMU1phaG8\"},\"title\":\"Hostile envelope 💊 테스트 </script> & \\\"quotes\\\"\",\"treatment\":{\"label\":\"<b>Company</b> AI\",\"source\":\"rag:</script>\"},\"version\":1}",
+      "fingerprint": "e800930845da9e745594a011ea16310c96bd35f9d06d95fba3eb4246c93eb325",
+      "valid": true
+    }
+  },
+  {
+    "name": "number formatting (1e-7, 1e21, 0.30000000000000004)",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "spectrialnma",
+        "title": "Numbers\u2028and separators",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Tiny",
+          "costPerAnswer": 1e-7,
+          "medianLatencyMs": 1e+21
+        },
+        "placebo": {
+          "label": "Odd",
+          "costPerAnswer": 0.30000000000000004,
+          "medianLatencyMs": 1250.5
+        },
+        "currency": "EUR",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "Question 1?",
+            "answers": {
+              "A": "Answer one for 1",
+              "B": "Answer two for 1"
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Question 2?",
+            "answers": {
+              "A": "Answer one for 2",
+              "B": "Answer two for 2"
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "Bw4VHCMqMTg_Rk1UW2JpcHd-hYyTmqGor7a9xMvS2eA",
+          "iv": "Fh0kKzI5QEdOVVxj",
+          "data": "8dQoGXEgrqKoD5t-jAbkrH7zrb5v9lXvh6r1mtfrlA4B3NHBRj5D"
+        },
+        "fingerprint": "d6aa278f46fa7fa289a19e34177e04aad41c8241bce10090f6e341a7f6eedcb8"
+      }
+    },
+    "expected": {
+      "canonical": "{\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"currency\":\"EUR\",\"format\":\"sugarpill\",\"id\":\"spectrialnma\",\"items\":[{\"answers\":{\"A\":\"Answer one for 1\",\"B\":\"Answer two for 1\"},\"id\":\"q1\",\"question\":\"Question 1?\"},{\"answers\":{\"A\":\"Answer one for 2\",\"B\":\"Answer two for 2\"},\"id\":\"q2\",\"question\":\"Question 2?\"}],\"placebo\":{\"costPerAnswer\":0.30000000000000004,\"label\":\"Odd\",\"medianLatencyMs\":1250.5},\"reveal\":\"immediate\",\"sealed\":{\"alg\":\"AES-GCM\",\"data\":\"8dQoGXEgrqKoD5t-jAbkrH7zrb5v9lXvh6r1mtfrlA4B3NHBRj5D\",\"iv\":\"Fh0kKzI5QEdOVVxj\",\"kdf\":\"raw\",\"key\":\"Bw4VHCMqMTg_Rk1UW2JpcHd-hYyTmqGor7a9xMvS2eA\"},\"title\":\"Numbers\u2028and separators\",\"treatment\":{\"costPerAnswer\":1e-7,\"label\":\"Tiny\",\"medianLatencyMs\":1e+21},\"version\":1}",
+      "fingerprint": "d6aa278f46fa7fa289a19e34177e04aad41c8241bce10090f6e341a7f6eedcb8",
+      "valid": true
+    }
+  },
+  {
+    "name": "tampered title keeps the old fingerprint",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant!",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "fingerprint": "afc1f062bb4c0f8a36572fb0da2e980bdb98c97fb0a919751d8011d8d3989d43"
+      }
+    },
+    "expected": {
+      "canonical": "{\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"currency\":\"USD\",\"format\":\"sugarpill\",\"id\":\"specvectoraa\",\"items\":[{\"answers\":{\"A\":\"Usually around 15 days, but check with HR.\",\"B\":\"New hires get 15 days of paid vacation in their first year.\"},\"id\":\"q1\",\"question\":\"How many vacation days do new hires get?\"},{\"answers\":{\"A\":\"Yes, up to 300 dollars once every three years. File it under \\\"Equipment\\\".\",\"B\":\"Most companies allow it; ask your manager first.\"},\"id\":\"q2\",\"question\":\"Can I expense a home-office chair?\"},{\"answers\":{\"A\":\"Your direct manager approves overtime before you work it.\",\"B\":\"Your manager or the team lead.\"},\"id\":\"q3\",\"question\":\"Who approves overtime?\"},{\"answers\":{\"A\":\"Yes, parents get paid leave. The length depends on the country.\",\"B\":\"Yes: 16 weeks paid for every new parent, taken within the first year.\"},\"id\":\"q4\",\"question\":\"Is there a parental leave policy?\"}],\"placebo\":{\"costPerAnswer\":0.0004,\"label\":\"Small model\",\"medianLatencyMs\":900,\"source\":\"plain:small\"},\"reveal\":\"immediate\",\"sealed\":{\"alg\":\"AES-GCM\",\"data\":\"bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE\",\"iv\":\"ZWxzeoGIj5adpKuy\",\"kdf\":\"raw\",\"key\":\"AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o\"},\"title\":\"Vector trial: HR handbook assistant!\",\"treatment\":{\"costPerAnswer\":0.012,\"label\":\"Company assistant\",\"medianLatencyMs\":2300,\"source\":\"rag:handbook-v2\"},\"version\":1}",
+      "fingerprint": "c963d635126556d44a6d8c9e3ddb57db3787a96599b30bc88ffdc4838cddb540",
+      "valid": false
+    }
+  },
+  {
+    "name": "unknown members are included",
+    "input": {
+      "trial": {
+        "format": "sugarpill",
+        "version": 1,
+        "id": "specvectoraa",
+        "title": "Vector trial: HR handbook assistant",
+        "createdAt": "2026-01-15T09:30:00.000Z",
+        "treatment": {
+          "label": "Company assistant",
+          "costPerAnswer": 0.012,
+          "medianLatencyMs": 2300,
+          "source": "rag:handbook-v2"
+        },
+        "placebo": {
+          "label": "Small model",
+          "costPerAnswer": 0.0004,
+          "medianLatencyMs": 900,
+          "source": "plain:small"
+        },
+        "currency": "USD",
+        "reveal": "immediate",
+        "items": [
+          {
+            "id": "q1",
+            "question": "How many vacation days do new hires get?",
+            "answers": {
+              "A": "Usually around 15 days, but check with HR.",
+              "B": "New hires get 15 days of paid vacation in their first year."
+            }
+          },
+          {
+            "id": "q2",
+            "question": "Can I expense a home-office chair?",
+            "answers": {
+              "A": "Yes, up to 300 dollars once every three years. File it under \"Equipment\".",
+              "B": "Most companies allow it; ask your manager first."
+            }
+          },
+          {
+            "id": "q3",
+            "question": "Who approves overtime?",
+            "answers": {
+              "A": "Your direct manager approves overtime before you work it.",
+              "B": "Your manager or the team lead."
+            }
+          },
+          {
+            "id": "q4",
+            "question": "Is there a parental leave policy?",
+            "answers": {
+              "A": "Yes, parents get paid leave. The length depends on the country.",
+              "B": "Yes: 16 weeks paid for every new parent, taken within the first year."
+            }
+          }
+        ],
+        "sealed": {
+          "alg": "AES-GCM",
+          "kdf": "raw",
+          "key": "AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o",
+          "iv": "ZWxzeoGIj5adpKuy",
+          "data": "bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE"
+        },
+        "x-note": "unknown members are fingerprinted too",
+        "fingerprint": "6951f64bf72aec9bc9766ad87b34bb5b99e7c83d05b12282fdf62f19bc5cdd17"
+      }
+    },
+    "expected": {
+      "canonical": "{\"createdAt\":\"2026-01-15T09:30:00.000Z\",\"currency\":\"USD\",\"format\":\"sugarpill\",\"id\":\"specvectoraa\",\"items\":[{\"answers\":{\"A\":\"Usually around 15 days, but check with HR.\",\"B\":\"New hires get 15 days of paid vacation in their first year.\"},\"id\":\"q1\",\"question\":\"How many vacation days do new hires get?\"},{\"answers\":{\"A\":\"Yes, up to 300 dollars once every three years. File it under \\\"Equipment\\\".\",\"B\":\"Most companies allow it; ask your manager first.\"},\"id\":\"q2\",\"question\":\"Can I expense a home-office chair?\"},{\"answers\":{\"A\":\"Your direct manager approves overtime before you work it.\",\"B\":\"Your manager or the team lead.\"},\"id\":\"q3\",\"question\":\"Who approves overtime?\"},{\"answers\":{\"A\":\"Yes, parents get paid leave. The length depends on the country.\",\"B\":\"Yes: 16 weeks paid for every new parent, taken within the first year.\"},\"id\":\"q4\",\"question\":\"Is there a parental leave policy?\"}],\"placebo\":{\"costPerAnswer\":0.0004,\"label\":\"Small model\",\"medianLatencyMs\":900,\"source\":\"plain:small\"},\"reveal\":\"immediate\",\"sealed\":{\"alg\":\"AES-GCM\",\"data\":\"bXecOtSVQdSRqQX4u_BddNMS4wofoCtKcTucbNtZtvMNnnzC3syO8x6mqa0fRdE\",\"iv\":\"ZWxzeoGIj5adpKuy\",\"kdf\":\"raw\",\"key\":\"AQgPFh0kKzI5QEdOVVxjanF4f4aNlJuiqbC3vsXM09o\"},\"title\":\"Vector trial: HR handbook assistant\",\"treatment\":{\"costPerAnswer\":0.012,\"label\":\"Company assistant\",\"medianLatencyMs\":2300,\"source\":\"rag:handbook-v2\"},\"version\":1,\"x-note\":\"unknown members are fingerprinted too\"}",
+      "fingerprint": "6951f64bf72aec9bc9766ad87b34bb5b99e7c83d05b12282fdf62f19bc5cdd17",
+      "valid": true
+    }
+  }
+]

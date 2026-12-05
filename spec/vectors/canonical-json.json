@@ -1,0 +1,307 @@
+[
+  {
+    "name": "null",
+    "input": {
+      "value": null
+    },
+    "expected": {
+      "canonical": "null"
+    }
+  },
+  {
+    "name": "true",
+    "input": {
+      "value": true
+    },
+    "expected": {
+      "canonical": "true"
+    }
+  },
+  {
+    "name": "false",
+    "input": {
+      "value": false
+    },
+    "expected": {
+      "canonical": "false"
+    }
+  },
+  {
+    "name": "zero",
+    "input": {
+      "value": 0
+    },
+    "expected": {
+      "canonical": "0"
+    }
+  },
+  {
+    "name": "negative decimal",
+    "input": {
+      "value": -1.5
+    },
+    "expected": {
+      "canonical": "-1.5"
+    }
+  },
+  {
+    "name": "0.1 + 0.2 keeps the shortest round-trip digits",
+    "input": {
+      "value": 0.30000000000000004
+    },
+    "expected": {
+      "canonical": "0.30000000000000004"
+    }
+  },
+  {
+    "name": "1e20 is written in full",
+    "input": {
+      "value": 100000000000000000000
+    },
+    "expected": {
+      "canonical": "100000000000000000000"
+    }
+  },
+  {
+    "name": "1e21 switches to exponent form",
+    "input": {
+      "value": 1e+21
+    },
+    "expected": {
+      "canonical": "1e+21"
+    }
+  },
+  {
+    "name": "small exponent 1e-7",
+    "input": {
+      "value": 1e-7
+    },
+    "expected": {
+      "canonical": "1e-7"
+    }
+  },
+  {
+    "name": "0.000001 stays decimal",
+    "input": {
+      "value": 0.000001
+    },
+    "expected": {
+      "canonical": "0.000001"
+    }
+  },
+  {
+    "name": "1.23e-18",
+    "input": {
+      "value": 1.23e-18
+    },
+    "expected": {
+      "canonical": "1.23e-18"
+    }
+  },
+  {
+    "name": "largest double",
+    "input": {
+      "value": 1.7976931348623157e+308
+    },
+    "expected": {
+      "canonical": "1.7976931348623157e+308"
+    }
+  },
+  {
+    "name": "smallest subnormal",
+    "input": {
+      "value": 5e-324
+    },
+    "expected": {
+      "canonical": "5e-324"
+    }
+  },
+  {
+    "name": "integer above 2^53 as stored",
+    "input": {
+      "value": 9007199254740994
+    },
+    "expected": {
+      "canonical": "9007199254740994"
+    }
+  },
+  {
+    "name": "empty string",
+    "input": {
+      "value": ""
+    },
+    "expected": {
+      "canonical": "\"\""
+    }
+  },
+  {
+    "name": "escapes quote, backslash and control characters",
+    "input": {
+      "value": "a\"b\\c\n\r\t\b\f\u0000\u001f"
+    },
+    "expected": {
+      "canonical": "\"a\\\"b\\\\c\\n\\r\\t\\b\\f\\u0000\\u001f\""
+    }
+  },
+  {
+    "name": "DEL and non-ASCII are not escaped",
+    "input": {
+      "value": "\u007f é 한글 💊"
+    },
+    "expected": {
+      "canonical": "\"\u007f é 한글 💊\""
+    }
+  },
+  {
+    "name": "U+2028 and U+2029 are not escaped",
+    "input": {
+      "value": "x\u2028y\u2029z"
+    },
+    "expected": {
+      "canonical": "\"x\u2028y\u2029z\""
+    }
+  },
+  {
+    "name": "HTML characters are not escaped",
+    "input": {
+      "value": "</script> & <b>"
+    },
+    "expected": {
+      "canonical": "\"</script> & <b>\""
+    }
+  },
+  {
+    "name": "empty array",
+    "input": {
+      "value": []
+    },
+    "expected": {
+      "canonical": "[]"
+    }
+  },
+  {
+    "name": "empty object",
+    "input": {
+      "value": {}
+    },
+    "expected": {
+      "canonical": "{}"
+    }
+  },
+  {
+    "name": "array keeps order and nulls",
+    "input": {
+      "value": [
+        3,
+        null,
+        "b",
+        [
+          1,
+          [
+            2
+          ]
+        ],
+        {
+          "b": 1,
+          "a": 2
+        }
+      ]
+    },
+    "expected": {
+      "canonical": "[3,null,\"b\",[1,[2]],{\"a\":2,\"b\":1}]"
+    }
+  },
+  {
+    "name": "keys sorted by UTF-16 code units, uppercase before lowercase",
+    "input": {
+      "value": {
+        "b": 1,
+        "a": 2,
+        "B": 3,
+        "_": 4,
+        "A": 5,
+        "": 6
+      }
+    },
+    "expected": {
+      "canonical": "{\"\":6,\"A\":5,\"B\":3,\"_\":4,\"a\":2,\"b\":1}"
+    }
+  },
+  {
+    "name": "numeric-looking keys sort as strings",
+    "input": {
+      "value": {
+        "1": "one",
+        "2": "two",
+        "10": "ten",
+        "a": "a"
+      }
+    },
+    "expected": {
+      "canonical": "{\"1\":\"one\",\"10\":\"ten\",\"2\":\"two\",\"a\":\"a\"}"
+    }
+  },
+  {
+    "name": "astral keys sort before U+E000..U+FFFF (UTF-16 order, not code point order)",
+    "input": {
+      "value": {
+        "": "pua",
+        "😀": "emoji",
+        "ｱ": "halfwidth",
+        "z": "z"
+      }
+    },
+    "expected": {
+      "canonical": "{\"z\":\"z\",\"😀\":\"emoji\",\"\":\"pua\",\"ｱ\":\"halfwidth\"}"
+    }
+  },
+  {
+    "name": "non-ASCII keys",
+    "input": {
+      "value": {
+        "한": 1,
+        "é": 2,
+        "e": 3
+      }
+    },
+    "expected": {
+      "canonical": "{\"e\":3,\"é\":2,\"한\":1}"
+    }
+  },
+  {
+    "name": "nested objects are sorted at every level",
+    "input": {
+      "value": {
+        "z": {
+          "y": {
+            "b": [
+              {
+                "d": 1,
+                "c": 2
+              }
+            ],
+            "a": null
+          }
+        },
+        "a": []
+      }
+    },
+    "expected": {
+      "canonical": "{\"a\":[],\"z\":{\"y\":{\"a\":null,\"b\":[{\"c\":2,\"d\":1}]}}}"
+    }
+  },
+  {
+    "name": "null members are kept",
+    "input": {
+      "value": {
+        "a": null,
+        "b": [
+          null
+        ]
+      }
+    },
+    "expected": {
+      "canonical": "{\"a\":null,\"b\":[null]}"
+    }
+  }
+]

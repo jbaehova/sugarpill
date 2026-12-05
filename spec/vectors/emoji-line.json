@@ -1,0 +1,128 @@
+[
+  {
+    "name": "every outcome with a mapping",
+    "input": {
+      "choices": [
+        "A",
+        "A",
+        "tie",
+        "neither",
+        null,
+        "B"
+      ],
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B"
+        ]
+      }
+    },
+    "expected": {
+      "line": "💊🍬⬜⬛▫\ufe0f💊"
+    }
+  },
+  {
+    "name": "all treatment",
+    "input": {
+      "choices": [
+        "A",
+        "B",
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B"
+        ]
+      }
+    },
+    "expected": {
+      "line": "💊💊💊💊💊💊"
+    }
+  },
+  {
+    "name": "all sugar pill",
+    "input": {
+      "choices": [
+        "B",
+        "A",
+        "B",
+        "A",
+        "B",
+        "A"
+      ],
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B"
+        ]
+      }
+    },
+    "expected": {
+      "line": "🍬🍬🍬🍬🍬🍬"
+    }
+  },
+  {
+    "name": "sealed: no mapping",
+    "input": {
+      "choices": [
+        "A",
+        "B",
+        "tie",
+        "neither",
+        null,
+        "A"
+      ]
+    },
+    "expected": {
+      "line": "🔒🔒🔒🔒▫\ufe0f🔒"
+    }
+  },
+  {
+    "name": "all skipped",
+    "input": {
+      "choices": [
+        null,
+        null,
+        null
+      ]
+    },
+    "expected": {
+      "line": "▫\ufe0f▫\ufe0f▫\ufe0f"
+    }
+  },
+  {
+    "name": "empty",
+    "input": {
+      "choices": [],
+      "mapping": {
+        "treatment": [
+          "A",
+          "B",
+          "A",
+          "B",
+          "A",
+          "B"
+        ]
+      }
+    },
+    "expected": {
+      "line": ""
+    }
+  }
+]

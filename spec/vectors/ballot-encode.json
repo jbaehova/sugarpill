@@ -1,0 +1,304 @@
+[
+  {
+    "name": "SP1, every choice",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "abc123",
+        "voter": "wxyz",
+        "choices": [
+          "A",
+          "B",
+          "tie",
+          "neither"
+        ]
+      }
+    },
+    "expected": {
+      "code": "SP1.abc123.wxyz.abtn.38",
+      "body": "SP1.abc123.wxyz.abtn",
+      "fnv1a": 1907832644,
+      "check": "38"
+    }
+  },
+  {
+    "name": "SP1, skipped items",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "3f9a2c",
+        "voter": "k7xq",
+        "choices": [
+          null,
+          "A",
+          null,
+          "B",
+          null,
+          null
+        ]
+      }
+    },
+    "expected": {
+      "code": "SP1.3f9a2c.k7xq.-a-b--.st",
+      "body": "SP1.3f9a2c.k7xq.-a-b--",
+      "fnv1a": 144245837,
+      "check": "st"
+    }
+  },
+  {
+    "name": "SP1, single item",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "000000",
+        "voter": "aaaa",
+        "choices": [
+          "A"
+        ]
+      }
+    },
+    "expected": {
+      "code": "SP1.000000.aaaa.a.rw",
+      "body": "SP1.000000.aaaa.a",
+      "fnv1a": 1745618396,
+      "check": "rw"
+    }
+  },
+  {
+    "name": "SP1, every item skipped",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "ffffff",
+        "voter": "7777",
+        "choices": [
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "expected": {
+      "code": "SP1.ffffff.7777.---.gu",
+      "body": "SP1.ffffff.7777.---",
+      "fnv1a": 2190239310,
+      "check": "gu"
+    }
+  },
+  {
+    "name": "SP1, 40 items",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "0a1b2c",
+        "voter": "m2pa",
+        "choices": [
+          "A",
+          "B",
+          "tie",
+          "neither",
+          null,
+          "A",
+          "B",
+          "tie",
+          "neither",
+          null,
+          "A",
+          "B",
+          "tie",
+          "neither",
+          null,
+          "A",
+          "B",
+          "tie",
+          "neither",
+          null,
+          "A",
+          "B",
+          "tie",
+          "neither",
+          null,
+          "A",
+          "B",
+          "tie",
+          "neither",
+          null,
+          "A",
+          "B",
+          "tie",
+          "neither",
+          null,
+          "A",
+          "B",
+          "tie",
+          "neither",
+          null
+        ]
+      }
+    },
+    "expected": {
+      "code": "SP1.0a1b2c.m2pa.abtn-abtn-abtn-abtn-abtn-abtn-abtn-abtn-.re",
+      "body": "SP1.0a1b2c.m2pa.abtn-abtn-abtn-abtn-abtn-abtn-abtn-abtn-",
+      "fnv1a": 3534097082,
+      "check": "re"
+    }
+  },
+  {
+    "name": "SP2, guesses on three items",
+    "input": {
+      "ballot": {
+        "version": 2,
+        "fp": "abc123",
+        "voter": "wxyz",
+        "choices": [
+          "A",
+          "B",
+          "tie",
+          null
+        ],
+        "guesses": [
+          null,
+          "A",
+          "unsure",
+          null
+        ]
+      }
+    },
+    "expected": {
+      "code": "SP2.abc123.wxyz.abt-.-au-.ww",
+      "body": "SP2.abc123.wxyz.abt-.-au-",
+      "fnv1a": 3708849920,
+      "check": "ww"
+    }
+  },
+  {
+    "name": "SP2, all guesses blank",
+    "input": {
+      "ballot": {
+        "version": 2,
+        "fp": "abc123",
+        "voter": "qqqq",
+        "choices": [
+          "A",
+          "B"
+        ],
+        "guesses": [
+          null,
+          null
+        ]
+      }
+    },
+    "expected": {
+      "code": "SP2.abc123.qqqq.ab.--.bn",
+      "body": "SP2.abc123.qqqq.ab.--",
+      "fnv1a": 1257763235,
+      "check": "bn"
+    }
+  },
+  {
+    "name": "guesses decide the prefix, not the version field",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "abc123",
+        "voter": "wxyz",
+        "choices": [
+          "B",
+          "B"
+        ],
+        "guesses": [
+          "B",
+          "unsure"
+        ]
+      }
+    },
+    "expected": {
+      "code": "SP2.abc123.wxyz.bb.bu.ch",
+      "body": "SP2.abc123.wxyz.bb.bu",
+      "fnv1a": 200538305,
+      "check": "ch"
+    }
+  },
+  {
+    "name": "uppercase fp is rejected",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "ABC123",
+        "voter": "wxyz",
+        "choices": [
+          "A"
+        ]
+      }
+    },
+    "expected": {
+      "error": "Ballot fp must be 6 lowercase hex chars"
+    }
+  },
+  {
+    "name": "short fp is rejected",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "abc12",
+        "voter": "wxyz",
+        "choices": [
+          "A"
+        ]
+      }
+    },
+    "expected": {
+      "error": "Ballot fp must be 6 lowercase hex chars"
+    }
+  },
+  {
+    "name": "voter outside [a-z2-7] is rejected",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "abc123",
+        "voter": "ab1c",
+        "choices": [
+          "A"
+        ]
+      }
+    },
+    "expected": {
+      "error": "Ballot voter must be 4 chars [a-z2-7]"
+    }
+  },
+  {
+    "name": "no choices is rejected",
+    "input": {
+      "ballot": {
+        "version": 1,
+        "fp": "abc123",
+        "voter": "wxyz",
+        "choices": []
+      }
+    },
+    "expected": {
+      "error": "Ballot has no choices"
+    }
+  },
+  {
+    "name": "guesses must match choices",
+    "input": {
+      "ballot": {
+        "version": 2,
+        "fp": "abc123",
+        "voter": "wxyz",
+        "choices": [
+          "A",
+          "B"
+        ],
+        "guesses": [
+          "A"
+        ]
+      }
+    },
+    "expected": {
+      "error": "Ballot guesses must match its choices"
+    }
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "//": "Type-checks the vector generator: npx tsc --noEmit -p scripts",
+  "extends": "../tsconfig.json",
+  "include": ["**/*.ts"]
+}

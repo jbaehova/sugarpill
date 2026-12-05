@@ -1,0 +1,583 @@
+[
+  {
+    "name": "SP1 code alone",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtn.qk",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "SP2 code alone",
+    "input": {
+      "text": "SP2.a1b2c3.k7xq.b-aa.a-u-.n0",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "a1b2c3",
+          "voter": "k7xq",
+          "choices": [
+            "B",
+            null,
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            null,
+            "unsure",
+            null
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "uppercase code is lowercased",
+    "input": {
+      "text": "SP2.A1B2C3.K7XQ.B-AA.A-U-.N0",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 2,
+          "fp": "a1b2c3",
+          "voter": "k7xq",
+          "choices": [
+            "B",
+            null,
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            null,
+            "unsure",
+            null
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "codes inside a chat log",
+    "input": {
+      "text": "[10:41] Mina: done!! SP1.a1b2c3.wxyz.abtn.qk 👍\n[10:42] Joon: 제 투표: SP2.a1b2c3.k7xq.b-aa.a-u-.n0\n[10:43] Ari: here -> SP1.a1b2c3.m2pa.aaaa.bl (sorry for the delay)",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "a1b2c3",
+          "voter": "k7xq",
+          "choices": [
+            "B",
+            null,
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            null,
+            "unsure",
+            null
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "m2pa",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "trailing period after the code",
+    "input": {
+      "text": "My ballot is SP1.a1b2c3.wxyz.abtn.qk.",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "trailing letter means no code",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtn.qkx",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "no left boundary: letters before SP are fine",
+    "input": {
+      "text": "ballot:SP1.a1b2c3.wxyz.abtn.qk and xSP1.a1b2c3.m2pa.aaaa.bl",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "m2pa",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "glued codes: only the last one parses",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtn.qkSP1.a1b2c3.m2pa.aaaa.bl",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "m2pa",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "separators between codes",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtn.qk,SP1.a1b2c3.m2pa.aaaa.bl|SP2.a1b2c3.k7xq.b-aa.a-u-.n0;",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "m2pa",
+          "choices": [
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        },
+        {
+          "version": 2,
+          "fp": "a1b2c3",
+          "voter": "k7xq",
+          "choices": [
+            "B",
+            null,
+            "A",
+            "A"
+          ],
+          "guesses": [
+            "A",
+            null,
+            "unsure",
+            null
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "duplicate voter: last occurrence wins and moves to the end",
+    "input": {
+      "text": "SP1.a1b2c3.m2pa.aaaa.bl\nSP1.a1b2c3.wxyz.abtn.qk\nSP1.a1b2c3.m2pa.bbbb.25",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        },
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "m2pa",
+          "choices": [
+            "B",
+            "B",
+            "B",
+            "B"
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 1
+    }
+  },
+  {
+    "name": "other trial",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtn.qk SP1.ffffff.zzzz.abab.j9",
+      "opts": {
+        "fp": "a1b2c3"
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "raw": "SP1.ffffff.zzzz.abab.j9",
+          "reason": "other-trial"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "opts.fp may be a full uppercase fingerprint",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtn.qk",
+      "opts": {
+        "fp": "A1B2C39999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        }
+      ],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "tampered code fails the checksum",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtb.qk",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.wxyz.abtb.qk",
+          "reason": "checksum"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "checksum is checked before the trial",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtb.qk",
+      "opts": {
+        "fp": "ffffff"
+      }
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.wxyz.abtb.qk",
+          "reason": "checksum"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "trial is checked before the length",
+    "input": {
+      "text": "SP1.ffffff.zzzz.abab.j9",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 3
+      }
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP1.ffffff.zzzz.abab.j9",
+          "reason": "other-trial"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "wrong length",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtn.qk",
+      "opts": {
+        "itemCount": 5
+      }
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.wxyz.abtn.qk",
+          "reason": "length"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "SP2 without guesses is malformed",
+    "input": {
+      "text": "SP2.a1b2c3.wxyz.abtn.q0",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP2.a1b2c3.wxyz.abtn.q0",
+          "reason": "malformed"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "SP1 with guesses is malformed",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.ab.au.x4",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.wxyz.ab.au.x4",
+          "reason": "malformed"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "guesses of a different length are malformed",
+    "input": {
+      "text": "SP2.a1b2c3.wxyz.abtn.au.x4",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [
+        {
+          "raw": "SP2.a1b2c3.wxyz.abtn.au.x4",
+          "reason": "malformed"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "rejected codes are not duplicates",
+    "input": {
+      "text": "SP1.a1b2c3.wxyz.abtn.qk SP1.a1b2c3.wxyz.abtb.qk",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [
+        {
+          "version": 1,
+          "fp": "a1b2c3",
+          "voter": "wxyz",
+          "choices": [
+            "A",
+            "B",
+            "tie",
+            "neither"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "raw": "SP1.a1b2c3.wxyz.abtb.qk",
+          "reason": "checksum"
+        }
+      ],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "non-ASCII look-alikes (Kelvin sign) do not match",
+    "input": {
+      "text": "SP1.a1b2c3.Kxyz.ab.5y",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "non-ASCII look-alikes (long s) do not match",
+    "input": {
+      "text": "SP1.a1b2c3.ſxyz.ab.b2",
+      "opts": {}
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [],
+      "duplicates": 0
+    }
+  },
+  {
+    "name": "empty text",
+    "input": {
+      "text": "",
+      "opts": {
+        "fp": "a1b2c3",
+        "itemCount": 4
+      }
+    },
+    "expected": {
+      "ballots": [],
+      "rejected": [],
+      "duplicates": 0
+    }
+  }
+]

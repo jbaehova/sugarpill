@@ -29,7 +29,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "npm run build && playwright test",
-    "build:types": "tsc6 -p tsconfig.types.json"
+    "build:types": "tsc6 -p tsconfig.types.json",
+    "vectors": "node scripts/gen-vectors.mjs",
+    "vectors:check": "node scripts/gen-vectors.mjs --check"
   },
   "keywords": [
     "ai",

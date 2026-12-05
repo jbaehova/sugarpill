@@ -1,0 +1,917 @@
+[
+  {
+    "name": "no pairs",
+    "input": {
+      "pairs": []
+    },
+    "expected": {
+      "tells": []
+    }
+  },
+  {
+    "name": "similar style",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "Same length answer",
+          "placebo": "Same length answer!"
+        }
+      ]
+    },
+    "expected": {
+      "tells": []
+    }
+  },
+  {
+    "name": "length: treatment longer",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "This answer is clearly a lot longer than the other one.",
+          "placebo": "Short one."
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 55,
+          "placebo": 10
+        }
+      ]
+    }
+  },
+  {
+    "name": "length: placebo longer",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "Short one.",
+          "placebo": "This answer is clearly a lot longer than the other one."
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 10,
+          "placebo": 55
+        }
+      ]
+    }
+  },
+  {
+    "name": "length ratio exactly 1.5 is a tell",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "123456789012345",
+          "placebo": "1234567890"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 15,
+          "placebo": 10
+        }
+      ]
+    }
+  },
+  {
+    "name": "length ratio 1.4 is not",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "12345678901234",
+          "placebo": "1234567890"
+        }
+      ]
+    },
+    "expected": {
+      "tells": []
+    }
+  },
+  {
+    "name": "length uses the median (even count averages the middle two)",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "xxxxxxxxxx",
+          "placebo": "yyyyyyyyyy"
+        },
+        {
+          "treatment": "xxxxxxxxxxxxxxxxxxxx",
+          "placebo": "yyyyyyyyyy"
+        },
+        {
+          "treatment": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "placebo": "yyyyyyyyyyy"
+        },
+        {
+          "treatment": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "placebo": "yyyyyyyyyyyy"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 25,
+          "placebo": 10.5
+        }
+      ]
+    }
+  },
+  {
+    "name": "length trims whitespace first",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "   abcdef   \n",
+          "placebo": "abcd"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 6,
+          "placebo": 4
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty after trimming: no length tell",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "   ",
+          "placebo": "Some answer here"
+        }
+      ]
+    },
+    "expected": {
+      "tells": []
+    }
+  },
+  {
+    "name": "length counts UTF-16 code units (emoji = 2)",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "😀😀😀",
+          "placebo": "abcd"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 6,
+          "placebo": 4
+        }
+      ]
+    }
+  },
+  {
+    "name": "length: Hangul syllables count 1 each",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "가나다라마바사",
+          "placebo": "가나다라"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 7,
+          "placebo": 4
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: dash list",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "Steps:\n- open the form\n- submit it",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: numbered list with )",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "1) open the form",
+          "placebo": "xxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: bold",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "This is **important** text",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: underscore bold",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "This is __important__ text",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: heading",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "## Summary\nAll good",
+          "placebo": "xxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: inline code",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "Run `npm test` first",
+          "placebo": "xxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: table row",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "| a | b |",
+          "placebo": "xxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: near misses do not count",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "-item, *star, #hashtag, ** x\n**, 123. maybe",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": []
+    }
+  },
+  {
+    "name": "formatting: \\s includes NBSP after the dash",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "-\u00a0item",
+          "placebo": "xxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: \\s includes ideographic space in the indent",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "\u3000- item",
+          "placebo": "xxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "formatting: ^ matches after U+2028 (multiline)",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "Intro\u2028- step",
+          "placebo": "xxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "citations: [1]",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "As shown [1].",
+          "placebo": "xxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "citations: Sources:",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "Sources: the handbook",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "citations: section number",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "See section 5.2.1 for details",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "citations: Sec. abbreviation",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "See sec. 3",
+          "placebo": "xxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "citations: § sign",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "Per § 4 of the contract",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "citations: according to the",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "According to the handbook, yes",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "citations: Korean article (제12조)",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "취업규칙 제 12 조에 따라",
+          "placebo": "xxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "citations: Korean source (출처：)",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "출처： 인사팀 공지",
+          "placebo": "xxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "links: https",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "See https://intranet.example/policy",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "links",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "links: www",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "Go to www.example.com",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "links",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "self-reference: as an AI",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "As an AI, I cannot say",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "self-reference",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "self-reference: language model",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "I am a large language model",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "self-reference",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "self-reference: I couldn't find",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "I couldn't find this in the files",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "self-reference",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "self-reference: typographic apostrophe does not match",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "I don’t have access to that",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": []
+    }
+  },
+  {
+    "name": "self-reference: documents provided",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "The documents you provided do not say",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "self-reference",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "self-reference: product name (GPT-4)",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "GPT-4 says so",
+          "placebo": "xxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "self-reference",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "self-reference: product names are case-sensitive",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "chatgpt and gemini said so",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": []
+    }
+  },
+  {
+    "name": "self-reference: Korean (AI 어시스턴트, 제공된 문서)",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "저는 AI 어시스턴트로서 제공된 문서만 봅니다",
+          "placebo": "xxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "self-reference",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "share gap 2/5 - 0/5 = 0.4 is a tell",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See the intranet page",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See the intranet page",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See the intranet page",
+          "placebo": "See the intranet page"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "links",
+          "treatment": 0.4,
+          "placebo": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "share gap 3/5 - 1/5 = 2/5 is a tell (compared in integers, not doubles)",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See https://b.example"
+        },
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See the intranet page",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See the intranet page",
+          "placebo": "See the intranet page"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "links",
+          "treatment": 0.6,
+          "placebo": 0.2
+        }
+      ]
+    }
+  },
+  {
+    "name": "share gap 4/5 - 2/5 is exactly 0.4 in doubles: a tell",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See https://b.example"
+        },
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See https://b.example"
+        },
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See https://a.example",
+          "placebo": "See the intranet page"
+        },
+        {
+          "treatment": "See the intranet page",
+          "placebo": "See the intranet page"
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "links",
+          "treatment": 0.8,
+          "placebo": 0.4
+        }
+      ]
+    }
+  },
+  {
+    "name": "several tells in fixed order",
+    "input": {
+      "pairs": [
+        {
+          "treatment": "**Short answer:** see section 5.1.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail ",
+          "placebo": "It depends on your company policy."
+        },
+        {
+          "treatment": "**Short answer:** see section 5.1.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail ",
+          "placebo": "It depends on your company policy."
+        },
+        {
+          "treatment": "**Short answer:** see section 5.1.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail ",
+          "placebo": "It depends on your company policy."
+        },
+        {
+          "treatment": "**Short answer:** see section 5.1.\n\n- step one\n- step two\n\nAccording to the handbook, more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail more detail ",
+          "placebo": "It depends on your company policy."
+        }
+      ]
+    },
+    "expected": {
+      "tells": [
+        {
+          "code": "length",
+          "treatment": 325,
+          "placebo": 34
+        },
+        {
+          "code": "formatting",
+          "treatment": 1,
+          "placebo": 0
+        },
+        {
+          "code": "citations",
+          "treatment": 1,
+          "placebo": 0
+        }
+      ]
+    }
+  }
+]
