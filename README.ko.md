@@ -146,6 +146,8 @@ npx sugarpill tally trial.html chat-export.txt --code ABCD-EFGH-JKLM --json
 
 ## 개발
 
+빌드에는 Node 22 이상이 필요합니다. 배포된 CLI는 Node 20 이상에서 돌아갑니다.
+
 ```sh
 npm install
 npm run build        # dist/envelope.html, dist/cli.js
