@@ -1,12 +1,19 @@
-# 🍬 sugarpill
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.png">
+    <img src="assets/readme/hero.png" width="520" alt="Two capsules that look the same, printed in halftone dots. Under one: $0.12 per answer. Under the other: $0.0008 per answer.">
+  </picture>
+</p>
 
-**Does your AI beat a sugar pill?**
+<h1 align="center">sugarpill</h1>
 
-sugarpill runs a blind test between the AI you deployed and a cheap plain model, using your own real questions. The people who do the work pick the answer they would actually use without knowing which system wrote it. Then the labels come off, and you see what one usable answer from each system costs.
+<p align="center">
+  <em>Every new drug has to beat a placebo. Your AI never had to.</em>
+</p>
 
-**[Try the demo](https://jbaehova.github.io/sugarpill/)**: vote in a made-up company's trial, check the blind, reveal, and count sample ballots, all in your browser.
+sugarpill is a placebo-controlled trial for the AI your company deployed. For each real question from work you collect two answers: one from that AI, one from a cheap plain model. The cheap one is the sugar pill. The people who do the work pick the answer they would use, without knowing which is which. It all happens in one HTML file you send around in chat.
 
-[한국어](README.ko.md)
+**[Open a blank envelope](https://jbaehova.github.io/sugarpill/sugarpill-envelope.html#create)** to try it on your own questions. It runs in your browser and nothing is uploaded.
 
 ## Why
 
@@ -21,6 +28,8 @@ sugarpill runs that comparison.
 3. **Guess.** Then, on 3 of the questions, voters guess which answer came from your AI. This checks that the test was really blind.
 4. **Lock and reveal.** Voters lock in their ballot before they see which answer was which, so nobody can change a vote after the reveal.
 5. **Count.** You get a verdict with a 95% range, the share of usable answers and the cost per usable answer for each system, whether the blind held, and how your own prediction held up.
+
+<p align="center"><img src="assets/readme/facts.png" width="620" alt="Trial Facts. Uses: finds out whether the AI you deployed beats a cheap plain model on your own real questions. Directions: collect 10 to 30 real questions and two answers to each, seal them into one HTML file, send it to the people who do the work, and count what comes back. Active ingredients: blind side-by-side vote, a check that the blind held, a 95% range that stays valid however often you count, cost per usable answer. Inactive ingredients: no server, no account, no install, nothing uploaded. Warnings: preference is not correctness; ten questions tell you about those ten. Side effects: may include budget reviews."></p>
 
 ## The envelope
 
@@ -62,6 +71,9 @@ This asks every question to both arms, shuffles and seals the answers, and write
 
 Before writing the envelope, `seal` compares the style of the two arms' answers. If voters could tell them apart by length, formatting, citations, links, or the system talking about itself, it prints a "Blinding risks" block. The seal still goes ahead. Give the placebo a matching style with `--placebo-system`, or trim the answers, and seal again.
 
+<details>
+<summary>Arms: where the answers come from, with more examples</summary>
+
 An arm is any source of answers:
 
 | Arm | How it gets an answer |
@@ -82,6 +94,8 @@ npx sugarpill seal --questions q.txt \
 # Results stay sealed until you share the reveal code
 npx sugarpill seal --questions q.txt --treatment file:ours.txt --placebo file:plain.txt --reveal creator
 ```
+
+</details>
 
 Count the ballots from any text that contains them:
 
@@ -108,6 +122,9 @@ npx sugarpill seal --questions q.txt --treatment "cmd:python my_agent.py" --plac
 npx sugarpill judge ci-trial.html --judge openai:<judge-model> --require treatment
 ```
 
+<details>
+<summary>How the judge works, its gates and exit codes</summary>
+
 - **Both orders.** The judge reads each question twice, with the answers swapped, and never sees which system wrote which. A pick counts only when it survives the swap. This removes the judge's habit of favouring one position. The report shows how many picks were consistent.
 - **Counted like a voter.** Each run of the judge becomes one ballot (`--runs <n>` for more), counted with the same rules as people's ballots. `--out` saves the judge's ballot lines.
 - **Agreement with people.** With `--humans`, the report adds how often the judge matches the people's majority on each question, and Cohen's kappa. The judge is trusted when it matches on at least 80% of at least 10 questions and its kappa is at least 0.6.
@@ -123,7 +140,16 @@ npx sugarpill judge ci-trial.html --judge openai:<judge-model> --require treatme
 
 One judge run gives at most one vote per question, and the 95% range has to hold up however often you check. With 20 questions and a decisive pick on each, the judge needs 17 of them for your AI to pass `--require treatment`. Use 30 or more questions for that gate, or use `--require not-placebo` as a regression guard. Run `npx sugarpill judge --help` for every option. [docs/method.md](docs/method.md#model-judge) has the prompt and the agreement rules.
 
+</details>
+
 ## Reading the result
+
+<p align="center">
+  <a href="https://jbaehova.github.io/sugarpill/"><img src="assets/readme/result.png" width="760" alt="An example verdict: Can't tell them apart. The company AI costs 150× more per answer, and the people who do the work did not reliably prefer it. The blinding check held."></a>
+</p>
+
+<details>
+<summary>Example report</summary>
 
 Example `sugarpill tally` output for the made-up trial in [`examples/`](examples/), with 8 voters (abridged):
 
@@ -152,6 +178,8 @@ Example `sugarpill tally` output for the made-up trial in [`examples/`](examples
 ```
 
 The full report also lists the style tells, a row per question, and notes.
+
+</details>
 
 ### The verdict
 
@@ -187,7 +215,7 @@ A blind test only means something if voters can't tell which answer is which. su
 - **Grounded systems need a fair placebo.** An assistant built on company documents will beat a model that has never seen them on questions about those documents. That result is real but rarely interesting. To test the pipeline itself, give the cheap model the same documents. sugarpill does not build that placebo for you yet.
 - **Valid at any time means wider.** Because the 95% range holds however often you count, it is wider than a fixed-sample interval. A modest preference needs a few hundred decisive votes to show. A large one shows within a few dozen.
 - **The blinding check relies on what voters say.** Guesses are self-reported, and only 3 per voter. "Held" means there is no evidence that voters could tell, not proof that they couldn't.
-- **Style tells are heuristics.** The check uses simple patterns, mostly for English with a few Korean ones. It misses tells it doesn't know, such as tone, and it can flag harmless differences.
+- **Style tells are heuristics.** The check uses simple patterns, for English. It misses tells it doesn't know, such as tone, and it can flag harmless differences.
 - **Immediate reveal is obfuscation, not secrecy.** In the default mode the answer key ships inside the file, so a determined voter can find it. Use `--reveal creator` when that matters.
 - **There is no voter authentication.** Duplicate ballots are dropped, but someone could fabricate ballots. sugarpill is meant for teams that trust each other.
 - **A judge is only as good as its calibration.** Agreement is measured on one set of questions with one group of people. Calibrate again when the questions or the systems change a lot.
@@ -211,8 +239,8 @@ A blind test only means something if voters can't tell which answer is which. su
 - [docs/method.md](docs/method.md): what is counted, the statistics, the blinding check, the model judge, and how to run a fair trial
 - [docs/format.md](docs/format.md): the trial format, sealing, fingerprints, and the ballot code
 - [spec/README.md](spec/README.md): test vectors for other implementations
-- [examples/](examples/): a sample trial (English, and Korean in examples/ko/) and a keyless command arm
-- [Demo site](https://jbaehova.github.io/sugarpill/): built from this repository by `npm run site` and deployed to GitHub Pages on every push to main
+- [examples/](examples/): a sample trial and a keyless command arm
+- [Website](https://jbaehova.github.io/sugarpill/): the landing page and a blank envelope, built from this repository by `npm run site` and deployed to GitHub Pages on every push to main
 
 ## Development
 
@@ -223,6 +251,7 @@ npm install
 npm run build        # dist/envelope.html, dist/cli.js and the library
 npm test
 npm run e2e          # builds, then runs the Playwright browser tests
+npm run readme:shots  # redraws the picture at the top of this README
 npm run dev          # envelope dev server; open it with ?demo for a sample trial
 ```
 

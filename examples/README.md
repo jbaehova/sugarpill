@@ -10,7 +10,6 @@ A small, made-up trial you can seal and vote on without any API keys.
 | `fake-agent.mjs` | A tiny command-line "agent" that reads a question on stdin and prints an answer |
 
 Answer files are aligned with `questions.txt` and separated by lines containing only `---`.
-[`ko/`](ko/) has the same trial in Korean (amounts in KRW). The [demo site](https://jbaehova.github.io/sugarpill/) seals both and lets you vote and count in the browser.
 Acme Assistant is better on some questions, worse on others, and about the same on a few, so the result is not a foregone conclusion.
 Its answers also use lists and bold text and the plain model's don't, which lets you see the blinding check at work.
 
