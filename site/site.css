@@ -1,14 +1,139 @@
 /*
- * Cloudscape provides all visual styling. Only what it has no component for lives here.
+ * The landing page: a picture and a few paragraphs, set like a column in a newspaper.
+ * It is plain HTML with no script. The fonts are bundled, so the page asks nothing of other sites.
  */
+@import '@fontsource-variable/newsreader/index.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
 
-/* The sample chat log is long: scroll it inside its box instead of stretching the page. */
-.chat-log {
-  max-height: 320px;
-  overflow: auto;
+:root {
+  --ink: #1b1b1a;
+  --soft: #77756f;
+  --line: #d9d6cf;
 }
-.chat-log pre,
-.command pre {
-  white-space: pre-wrap;
+* {
+  box-sizing: border-box;
+}
+html {
+  background: #fff;
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 28px;
+  font-family: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  line-height: 1.42;
+  font-optical-sizing: auto;
+}
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-color: var(--ink);
+}
+
+header,
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  font-family: 'IBM Plex Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 20px;
+}
+header {
+  justify-content: space-between;
+  padding: 28px 0 0;
+}
+header a {
+  text-decoration: none;
+}
+header a:hover {
+  text-decoration: underline;
+}
+footer {
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 72px 0 32px;
+  color: var(--soft);
+}
+
+main {
+  padding-top: 56px;
+}
+.picture {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+  margin: 0 auto 40px;
+}
+h1 {
+  margin: 0 0 1.2em;
+  font-size: inherit;
+  line-height: inherit;
+  font-weight: 600;
+}
+p {
+  margin: 0 0 1.2em;
+}
+
+/* A ballot as it looks in the chat: one line of emoji, one line of code */
+.ballot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ballot .emoji {
+  font-size: 24px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.ballot code {
+  color: var(--soft);
+  font-family: 'IBM Plex Mono', Menlo, Consolas, monospace;
+  font-size: 14px;
   overflow-wrap: anywhere;
+}
+
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-top: 1.8em;
+}
+.go a:first-child {
+  font-weight: 600;
+  text-decoration-color: var(--ink);
+}
+.go a::after {
+  content: ' \2192';
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 0 20px;
+    font-size: 19px;
+  }
+  main {
+    padding-top: 36px;
+  }
+  .picture {
+    margin-bottom: 28px;
+  }
+  .ballot .emoji {
+    font-size: 19px;
+    letter-spacing: 0.06em;
+  }
+  footer {
+    padding-top: 48px;
+  }
 }

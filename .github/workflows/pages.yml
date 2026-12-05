@@ -1,8 +1,7 @@
 name: pages
 
-# Rebuild the demo site from this repository and deploy it to GitHub Pages on every push to main.
-# npm run site seals the made-up Acme trials in examples/ with the CLI and makes the sample
-# ballots with the core library, so the site always matches the code.
+# Rebuild the website from this repository and deploy it to GitHub Pages on every push to main.
+# npm run site bundles the landing page and puts the blank envelope next to it.
 on:
   push:
     branches: [main]

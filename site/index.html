@@ -3,17 +3,61 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>sugarpill · Does your AI beat a sugar pill?</title>
+    <meta name="color-scheme" content="light" />
+    <title>sugarpill</title>
     <meta
       name="description"
-      content="Try sugarpill end to end: blind-vote a made-up company AI against a cheap plain model, check the blind, reveal, and count the votes. Everything runs in your browser."
+      content="Every new drug has to beat a placebo. Your AI never had to. sugarpill is a blind test in one HTML file: your company AI against a cheap plain model, on your own real questions."
     />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%AC%3C/text%3E%3C/svg%3E" />
-    <script type="module" src="./main.tsx"></script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 104'%3E%3Cg transform='rotate(-14 52 52)'%3E%3Ccircle cx='52' cy='52' r='46' fill='%23fff' stroke='%230f141a' stroke-width='8'/%3E%3Cpath d='M6 52h92' stroke='%230f141a' stroke-width='8'/%3E%3C/g%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./site.css" />
   </head>
   <body>
-    <div id="app"></div>
-    <noscript>This page needs JavaScript. The demo files still work: acme-trial.en.html, acme-trial.ko.html, sugarpill-envelope.html.</noscript>
+    <header>
+      <a href="./">sugarpill</a>
+      <a href="https://github.com/jbaehova/sugarpill">GitHub</a>
+    </header>
+
+    <main>
+      <img
+        class="picture"
+        src="../assets/readme/hero.png"
+        width="800"
+        height="370"
+        alt="Two capsules that look the same, printed in halftone dots. Under one: $0.12 per answer. Under the other: $0.0008 per answer."
+      />
+
+      <h1>Every new drug has to beat a placebo. Your AI never had to.</h1>
+
+      <p>
+        sugarpill is a blind test for the AI your company deployed. You take real questions from work and get two
+        answers to each: one from your AI, one from a cheap plain model. The cheap one is the sugar pill.
+      </p>
+
+      <p>
+        Your colleagues see both answers with the labels off and pick the one they would actually use. The whole test
+        is one HTML file that you send around in chat. Each of them sends back two lines:
+      </p>
+
+      <p class="ballot" data-testid="ballot">
+        <span class="emoji">💊💊💊⬜💊🍬💊🍬⬛⬛</span>
+        <code>SP2.681b81.minj.bbbtbaaann.--ab-----u.wo</code>
+      </p>
+
+      <p>
+        Then the labels come off. You see which one people picked, and what a usable answer costs from each. There is
+        no server, no account and no install, and nothing is uploaded.
+      </p>
+
+      <p class="go">
+        <a href="./sugarpill-envelope.html#create" data-testid="open-blank">Open a blank envelope</a>
+        <a href="https://github.com/jbaehova/sugarpill#readme">Read the README</a>
+      </p>
+    </main>
+
+    <footer>
+      <span>Preference is not correctness. Ten questions tell you about those ten.</span>
+      <span>Side effects may include budget reviews.</span>
+    </footer>
   </body>
 </html>
