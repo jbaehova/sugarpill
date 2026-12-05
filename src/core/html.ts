@@ -4,7 +4,9 @@ import type { Trial } from './types';
 /** id of the <script type="application/json"> tag that carries the trial inside an envelope. */
 export const TRIAL_SCRIPT_ID = 'sugarpill-trial';
 
-const TRIAL_TAG_RE = /(<script\b[^>]*\bid\s*=\s*["']?sugarpill-trial["']?[^>]*>)([\s\S]*?)(<\/script\s*>)/i;
+/** The script tag whose id attribute is exactly "sugarpill-trial" (not data-id, not sugarpill-trial-v2). */
+const TRIAL_TAG_RE =
+  /(<script\b[^>]*\sid\s*=\s*(?:"sugarpill-trial"|'sugarpill-trial'|sugarpill-trial(?=[\s>]))[^>]*>)([\s\S]*?)(<\/script\s*>)/i;
 
 /**
  * Replace the content of <script id="sugarpill-trial" type="application/json">…</script>

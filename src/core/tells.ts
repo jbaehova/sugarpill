@@ -46,8 +46,8 @@ const FEATURES: { code: FeatureCode; patterns: RegExp[] }[] = [
 
 /** Median-length ratio at or above which length is a tell. */
 const LENGTH_RATIO = 1.5;
-/** Difference in feature share at or above which a feature is a tell. */
-const SHARE_GAP = 0.4;
+/** Difference in feature share at or above which a feature is a tell: 2/5 = 0.4, compared in integers. */
+const SHARE_GAP = { num: 2, den: 5 };
 
 /**
  * Compare the style of the two arms' answers and return the differences that could
@@ -68,9 +68,12 @@ export function detectTells(pairs: { treatment: string; placebo: string }[]): Te
 
   for (const { code, patterns } of FEATURES) {
     const has = (text: string) => patterns.some((re) => re.test(text));
-    const t = pairs.filter((p) => has(p.treatment)).length / pairs.length;
-    const p = pairs.filter((pair) => has(pair.placebo)).length / pairs.length;
-    if (Math.abs(t - p) >= SHARE_GAP) tells.push({ code, treatment: t, placebo: p });
+    const tCount = pairs.filter((p) => has(p.treatment)).length;
+    const pCount = pairs.filter((p) => has(p.placebo)).length;
+    // |t/n - p/n| >= 2/5  <=>  5·|t - p| >= 2·n, exact in integers (no 0.39999999999999997).
+    if (Math.abs(tCount - pCount) * SHARE_GAP.den >= pairs.length * SHARE_GAP.num) {
+      tells.push({ code, treatment: tCount / pairs.length, placebo: pCount / pairs.length });
+    }
   }
   return tells;
 }

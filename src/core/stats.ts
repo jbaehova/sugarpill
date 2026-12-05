@@ -161,9 +161,11 @@ function usableRanges(votes: TrialResult['votes']): TrialResult['usable'] {
 function costPerUsableOf(trial: Trial, usable: TrialResult['usable']): TrialResult['costPerUsable'] {
   const tc = trial.treatment.costPerAnswer;
   const pc = trial.placebo.costPerAnswer;
-  if (!usable || tc === undefined || pc === undefined) return null;
+  // Both arms share the same upper bound (everything but "neither usable"), so when it is 0
+  // no answer was usable at all and there is no cost per usable answer to report.
+  if (!usable || tc === undefined || pc === undefined || usable.treatment.high === 0) return null;
   const arm = (cost: number, u: UsableRange) => ({
-    low: u.high > 0 ? cost / u.high : Infinity,
+    low: cost / u.high,
     high: u.low > 0 ? cost / u.low : null,
   });
   return { treatment: arm(tc, usable.treatment), placebo: arm(pc, usable.placebo) };

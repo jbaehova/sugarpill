@@ -263,7 +263,8 @@ export interface TrialResult {
   usable: { treatment: UsableRange; placebo: UsableRange } | null;
   /**
    * Cost of one usable answer per arm (costPerAnswer / usable share), as a range.
-   * low uses usable.high, high uses usable.low. null when costs are missing or no votes.
+   * low uses usable.high, high uses usable.low (null when no answer is known usable).
+   * null when costs are missing, there are no votes, or every vote was "neither usable".
    */
   costPerUsable: {
     treatment: { low: number; high: number | null };
