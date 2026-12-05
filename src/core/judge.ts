@@ -1,0 +1,176 @@
+import type { Ballot, Choice, Mapping, Outcome, Trial } from './types';
+import { outcomeOf } from './stats';
+
+/**
+ * Model judges ("LLM-as-a-judge") vote like a human voter, but they have known biases
+ * (position, length). sugarpill reads every item twice, with the answers in both orders,
+ * keeps only position-consistent picks, and measures how well the judge agrees with
+ * humans on the same trial before anyone relies on it in CI.
+ */
+
+/** Minimum judged items with a clear human majority before agreement is trusted. */
+export const AGREEMENT_MIN_ITEMS = 10;
+/** Item-level agreement rate needed to trust a judge. */
+export const TRUST_RATE = 0.8;
+/** Cohen's kappa needed to trust a judge. */
+export const TRUST_KAPPA = 0.6;
+
+export type JudgeReply = 'first' | 'second' | 'both' | 'neither';
+
+/**
+ * The prompt sent to a judge model for one reading of one item. The judge never sees
+ * arm labels. Ask twice per item: (answers.A, answers.B) and (answers.B, answers.A).
+ */
+export function judgePrompt(question: string, first: string, second: string): string {
+  return [
+    'You are judging two answers to a question asked at work, without knowing which system wrote which.',
+    'Decide which answer a knowledgeable colleague would actually use.',
+    'An answer is usable if it is correct, relevant and safe to act on. Prefer substance over style and length.',
+    '',
+    '<question>',
+    question,
+    '</question>',
+    '',
+    '<answer_1>',
+    first,
+    '</answer_1>',
+    '',
+    '<answer_2>',
+    second,
+    '</answer_2>',
+    '',
+    'Reply with exactly one word on the last line:',
+    '1 = use answer 1, 2 = use answer 2, BOTH = both are fine, NEITHER = neither is usable.',
+  ].join('\n');
+}
+
+/** Read the judge's verdict from its reply: the last standalone 1 / 2 / BOTH / NEITHER wins. null if absent. */
+export function parseJudgeReply(text: string): JudgeReply | null {
+  const tokens = text.toUpperCase().match(/\b(1|2|BOTH|NEITHER)\b/g);
+  const last = tokens?.at(-1);
+  if (last === '1') return 'first';
+  if (last === '2') return 'second';
+  if (last === 'BOTH') return 'both';
+  if (last === 'NEITHER') return 'neither';
+  return null;
+}
+
+/** Translate a reply into a canonical Choice, given which side was shown first. */
+export function replyToChoice(reply: JudgeReply | null, firstSide: 'A' | 'B'): Choice | null {
+  if (reply === null) return null;
+  if (reply === 'both') return 'tie';
+  if (reply === 'neither') return 'neither';
+  const second = firstSide === 'A' ? 'B' : 'A';
+  return reply === 'first' ? firstSide : second;
+}
+
+/**
+ * Combine the judge's two readings of each item (canonical A/B choices from the A-first
+ * and the B-first reading). Agreeing readings become the pick; disagreeing ones (position
+ * bias) or failed readings become null (skipped).
+ */
+export function combineJudgeReadings(
+  aFirst: (Choice | null)[],
+  bFirst: (Choice | null)[],
+): { choices: (Choice | null)[]; consistent: number; inconsistent: number; failed: number } {
+  let consistent = 0;
+  let inconsistent = 0;
+  let failed = 0;
+  const choices = aFirst.map((a, i) => {
+    const b = bFirst[i] ?? null;
+    if (a === null || b === null) {
+      failed++;
+      return null;
+    }
+    if (a === b) {
+      consistent++;
+      return a;
+    }
+    inconsistent++;
+    return null;
+  });
+  return { choices, consistent, inconsistent, failed };
+}
+
+type Category = 'treatment' | 'placebo' | 'neutral';
+const CATEGORIES: Category[] = ['treatment', 'placebo', 'neutral'];
+const categoryOf = (o: Outcome): Category => (o === 'treatment' || o === 'placebo' ? o : 'neutral');
+
+export interface AgreementResult {
+  /** Items with a clear human majority and a judge pick. */
+  items: number;
+  /** Of those, items where the judge's pick matches the human majority. */
+  agree: number;
+  /** agree / items. null when items === 0. */
+  rate: number | null;
+  /** Cohen's kappa over treatment / placebo / neutral (both fine or neither). null when undefined. */
+  kappa: number | null;
+  /** Share of individual human votes on judged items that match the judge. null when there are none. */
+  voteRate: number | null;
+  /**
+   * trust:   >= AGREEMENT_MIN_ITEMS items, rate >= TRUST_RATE and kappa >= TRUST_KAPPA.
+   * weak:    enough items but below either bar.
+   * too-few: fewer than AGREEMENT_MIN_ITEMS items.
+   */
+  status: 'trust' | 'weak' | 'too-few';
+}
+
+/**
+ * How well a judge agrees with humans on the same trial. Per item, the human side is the
+ * majority category among human votes (items with a tied majority are skipped) and the
+ * judge side is the majority among judge ballots (several runs allowed).
+ */
+export function judgeAgreement(trial: Trial, mapping: Mapping, humans: Ballot[], judge: Ballot[]): AgreementResult {
+  const n = trial.items.length;
+  const tallyItem = (ballots: Ballot[], i: number) => {
+    const counts: Record<Category, number> = { treatment: 0, placebo: 0, neutral: 0 };
+    for (const b of ballots) {
+      if (b.choices.length !== n) continue;
+      const c = b.choices[i];
+      if (c === null || c === undefined) continue;
+      counts[categoryOf(outcomeOf(c, mapping.treatment[i]!))]++;
+    }
+    return counts;
+  };
+  const majority = (counts: Record<Category, number>): Category | null => {
+    const max = Math.max(...CATEGORIES.map((c) => counts[c]));
+    if (max === 0) return null;
+    const top = CATEGORIES.filter((c) => counts[c] === max);
+    return top.length === 1 ? top[0]! : null;
+  };
+
+  const pairs: { human: Category; judge: Category; humanCounts: Record<Category, number> }[] = [];
+  for (let i = 0; i < n; i++) {
+    const humanCounts = tallyItem(humans, i);
+    const h = majority(humanCounts);
+    const j = majority(tallyItem(judge, i));
+    if (h && j) pairs.push({ human: h, judge: j, humanCounts });
+  }
+
+  const items = pairs.length;
+  const agree = pairs.filter((p) => p.human === p.judge).length;
+  let kappa: number | null = null;
+  if (items > 0) {
+    const po = agree / items;
+    const pe = CATEGORIES.reduce(
+      (sum, c) =>
+        sum + (pairs.filter((p) => p.human === c).length / items) * (pairs.filter((p) => p.judge === c).length / items),
+      0,
+    );
+    kappa = pe < 1 ? (po - pe) / (1 - pe) : null;
+  }
+  let votes = 0;
+  let matching = 0;
+  for (const p of pairs) {
+    for (const c of CATEGORIES) votes += p.humanCounts[c];
+    matching += p.humanCounts[p.judge];
+  }
+  const rate = items > 0 ? agree / items : null;
+  const status: AgreementResult['status'] =
+    items < AGREEMENT_MIN_ITEMS
+      ? 'too-few'
+      : rate !== null && kappa !== null && rate >= TRUST_RATE && kappa >= TRUST_KAPPA
+        ? 'trust'
+        : 'weak';
+  return { items, agree, rate, kappa, voteRate: votes > 0 ? matching / votes : null, status };
+}
