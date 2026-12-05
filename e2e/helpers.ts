@@ -139,7 +139,12 @@ export async function voteThrough(
     );
   }
   await expect(page.getByTestId('screen-done')).toBeVisible();
-  return (await page.getByTestId('ballot-text').innerText()).trim();
+  // Immediate-reveal trials ask the voter to lock the ballot before revealing.
+  const lock = page.getByTestId('lock-reveal');
+  const text = page.getByTestId('ballot-text');
+  await expect(lock.or(text)).toBeVisible();
+  if (await lock.isVisible()) await lock.click();
+  return (await text.innerText()).trim();
 }
 
 const words = (s: string) => new Set(s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);

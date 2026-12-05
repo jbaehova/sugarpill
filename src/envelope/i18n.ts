@@ -61,6 +61,9 @@ const en = {
   pickNeither: 'neither usable',
   pickSkipped: 'skipped',
   editBallot: 'Change my answers',
+  lockTitle: 'All done. Lock in your answers?',
+  lockBody: 'Next you will see which answer came from which AI. After that your answers can no longer change, so check them now if you want to.',
+  lockButton: 'Lock in and reveal',
 
   // Tally
   tallyTitle: 'Count votes',
@@ -214,6 +217,9 @@ const ko: Dict = {
   pickNeither: '둘 다 못 씀',
   pickSkipped: '건너뜀',
   editBallot: '답 고치기',
+  lockTitle: '다 골랐습니다. 답을 확정할까요?',
+  lockBody: '다음 화면에서 어느 답이 어느 AI였는지 공개됩니다. 공개된 뒤에는 답을 바꿀 수 없으니, 고칠 게 있다면 지금 고치세요.',
+  lockButton: '확정하고 공개 보기',
 
   tallyTitle: '개표',
   tallyHelp: '사람들이 보낸 걸 전부 붙여넣으세요. 대화방 내용을 통째로 넣어도 투표 코드만 읽습니다.',

@@ -14,6 +14,11 @@ export interface VoterState {
   /** Canonical-order choices; null = not answered yet. */
   choices: (Choice | null)[];
   pos: number;
+  /**
+   * Immediate-reveal trials: true once the voter locked the ballot and saw which
+   * answer was which. A locked ballot can no longer be changed, so nobody votes unblinded.
+   */
+  locked?: boolean;
 }
 
 export interface Voter {

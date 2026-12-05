@@ -17,6 +17,7 @@ export function VoteScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
   const current = state.choices[idx] ?? null;
 
   const choose = (choice: Choice) => {
+    if (state.locked) return;
     const choices = state.choices.slice();
     choices[idx] = choice;
     const nextPos = pos + 1;
@@ -76,6 +77,12 @@ export function VoteScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
       </button>
     </article>
   );
+
+  // A locked ballot (answers already revealed) can't be changed.
+  if (state.locked) {
+    navigate('done');
+    return null;
+  }
 
   return (
     <section class="vote" data-testid="screen-vote" data-item-id={item.id}>

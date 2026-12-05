@@ -65,6 +65,36 @@ export function DoneScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
   }, [trial]);
 
   if (!voter.ballot) return null;
+  const editBallot = () => {
+    voter.update({ ...voter.state, pos: 0 });
+    navigate('vote');
+  };
+
+  // Immediate reveal: lock the ballot first. Seeing which answer was which and then
+  // changing votes would make those votes unblinded.
+  if (trial.reveal === 'immediate' && !voter.state.locked) {
+    return (
+      <section class="done" data-testid="screen-done">
+        <div class="card">
+          <h1 class="title">{t.lockTitle}</h1>
+          <p class="lead">{t.lockBody}</p>
+          <div class="actions">
+            <button
+              type="button"
+              class="btn btn-primary btn-lg"
+              data-testid="lock-reveal"
+              onClick={() => voter.update({ ...voter.state, locked: true })}
+            >
+              {t.lockButton}
+            </button>
+            <button type="button" class="btn btn-ghost" data-testid="edit-ballot" onClick={editBallot}>
+              {t.editBallot}
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
   const code = encodeBallot(voter.ballot);
   const text = buildBallotText(t, trial, voter.ballot.choices, code, mapping);
   const picks = mapping ? voter.ballot.choices.map((c, i) => outcome(c, mapping.treatment[i])) : null;
@@ -124,17 +154,11 @@ export function DoneScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
       ) : null}
 
       <div class="actions">
-        <button
-          type="button"
-          class="btn btn-ghost"
-          data-testid="edit-ballot"
-          onClick={() => {
-            voter.update({ ...voter.state, pos: 0 });
-            navigate('vote');
-          }}
-        >
-          {t.editBallot}
-        </button>
+        {trial.reveal !== 'immediate' && (
+          <button type="button" class="btn btn-ghost" data-testid="edit-ballot" onClick={editBallot}>
+            {t.editBallot}
+          </button>
+        )}
         <a class="btn btn-ghost" href="#tally">
           {t.navTally}
         </a>
