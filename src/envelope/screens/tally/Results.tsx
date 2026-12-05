@@ -1,8 +1,5 @@
-import Alert from '@cloudscape-design/components/alert';
-import BarChart from '@cloudscape-design/components/bar-chart';
 import Box from '@cloudscape-design/components/box';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
-import Container from '@cloudscape-design/components/container';
 import CopyToClipboard from '@cloudscape-design/components/copy-to-clipboard';
 import Header from '@cloudscape-design/components/header';
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
@@ -13,6 +10,7 @@ import StatusIndicator, { type StatusIndicatorProps } from '@cloudscape-design/c
 import Table from '@cloudscape-design/components/table';
 import type { BlindingResult, ItemResult, Trial, TrialResult, Verdict, WarningCode } from '../../../core';
 import { MIN_GUESSES } from '../../../core';
+import { Note, Section } from '../../components/Section';
 import { useT } from '../../i18n';
 import { fmtMultiple, pct } from '../../util';
 import {
@@ -66,53 +64,50 @@ export function Results({ trial, counted }: { trial: Trial; counted: Counted }) 
   const P = trial.placebo.label;
 
   return (
-    <SpaceBetween size="l" data-testid="tally-results" data-verdict={r.verdict}>
+    <SpaceBetween size="xl" data-testid="tally-results" data-verdict={r.verdict}>
       <VerdictPanel trial={trial} r={r} head={v.head} sub={v.sub} />
       <Notes r={r} rejected={counted.rejected} duplicates={counted.duplicates} />
       <UsablePanel trial={trial} r={r} />
 
-      <Container header={<Header variant="h2">{t.tally.votesTitle}</Header>}>
+      {/* Top row: the two arms add up to the decisive votes. Bottom row: the rest. */}
+      <Section title={t.tally.votesTitle}>
         <KeyValuePairs
-          columns={4}
+          columns={3}
           items={[
-            { label: t.tally.ballots, value: <Stat testid="stat-ballots" value={r.ballots} /> },
-            { label: t.tally.decisive, value: <Stat testid="stat-decisive" value={r.decisive} /> },
             { label: `💊 ${T}`, value: <Stat testid="stat-treatment" value={r.votes.treatment} /> },
             { label: `🍬 ${P}`, value: <Stat testid="stat-placebo" value={r.votes.placebo} /> },
+            { label: t.tally.decisive, value: <Stat testid="stat-decisive" value={r.decisive} /> },
             { label: `⬜ ${t.tally.bothFine}`, value: <Stat testid="stat-tie" value={r.votes.tie} /> },
             { label: `⬛ ${t.tally.neither}`, value: <Stat testid="stat-neither" value={r.votes.neither} /> },
+            { label: t.tally.ballots, value: <Stat testid="stat-ballots" value={r.ballots} /> },
           ]}
         />
-      </Container>
+      </Section>
 
       <BlindingPanel trial={trial} r={r} />
       <ItemsTable trial={trial} items={r.items} />
 
-      <Container
-        header={
-          <Header
-            variant="h2"
-            description={t.tally.shareHelp}
-            actions={
-              <CopyToClipboard
-                variant="button"
-                copyButtonText={t.tally.copyShare}
-                textToCopy={share}
-                copySuccessText={t.common.copied}
-                copyErrorText={t.common.copyFailed}
-                data-testid="copy-share"
-              />
-            }
-          >
-            {t.tally.shareTitle}
-          </Header>
+      <Section
+        title={t.tally.shareTitle}
+        description={t.tally.shareHelp}
+        actions={
+          <CopyToClipboard
+            variant="button"
+            copyButtonText={t.tally.copyShare}
+            textToCopy={share}
+            copySuccessText={t.common.copied}
+            copyErrorText={t.common.copyFailed}
+            data-testid="copy-share"
+          />
         }
       >
         {/* Wrapped lines rather than a <pre>, so long lines never widen the page on phones. */}
-        <Box variant="p" data-testid="share-text">
-          {share.split('\n').flatMap((line, i) => (i === 0 ? [line] : [<br key={i} />, line]))}
-        </Box>
-      </Container>
+        <div className="sp-wash">
+          <Box variant="p" data-testid="share-text">
+            {share.split('\n').flatMap((line, i) => (i === 0 ? [line] : [<br key={i} />, line]))}
+          </Box>
+        </div>
+      </Section>
     </SpaceBetween>
   );
 }
@@ -129,20 +124,19 @@ function VerdictPanel({ trial, r, head, sub }: { trial: Trial; r: TrialResult; h
   const { t } = useT();
   const eff = effectText(t, r);
   return (
-    <Container
-      header={
-        <Header variant="h2" description={sub}>
-          <span data-testid="verdict">
+    <Section>
+      <SpaceBetween size="l">
+        <SpaceBetween size="xxs">
+          <Box variant="awsui-key-label">{t.tally.verdictTitle}</Box>
+          <Box variant="h1" tagOverride="h2" data-testid="verdict">
             <StatusIndicator type={VERDICT_STATUS[r.verdict]} iconAriaLabel={t.tally.verdictTitle} /> {head}
-          </span>
-        </Header>
-      }
-    >
-      {eff !== null && r.winRate !== null && (
-        <SpaceBetween size="l">
+          </Box>
+          <Box color="text-body-secondary">{sub}</Box>
+        </SpaceBetween>
+        {eff !== null && r.winRate !== null && (
           <KeyValuePairs
             columns={3}
-            minColumnWidth={200}
+            minColumnWidth={180}
             items={[
               {
                 label: t.tally.effect,
@@ -179,47 +173,38 @@ function VerdictPanel({ trial, r, head, sub }: { trial: Trial; r: TrialResult; h
               },
             ]}
           />
-          <WinRateChart trial={trial} winRate={r.winRate} low={r.ci?.low ?? r.winRate} high={r.ci?.high ?? r.winRate} />
-        </SpaceBetween>
-      )}
-    </Container>
+        )}
+        {eff !== null && r.winRate !== null && (
+          <WinRateLine trial={trial} winRate={r.winRate} low={r.ci?.low ?? r.winRate} high={r.ci?.high ?? r.winRate} />
+        )}
+      </SpaceBetween>
+    </Section>
   );
 }
 
 /**
- * The real AI's share of decisive votes as three bars (95% low end, estimate, 95% high end)
- * against a 50% "no difference" line: if the bars straddle the line, voters can't tell.
+ * The real AI's share of decisive votes as a dot on a line from 0% to 100%, with its 95% range as
+ * a band around it and a mark at 50%, where there is no difference. If the band crosses the mark,
+ * voters can't tell the two apart.
  */
-function WinRateChart({ trial, winRate, low, high }: { trial: Trial; winRate: number; low: number; high: number }) {
+function WinRateLine({ trial, winRate, low, high }: { trial: Trial; winRate: number; low: number; high: number }) {
   const { t } = useT();
-  const est = `💊 ${trial.treatment.label}`;
-  const domain = [t.tally.chartLow, est, t.tally.chartHigh];
-  const fmt = (y: number) => `${Math.round(y)}%`;
+  const at = (x: number) => `${Math.min(100, Math.max(0, x * 100)).toFixed(1)}%`;
+  const caption = t.tally.shareOfDecisive(trial.treatment.label, pct(winRate), pct(low), pct(high));
   return (
-    <BarChart
-      ariaLabel={t.tally.chartLabel}
-      series={[
-        {
-          title: t.tally.chartLabel,
-          type: 'bar',
-          valueFormatter: fmt,
-          data: [
-            { x: t.tally.chartLow, y: low * 100 },
-            { x: est, y: winRate * 100 },
-            { x: t.tally.chartHigh, y: high * 100 },
-          ],
-        },
-        { title: t.tally.chartNoDiff, type: 'threshold', y: 50, valueFormatter: fmt },
-      ]}
-      xDomain={domain}
-      yDomain={[0, 100]}
-      xScaleType="categorical"
-      horizontalBars
-      hideFilter
-      height={140}
-      yTickFormatter={(y) => `${y}%`}
-      data-testid="win-rate-chart"
-    />
+    <div className="sp-range" data-testid="win-rate-chart" role="img" aria-label={caption}>
+      <Box variant="awsui-key-label">{caption}</Box>
+      <div className="sp-range-track">
+        <span className="sp-range-band" style={{ left: at(low), width: at(Math.max(0, high - low)) }} />
+        <span className="sp-range-half" />
+        <span className="sp-range-dot" style={{ left: at(winRate) }} />
+      </div>
+      <div className="sp-range-scale">
+        <span>0%</span>
+        <span>{t.tally.chartNoDiff}</span>
+        <span>100%</span>
+      </div>
+    </div>
   );
 }
 
@@ -228,14 +213,16 @@ function Notes({ r, rejected, duplicates }: { r: TrialResult; rejected: number; 
   const codes = r.warnings.filter((w) => !SHOWN_ELSEWHERE.includes(w));
   if (codes.length === 0 && rejected === 0 && duplicates === 0) return null;
   return (
-    <SpaceBetween size="s" data-testid="warnings">
+    <SpaceBetween size="xs" data-testid="warnings">
       {codes.map((w) => (
-        <Alert key={w} type={w === 'unblinded' ? 'error' : w === 'clustered' ? 'info' : 'warning'}>
-          {t.tally.warnings[w]}
-        </Alert>
+        <Note
+          key={w}
+          type={w === 'unblinded' ? 'error' : w === 'clustered' ? 'info' : 'warning'}
+          header={t.tally.warnings[w]}
+        />
       ))}
-      {rejected > 0 && <Alert type="warning">{t.tally.rejected(rejected)}</Alert>}
-      {duplicates > 0 && <Alert type="info">{t.tally.duplicates(duplicates)}</Alert>}
+      {rejected > 0 && <Note type="warning" header={t.tally.rejected(rejected)} />}
+      {duplicates > 0 && <Note type="info" header={t.tally.duplicates(duplicates)} />}
     </SpaceBetween>
   );
 }
@@ -283,27 +270,30 @@ function UsablePanel({ trial, r }: { trial: Trial; r: TrialResult }) {
       <Box variant="awsui-key-label">
         {emoji} {label}
       </Box>
-      {cost !== null && <Box variant="awsui-value-large">{cost}</Box>}
-      <Box color={cost !== null ? 'text-body-secondary' : 'inherit'} variant={cost !== null ? 'small' : 'awsui-value-large'}>
+      {cost !== null && (
+        <Box fontSize="heading-xl" fontWeight="bold">
+          {cost}
+        </Box>
+      )}
+      <Box
+        color={cost !== null ? 'text-body-secondary' : 'inherit'}
+        variant={cost !== null ? 'small' : 'p'}
+        fontSize={cost !== null ? undefined : 'heading-xl'}
+        fontWeight={cost !== null ? undefined : 'bold'}
+      >
         {cost !== null ? t.tally.usableShare(pctRange(usable.low, usable.high)) : pctRange(usable.low, usable.high)}
       </Box>
     </SpaceBetween>
   );
   return (
-    <Container
+    <Section
       data-testid="usable"
-      header={
-        <Header
-          variant="h2"
-          info={<Info>{t.tally.usableHelp}</Info>}
-          description={
-            c && tCost && pCost ? (
-              <span data-testid="cost-per-usable">{t.tally.costPerUsableHeadline(T, tCost, P, pCost)}</span>
-            ) : undefined
-          }
-        >
-          {c ? t.tally.costPerUsableTitle : t.tally.usableTitle}
-        </Header>
+      title={c ? t.tally.costPerUsableTitle : t.tally.usableTitle}
+      info={<Info>{t.tally.usableHelp}</Info>}
+      description={
+        c && tCost && pCost ? (
+          <span data-testid="cost-per-usable">{t.tally.costPerUsableHeadline(T, tCost, P, pCost)}</span>
+        ) : undefined
       }
     >
       <SpaceBetween size="l">
@@ -311,9 +301,9 @@ function UsablePanel({ trial, r }: { trial: Trial; r: TrialResult }) {
           {arm('💊', T, r.usable.treatment, tCost)}
           {arm('🍬', P, r.usable.placebo, pCost)}
         </ColumnLayout>
-        {facts.length > 0 && <KeyValuePairs columns={3} minColumnWidth={200} items={facts} />}
+        {facts.length > 0 && <KeyValuePairs columns={3} minColumnWidth={180} items={facts} />}
       </SpaceBetween>
-    </Container>
+    </Section>
   );
 }
 
@@ -323,14 +313,11 @@ function BlindingPanel({ trial, r }: { trial: Trial; r: TrialResult }) {
   const T = trial.treatment.label;
   const asked = b.named + b.unsure;
   return (
-    <Container
+    <Section
       data-testid="blinding"
       data-status={b.status}
-      header={
-        <Header variant="h2" info={<Info>{t.tally.blindingHelp}</Info>}>
-          {t.tally.blindingTitle}
-        </Header>
-      }
+      title={t.tally.blindingTitle}
+      info={<Info>{t.tally.blindingHelp}</Info>}
     >
       <SpaceBetween size="l">
         <SpaceBetween size="xxs">
@@ -370,23 +357,21 @@ function BlindingPanel({ trial, r }: { trial: Trial; r: TrialResult }) {
           />
         )}
         {r.tells.length > 0 ? (
-          <Alert type="warning" header={t.tally.tellsTitle} data-testid="tells">
-            <SpaceBetween size="xs">
-              <ul>
-                {r.tells.map((tell) => (
-                  <li key={tell.code}>{tellLine(t, trial, tell)}</li>
-                ))}
-              </ul>
-              <Box>{t.tally.tellsHint}</Box>
-            </SpaceBetween>
-          </Alert>
+          <Note type="warning" header={t.tally.tellsTitle} data-testid="tells">
+            <ul>
+              {r.tells.map((tell) => (
+                <li key={tell.code}>{tellLine(t, trial, tell)}</li>
+              ))}
+            </ul>
+            {t.tally.tellsHint}
+          </Note>
         ) : (
           <span data-testid="tells">
             <StatusIndicator type="success">{t.tally.tellsNone}</StatusIndicator>
           </span>
         )}
       </SpaceBetween>
-    </Container>
+    </Section>
   );
 }
 
@@ -404,30 +389,32 @@ function ItemsTable({ trial, items }: { trial: Trial; items: ItemResult[] }) {
     return (
       <Box color="text-status-inactive">
         {t.tally.tooClose}
-        {lean ? ` · ${t.tally.leans(lean)}` : ''}
+        {lean ? `, ${t.tally.leans(lean)}` : ''}
       </Box>
     );
   };
   return (
-    <Table
-      data-testid="items-table"
-      variant="container"
-      wrapLines
-      trackBy="itemId"
-      header={
-        <Header variant="h2" counter={`(${items.length})`}>
-          {t.tally.itemsTitle}
-        </Header>
-      }
-      items={items}
-      columnDefinitions={[
-        { id: 'question', header: t.tally.colQuestion, cell: (it) => it.question, isRowHeader: true, minWidth: 200 },
-        { id: 'treatment', header: <span title={T}>💊</span>, cell: (it) => it.treatment, width: 64 },
-        { id: 'placebo', header: <span title={P}>🍬</span>, cell: (it) => it.placebo, width: 64 },
-        { id: 'tie', header: <span title={t.tally.bothFine}>⬜</span>, cell: (it) => it.tie, width: 64 },
-        { id: 'neither', header: <span title={t.tally.neither}>⬛</span>, cell: (it) => it.neither, width: 64 },
-        { id: 'winner', header: t.tally.colWinner, cell: winnerCell, minWidth: 180 },
-      ]}
-    />
+    <section className="sp-section">
+      <Table
+        data-testid="items-table"
+        variant="embedded"
+        wrapLines
+        trackBy="itemId"
+        header={
+          <Header variant="h2" counter={`(${items.length})`}>
+            {t.tally.itemsTitle}
+          </Header>
+        }
+        items={items}
+        columnDefinitions={[
+          { id: 'question', header: t.tally.colQuestion, cell: (it) => it.question, isRowHeader: true, minWidth: 200 },
+          { id: 'treatment', header: <span title={T}>💊</span>, cell: (it) => it.treatment, width: 64 },
+          { id: 'placebo', header: <span title={P}>🍬</span>, cell: (it) => it.placebo, width: 64 },
+          { id: 'tie', header: <span title={t.tally.bothFine}>⬜</span>, cell: (it) => it.tie, width: 64 },
+          { id: 'neither', header: <span title={t.tally.neither}>⬛</span>, cell: (it) => it.neither, width: 64 },
+          { id: 'winner', header: t.tally.colWinner, cell: winnerCell, minWidth: 180 },
+        ]}
+      />
+    </section>
   );
 }

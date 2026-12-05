@@ -1,11 +1,243 @@
 /*
- * Cloudscape provides all visual styling. Only the few things it has no component for live here.
+ * Cloudscape draws the controls. This file holds the page around them: the line at the top, the
+ * column, the hairlines between sections, and the few pieces Cloudscape has no component for.
+ * The page is always white. There is no dark version.
  */
+:root {
+  --sp-ink: #111111;
+  --sp-dim: #656871;
+  --sp-line: #e4e4e9;
+  --sp-wash: #f6f6f8;
+  --sp-font: 'Open Sans', 'Helvetica Neue', Roboto, Arial, sans-serif;
+}
+html,
+body {
+  margin: 0;
+  background: #ffffff;
+}
 
+/* The line at the top: the logo on the left, the ways around on the right. */
+.sp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+  font-family: var(--sp-font);
+}
+.sp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sp-ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.sp-brand img {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+.sp-nav {
+  display: flex;
+  gap: 20px;
+}
+
+/* One centered column. Two answers side by side need a wider one. */
+.sp-page {
+  box-sizing: border-box;
+  max-width: 808px;
+  margin: 0 auto;
+  padding: 32px 24px 40px;
+}
+.sp-page[data-wide] {
+  max-width: 1088px;
+}
+
+/* Sections are set apart by a hairline and white space, not by boxes. */
+.sp-section {
+  border-top: 1px solid var(--sp-line);
+  padding-top: 24px;
+}
+.sp-foot {
+  border-top: 1px solid var(--sp-line);
+  padding-top: 16px;
+}
+
+/* The two answers: equal columns with a hairline between them, stacked on a phone. */
+.sp-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-top: 1px solid var(--sp-line);
+  border-bottom: 1px solid var(--sp-line);
+}
+.sp-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px 32px 24px 0;
+}
+.sp-answer + .sp-answer {
+  padding: 24px 0 24px 32px;
+  border-left: 1px solid var(--sp-line);
+}
+.sp-answer-foot {
+  margin-top: auto;
+  padding-top: 8px;
+}
+@media (max-width: 720px) {
+  .sp-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-answer,
+  .sp-answer + .sp-answer {
+    padding: 20px 0;
+    border-left: 0;
+  }
+  .sp-answer + .sp-answer {
+    border-top: 1px solid var(--sp-line);
+  }
+}
 /* Long answers wrap instead of widening the page. */
 .answer-body {
   overflow-wrap: anywhere;
 }
 .answer-body pre {
   white-space: pre-wrap;
+}
+
+/* The key that does the same as a button, shown inside the button. */
+.sp-key {
+  display: inline-block;
+  min-width: 8px;
+  margin-left: 8px;
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 15px;
+  text-align: center;
+  vertical-align: 1px;
+  opacity: 0.55;
+}
+
+/* A phone has no keys to show. */
+@media (hover: none) {
+  .sp-key,
+  .sp-keys {
+    display: none;
+  }
+}
+
+/* The question being asked about, quoted. */
+.sp-quote {
+  border-left: 2px solid var(--sp-ink);
+  padding-left: 16px;
+}
+
+/* Text made to be copied: a ballot, a summary. */
+.sp-wash {
+  background: var(--sp-wash);
+  border-radius: 10px;
+  padding: 16px 20px;
+  overflow-wrap: anywhere;
+}
+.sp-wash pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* A note: a status mark, and next to it the point with what follows from it underneath. */
+.sp-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+.sp-note-body {
+  margin-top: 4px;
+  font-family: var(--sp-font);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--sp-dim);
+}
+.sp-note-body ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+/* How far a voter is, drawn on the hairline above the two answers. */
+.sp-progress {
+  height: 2px;
+  background: var(--sp-line);
+}
+.sp-progress span {
+  display: block;
+  height: 100%;
+  background: var(--sp-ink);
+  transition: width 0.2s ease;
+}
+.sp-progress + .sp-pair {
+  border-top: 0;
+}
+
+/* One question of a trial being made. */
+.sp-item {
+  border-top: 1px solid var(--sp-line);
+  padding-top: 20px;
+}
+
+/* The real AI's share of decisive votes on a line from 0% to 100%, with its 95% range. */
+.sp-range {
+  font-family: var(--sp-font);
+  font-size: 12px;
+  color: var(--sp-dim);
+}
+.sp-range-track {
+  position: relative;
+  height: 28px;
+  margin: 8px 0 6px;
+}
+.sp-range-track::before {
+  content: '';
+  position: absolute;
+  inset: 13px 0 auto;
+  height: 2px;
+  background: var(--sp-line);
+}
+.sp-range-band {
+  position: absolute;
+  top: 10px;
+  height: 8px;
+  border-radius: 4px;
+  background: #b4b4bb;
+}
+.sp-range-half {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--sp-dim);
+}
+.sp-range-dot {
+  position: absolute;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  box-sizing: border-box;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--sp-ink);
+}
+.sp-range-scale {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+.sp-range-scale span:last-child {
+  text-align: right;
 }

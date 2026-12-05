@@ -1,6 +1,4 @@
 import Button from '@cloudscape-design/components/button';
-import Container from '@cloudscape-design/components/container';
-import ContentLayout from '@cloudscape-design/components/content-layout';
 import Form from '@cloudscape-design/components/form';
 import FormField from '@cloudscape-design/components/form-field';
 import Header from '@cloudscape-design/components/header';
@@ -86,67 +84,57 @@ export function TallyScreen({ trial, voter }: { trial: Trial; voter: Voter }) {
     error?.field === field ? <span data-testid="tally-error">{error.message}</span> : undefined;
 
   return (
-    <ContentLayout
-      data-testid="screen-tally"
-      header={
+    <div data-testid="screen-tally">
+      <SpaceBetween size="xl">
         <Header variant="h1" description={t.tally.help}>
           {t.tally.title}
         </Header>
-      }
-    >
-      <SpaceBetween size="l">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void count();
           }}
         >
-          <Container>
-            <Form
-              actions={
-                <Button variant="primary" formAction="submit" loading={busy} data-testid="tally-count">
-                  {t.tally.count}
-                </Button>
-              }
-            >
-              <SpaceBetween size="l">
-                <FormField
-                  label={t.tally.ballotsLabel}
-                  description={t.tally.ballotsHint}
-                  errorText={errorFor('ballots')}
-                  stretch
-                >
-                  <Textarea
-                    value={text}
-                    onChange={({ detail }) => setText(detail.value)}
-                    rows={8}
-                    placeholder={t.tally.placeholder}
-                    disableBrowserSpellcheck
-                    nativeTextareaAttributes={{ 'data-testid': 'tally-input' }}
+          <Form
+            actions={
+              <Button variant="primary" formAction="submit" loading={busy} data-testid="tally-count">
+                {t.tally.count}
+              </Button>
+            }
+          >
+            <SpaceBetween size="l">
+              <FormField
+                label={t.tally.ballotsLabel}
+                description={t.tally.ballotsHint}
+                errorText={errorFor('ballots')}
+                stretch
+              >
+                <Textarea
+                  value={text}
+                  onChange={({ detail }) => setText(detail.value)}
+                  rows={8}
+                  placeholder={t.tally.placeholder}
+                  disableBrowserSpellcheck
+                  nativeTextareaAttributes={{ 'data-testid': 'tally-input' }}
+                />
+              </FormField>
+              {needsCode && (
+                <FormField label={t.tally.revealCode} description={t.tally.revealCodeHelp} errorText={errorFor('code')}>
+                  <Input
+                    value={code}
+                    onChange={({ detail }) => setCode(detail.value)}
+                    placeholder="XXXX-XXXX-XXXX"
+                    autoComplete={false}
+                    spellcheck={false}
+                    nativeInputAttributes={{ 'data-testid': 'reveal-code-input' }}
                   />
                 </FormField>
-                {needsCode && (
-                  <FormField
-                    label={`🔒 ${t.tally.revealCode}`}
-                    description={t.tally.revealCodeHelp}
-                    errorText={errorFor('code')}
-                  >
-                    <Input
-                      value={code}
-                      onChange={({ detail }) => setCode(detail.value)}
-                      placeholder="XXXX-XXXX-XXXX"
-                      autoComplete={false}
-                      spellcheck={false}
-                      nativeInputAttributes={{ 'data-testid': 'reveal-code-input' }}
-                    />
-                  </FormField>
-                )}
-              </SpaceBetween>
-            </Form>
-          </Container>
+              )}
+            </SpaceBetween>
+          </Form>
         </form>
         {counted && <Results trial={trial} counted={counted} />}
       </SpaceBetween>
-    </ContentLayout>
+    </div>
   );
 }

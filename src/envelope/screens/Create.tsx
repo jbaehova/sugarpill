@@ -2,8 +2,6 @@ import Alert from '@cloudscape-design/components/alert';
 import Box from '@cloudscape-design/components/box';
 import Button from '@cloudscape-design/components/button';
 import ColumnLayout from '@cloudscape-design/components/column-layout';
-import Container from '@cloudscape-design/components/container';
-import ContentLayout from '@cloudscape-design/components/content-layout';
 import CopyToClipboard from '@cloudscape-design/components/copy-to-clipboard';
 import ExpandableSection from '@cloudscape-design/components/expandable-section';
 import Form from '@cloudscape-design/components/form';
@@ -12,12 +10,13 @@ import Header from '@cloudscape-design/components/header';
 import Input from '@cloudscape-design/components/input';
 import KeyValuePairs from '@cloudscape-design/components/key-value-pairs';
 import Link from '@cloudscape-design/components/link';
+import RadioGroup from '@cloudscape-design/components/radio-group';
 import SpaceBetween from '@cloudscape-design/components/space-between';
 import Textarea from '@cloudscape-design/components/textarea';
-import Tiles from '@cloudscape-design/components/tiles';
 import { useEffect, useMemo, useState } from 'react';
 import { detectTells, injectTrial, sealTrial } from '../../core';
 import type { RevealMode, Tell, Trial, TrialDraft } from '../../core';
+import { Note, Section } from '../components/Section';
 import { useT, type Dict } from '../i18n';
 import { storage } from '../storage';
 import { downloadText, slugify } from '../util';
@@ -246,174 +245,140 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
     );
   }
 
+  const optional = (label: string) => (
+    <span>
+      {label} <i>- {c.optional}</i>
+    </span>
+  );
+  const arm = (
+    name: string,
+    desc: string,
+    label: 'tLabel' | 'pLabel',
+    cost: 'tCost' | 'pCost',
+    costError: string | null,
+    costPlaceholder: string,
+    testid: string,
+  ) => (
+    <SpaceBetween size="m">
+      <Header variant="h3" description={desc}>
+        {name}
+      </Header>
+      <FormField label={c.fLabel}>
+        <Input value={form[label]} data-testid={`${testid}-label`} onChange={({ detail }) => set(label, detail.value)} />
+      </FormField>
+      <FormField label={optional(c.fCost)} constraintText={c.fCostHint} errorText={show(costError)}>
+        <Input
+          value={form[cost]}
+          inputMode="decimal"
+          placeholder={costPlaceholder}
+          data-testid={`${testid}-cost`}
+          onChange={({ detail }) => set(cost, detail.value)}
+        />
+      </FormField>
+    </SpaceBetween>
+  );
+
   return (
-    <ContentLayout
-      header={
-        <Header
-          variant="h1"
-          description={c.intro}
-          actions={
-            canDemo ? (
-              <Link href="?demo#intro" data-testid="try-demo">
-                {c.tryDemo}
-              </Link>
-            ) : undefined
-          }
-        >
-          {c.title}
-        </Header>
-      }
-    >
-      <div data-testid="screen-create">
-        <Form
-          actions={
-            <Button variant="primary" iconName="lock-private" loading={busy} onClick={seal} data-testid="create-seal">
-              {busy ? c.sealing : c.seal}
-            </Button>
-          }
-          errorText={formError ? <span data-testid="create-error">{formError}</span> : undefined}
-        >
-          <SpaceBetween size="l">
-            <Container header={<Header variant="h2" description={c.trialSectionDesc}>{c.trialSection}</Header>}>
-              <FormField label={c.fTitle} errorText={show(errors.title)} stretch>
-                <Input
-                  value={form.title}
-                  placeholder={c.fTitlePh}
-                  data-testid="create-title"
-                  onChange={({ detail }) => set('title', detail.value)}
-                />
-              </FormField>
-            </Container>
+    <div data-testid="screen-create">
+      <Form
+        header={
+          <Header
+            variant="h1"
+            description={c.intro}
+            actions={
+              canDemo ? (
+                <Link variant="primary" href="?demo#intro" data-testid="try-demo">
+                  {c.tryDemo}
+                </Link>
+              ) : undefined
+            }
+          >
+            {c.title}
+          </Header>
+        }
+        actions={
+          <Button variant="primary" iconName="lock-private" loading={busy} onClick={seal} data-testid="create-seal">
+            {busy ? c.sealing : c.seal}
+          </Button>
+        }
+        errorText={formError ? <span data-testid="create-error">{formError}</span> : undefined}
+      >
+        <SpaceBetween size="xl">
+          <Section title={c.trialSection} description={c.trialSectionDesc}>
+            <FormField label={c.fTitle} errorText={show(errors.title)} stretch>
+              <Input
+                value={form.title}
+                placeholder={c.fTitlePh}
+                data-testid="create-title"
+                onChange={({ detail }) => set('title', detail.value)}
+              />
+            </FormField>
+          </Section>
 
-            <Container header={<Header variant="h2" description={c.armsSectionDesc}>{c.armsSection}</Header>}>
-              <ColumnLayout columns={2} variant="text-grid">
-                <SpaceBetween size="m">
-                  <Header variant="h3" description={c.fTreatmentDesc}>
-                    {c.fTreatment}
-                  </Header>
-                  <FormField label={c.fLabel}>
-                    <Input
-                      value={form.tLabel}
-                      data-testid="create-treatment-label"
-                      onChange={({ detail }) => set('tLabel', detail.value)}
-                    />
-                  </FormField>
-                  <FormField
-                    label={
-                      <span>
-                        {c.fCost} <i>- {c.optional}</i>
-                      </span>
-                    }
-                    constraintText={c.fCostHint}
-                    errorText={show(errors.tCost)}
-                  >
-                    <Input
-                      value={form.tCost}
-                      inputMode="decimal"
-                      placeholder="0.04"
-                      data-testid="create-treatment-cost"
-                      onChange={({ detail }) => set('tCost', detail.value)}
-                    />
-                  </FormField>
-                </SpaceBetween>
-                <SpaceBetween size="m">
-                  <Header variant="h3" description={c.fPlaceboDesc}>
-                    {c.fPlacebo}
-                  </Header>
-                  <FormField label={c.fLabel}>
-                    <Input
-                      value={form.pLabel}
-                      data-testid="create-placebo-label"
-                      onChange={({ detail }) => set('pLabel', detail.value)}
-                    />
-                  </FormField>
-                  <FormField
-                    label={
-                      <span>
-                        {c.fCost} <i>- {c.optional}</i>
-                      </span>
-                    }
-                    constraintText={c.fCostHint}
-                    errorText={show(errors.pCost)}
-                  >
-                    <Input
-                      value={form.pCost}
-                      inputMode="decimal"
-                      placeholder="0.0003"
-                      data-testid="create-placebo-cost"
-                      onChange={({ detail }) => set('pCost', detail.value)}
-                    />
-                  </FormField>
-                </SpaceBetween>
-              </ColumnLayout>
-            </Container>
+          <Section title={c.armsSection} description={c.armsSectionDesc}>
+            <ColumnLayout columns={2} variant="text-grid">
+              {arm(c.fTreatment, c.fTreatmentDesc, 'tLabel', 'tCost', errors.tCost, '0.04', 'create-treatment')}
+              {arm(c.fPlacebo, c.fPlaceboDesc, 'pLabel', 'pCost', errors.pCost, '0.0003', 'create-placebo')}
+            </ColumnLayout>
+          </Section>
 
-            <Container header={<Header variant="h2">{c.settingsSection}</Header>}>
-              <SpaceBetween size="l">
-                <ColumnLayout columns={2}>
-                  <FormField label={c.fCurrency}>
-                    <Input
-                      value={form.currency}
-                      data-testid="create-currency"
-                      onChange={({ detail }) => set('currency', detail.value.slice(0, 6))}
-                    />
-                  </FormField>
-                  <FormField
-                    label={
-                      <span>
-                        {c.fPrediction} <i>- {c.optional}</i>
-                      </span>
-                    }
-                    constraintText={c.fPredictionHint(predictionMax)}
-                    errorText={show(errors.prediction)}
-                  >
-                    <Input
-                      type="number"
-                      inputMode="numeric"
-                      value={form.prediction}
-                      data-testid="create-prediction"
-                      onChange={({ detail }) => set('prediction', detail.value)}
-                    />
-                  </FormField>
-                </ColumnLayout>
-                <FormField label={c.fReveal} stretch>
-                  <Tiles
-                    value={form.reveal}
-                    columns={2}
-                    onChange={({ detail }) => set('reveal', detail.value as RevealMode)}
-                    items={[
-                      {
-                        value: 'immediate',
-                        controlId: 'create-reveal-immediate',
-                        label: <span data-testid="create-reveal-immediate">{c.fRevealImmediate}</span>,
-                        description: c.fRevealImmediateDesc,
-                      },
-                      {
-                        value: 'creator',
-                        controlId: 'create-reveal-creator',
-                        label: <span data-testid="create-reveal-creator">{c.fRevealCreator}</span>,
-                        description: c.fRevealCreatorDesc,
-                      },
-                    ]}
+          <Section title={c.settingsSection}>
+            <SpaceBetween size="l">
+              <ColumnLayout columns={2}>
+                <FormField label={c.fCurrency}>
+                  <Input
+                    value={form.currency}
+                    data-testid="create-currency"
+                    onChange={({ detail }) => set('currency', detail.value.slice(0, 6))}
                   />
                 </FormField>
-              </SpaceBetween>
-            </Container>
+                <FormField
+                  label={optional(c.fPrediction)}
+                  constraintText={c.fPredictionHint(predictionMax)}
+                  errorText={show(errors.prediction)}
+                >
+                  <Input
+                    type="number"
+                    inputMode="numeric"
+                    value={form.prediction}
+                    data-testid="create-prediction"
+                    onChange={({ detail }) => set('prediction', detail.value)}
+                  />
+                </FormField>
+              </ColumnLayout>
+              <FormField label={c.fReveal} stretch>
+                <RadioGroup
+                  value={form.reveal}
+                  onChange={({ detail }) => set('reveal', detail.value as RevealMode)}
+                  items={[
+                    {
+                      value: 'immediate',
+                      controlId: 'create-reveal-immediate',
+                      label: <span data-testid="create-reveal-immediate">{c.fRevealImmediate}</span>,
+                      description: c.fRevealImmediateDesc,
+                    },
+                    {
+                      value: 'creator',
+                      controlId: 'create-reveal-creator',
+                      label: <span data-testid="create-reveal-creator">{c.fRevealCreator}</span>,
+                      description: c.fRevealCreatorDesc,
+                    },
+                  ]}
+                />
+              </FormField>
+            </SpaceBetween>
+          </Section>
 
-            <SpaceBetween size="s">
-              <Header variant="h2" counter={`(${filled.length})`} description={c.itemsSectionDesc}>
-                {c.itemsSection}
-              </Header>
+          <Section title={c.itemsSection} counter={`(${filled.length})`} description={c.itemsSectionDesc}>
+            <SpaceBetween size="l">
               <ExpandableSection
-                variant="container"
                 headerText={c.importJson}
-                headerDescription={c.importJsonHelp}
                 expanded={importOpen}
                 onChange={({ detail }) => setImportOpen(detail.expanded)}
                 data-testid="import-toggle"
               >
                 <SpaceBetween size="s">
-                  <FormField stretch errorText={importError ?? undefined}>
+                  <FormField stretch description={c.importJsonHelp} errorText={importError ?? undefined}>
                     <Textarea
                       rows={6}
                       value={importText}
@@ -437,17 +402,14 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
                 const incomplete = submitted && !isEmpty(item) && !isFilled(item);
                 const req = (v: string) => (incomplete && !v.trim() ? c.required : undefined);
                 return (
-                  <Container
-                    key={item.id}
-                    data-testid={`create-item-${i}`}
-                    header={
+                  <div className="sp-item" key={item.id} data-testid={`create-item-${i}`}>
+                    <SpaceBetween size="m">
                       <Header
                         variant="h3"
                         actions={
                           form.items.length > 2 ? (
                             <Button
-                              variant="normal"
-                              iconName="remove"
+                              variant="inline-link"
                               data-testid={`create-item-remove-${i}`}
                               onClick={() => removeItem(item.id)}
                             >
@@ -458,9 +420,6 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
                       >
                         {c.itemHeader(i + 1)}
                       </Header>
-                    }
-                  >
-                    <SpaceBetween size="m">
                       {incomplete && <Alert type="error">{c.needAll}</Alert>}
                       <FormField label={c.fQuestion} errorText={req(item.question)} stretch>
                         <Textarea
@@ -489,7 +448,7 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
                         </FormField>
                       </ColumnLayout>
                     </SpaceBetween>
-                  </Container>
+                  </div>
                 );
               })}
 
@@ -497,24 +456,24 @@ export function CreateScreen({ getBlankTemplate, canDemo }: { getBlankTemplate: 
                 {c.addItem}
               </Button>
             </SpaceBetween>
+          </Section>
 
-            {tells.length > 0 && (
-              <Alert type="warning" header={c.tellsHeader} data-testid="create-tells">
-                <SpaceBetween size="xs">
-                  <Box variant="p">{c.tellsIntro}</Box>
-                  <ul>
-                    {tells.map((tell) => (
-                      <li key={tell.code}>{tellText(t, tell, tName, pName)}</li>
-                    ))}
-                  </ul>
-                  <Box variant="p">{c.tellsHint}</Box>
-                </SpaceBetween>
-              </Alert>
-            )}
-          </SpaceBetween>
-        </Form>
-      </div>
-    </ContentLayout>
+          {tells.length > 0 && (
+            <Alert type="warning" header={c.tellsHeader} data-testid="create-tells">
+              <SpaceBetween size="xs">
+                <Box variant="p">{c.tellsIntro}</Box>
+                <ul>
+                  {tells.map((tell) => (
+                    <li key={tell.code}>{tellText(t, tell, tName, pName)}</li>
+                  ))}
+                </ul>
+                <Box variant="p">{c.tellsHint}</Box>
+              </SpaceBetween>
+            </Alert>
+          )}
+        </SpaceBetween>
+      </Form>
+    </div>
   );
 }
 
@@ -523,88 +482,81 @@ function SealedView({ sealed, onNew }: { sealed: Sealed; onNew: () => void }) {
   const c = t.create;
   const { trial, revealCode, filename, html } = sealed;
   return (
-    <ContentLayout
-      header={
-        <Header variant="h1" description={c.sealedSuccess(filename)}>
-          {c.sealedTitle}: {trial.title}
-        </Header>
-      }
-    >
-      <SpaceBetween size="l" data-testid="screen-sealed">
-        <Container
-          header={
-            <Header
-              variant="h2"
-              actions={
-                <SpaceBetween direction="horizontal" size="xs">
-                  <Button onClick={onNew} data-testid="new-draft">
-                    {c.newDraft}
-                  </Button>
-                  <Button
-                    variant="primary"
-                    iconName="download"
-                    onClick={() => downloadText(filename, html)}
-                    data-testid="download-again"
-                  >
-                    {c.downloadAgain}
-                  </Button>
-                </SpaceBetween>
-              }
+    <SpaceBetween size="xl" data-testid="screen-sealed">
+      <Header
+        variant="h1"
+        description={c.sealedSuccess(filename)}
+        actions={
+          <SpaceBetween direction="horizontal" size="xs">
+            <Button onClick={onNew} data-testid="new-draft">
+              {c.newDraft}
+            </Button>
+            <Button
+              variant="primary"
+              iconName="download"
+              onClick={() => downloadText(filename, html)}
+              data-testid="download-again"
             >
-              {c.sealedSummary}
-            </Header>
-          }
-        >
-          <KeyValuePairs
-            columns={4}
-            items={[
-              {
-                label: c.kvFingerprint,
-                value: (
-                  <Box variant="code" data-testid="sealed-fingerprint">
-                    #{trial.fingerprint.slice(0, 8)}
+              {c.downloadAgain}
+            </Button>
+          </SpaceBetween>
+        }
+      >
+        {c.sealedTitle}: {trial.title}
+      </Header>
+
+      <Section title={c.sealedSummary}>
+        <KeyValuePairs
+          columns={4}
+          items={[
+            {
+              label: c.kvFingerprint,
+              value: (
+                <Box variant="code" data-testid="sealed-fingerprint">
+                  #{trial.fingerprint.slice(0, 8)}
+                </Box>
+              ),
+            },
+            { label: c.kvFile, value: filename },
+            { label: c.kvQuestions, value: String(trial.items.length) },
+            {
+              label: c.kvReveal,
+              value: trial.reveal === 'creator' ? c.revealCreatorShort : c.revealImmediateShort,
+            },
+          ]}
+        />
+      </Section>
+
+      {revealCode && (
+        <Section title={c.sealedRevealCode} description={c.sealedRevealCodeDesc}>
+          <SpaceBetween size="m">
+            <Box fontSize="heading-xl" fontWeight="bold">
+              <CopyToClipboard
+                variant="inline"
+                data-testid="copy-reveal-code"
+                textToCopy={revealCode}
+                textToDisplay={
+                  <Box variant="code" fontSize="heading-xl" display="inline" data-testid="sealed-reveal-code">
+                    {revealCode}
                   </Box>
-                ),
-              },
-              { label: c.kvFile, value: filename },
-              { label: c.kvQuestions, value: String(trial.items.length) },
-              {
-                label: c.kvReveal,
-                value: trial.reveal === 'creator' ? c.revealCreatorShort : c.revealImmediateShort,
-              },
-            ]}
-          />
-        </Container>
+                }
+                copyButtonAriaLabel={t.common.copy}
+                copySuccessText={t.common.copied}
+                copyErrorText={t.common.copyFailed}
+              />
+            </Box>
+            <Alert type="warning" header={c.sealedRevealWarnHeader}>
+              {c.sealedRevealWarn}
+            </Alert>
+          </SpaceBetween>
+        </Section>
+      )}
 
-        {revealCode && (
-          <Container header={<Header variant="h2" description={c.sealedRevealCodeDesc}>{c.sealedRevealCode}</Header>}>
-            <SpaceBetween size="m">
-              <Alert type="warning" header={c.sealedRevealWarnHeader}>
-                {c.sealedRevealWarn}
-              </Alert>
-              <Box fontSize="heading-l" fontWeight="bold">
-                <CopyToClipboard
-                  variant="inline"
-                  data-testid="copy-reveal-code"
-                  textToCopy={revealCode}
-                  textToDisplay={
-                    <Box variant="code" fontSize="heading-l" display="inline" data-testid="sealed-reveal-code">
-                      {revealCode}
-                    </Box>
-                  }
-                  copyButtonAriaLabel={t.common.copy}
-                  copySuccessText={t.common.copied}
-                  copyErrorText={t.common.copyFailed}
-                />
-              </Box>
-            </SpaceBetween>
-          </Container>
-        )}
-
-        <Alert type="info" header={c.sealedNoVoteHeader}>
+      <Section>
+        <Note type="info" header={c.sealedNoVoteHeader}>
           {c.sealedNoVote}
-        </Alert>
-      </SpaceBetween>
-    </ContentLayout>
+        </Note>
+      </Section>
+    </SpaceBetween>
   );
 }
