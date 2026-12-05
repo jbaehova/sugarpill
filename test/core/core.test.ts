@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   emojiLine,
   encodeBallot,
+  exactInterval,
   extractTrial,
   injectTrial,
   newVoterId,
@@ -155,6 +156,22 @@ describe('ballots', () => {
 });
 
 describe('stats', () => {
+  it('exact interval agrees with the sign test at the 5% line', () => {
+    const cp = exactInterval(8, 10);
+    expect(cp.low).toBeCloseTo(0.4439, 3);
+    expect(cp.high).toBeCloseTo(0.9748, 3);
+    expect(exactInterval(0, 10).low).toBe(0);
+    expect(exactInterval(10, 10).high).toBe(1);
+    for (let n = 1; n <= 60; n++) {
+      for (let k = 0; k <= n; k++) {
+        const { low, high } = exactInterval(k, n);
+        const excludesHalf = low > 0.5 || high < 0.5;
+        const p = signTestP(k, n);
+        if (Math.abs(p - 0.05) > 1e-9) expect(excludesHalf, `k=${k} n=${n} p=${p}`).toBe(p < 0.05);
+      }
+    }
+  });
+
   it('matches known Wilson and sign-test values', () => {
     const w = wilson(8, 10);
     expect(w.low).toBeCloseTo(0.4902, 3);

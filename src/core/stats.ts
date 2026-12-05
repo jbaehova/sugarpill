@@ -27,7 +27,8 @@ export function outcomeOf(choice: Choice, treatmentSide: Side): Outcome {
  * Aggregate ballots into results. Ballots whose length differs from the
  * item count are ignored. Verdict: 'not-enough' if decisive < MIN_DECISIVE_VOTES;
  * otherwise 'treatment' if ci.low > 0.5, 'placebo' if ci.high < 0.5, else 'cant-tell'.
- * ci = the wider of Wilson 95% and an item-level cluster bootstrap 95%
+ * ci = the wider of the exact (Clopper-Pearson) 95% interval and an item-level
+ * cluster bootstrap 95%
  * (2000 resamples, RNG seeded from the fingerprint so results are reproducible;
  * bootstrap only when items >= 5 and ballots >= 2).
  */
@@ -70,8 +71,8 @@ export function tally(trial: Trial, mapping: Mapping, ballots: Ballot[]): TrialR
   if (decisive > 0) {
     winRate = votes.treatment / decisive;
     pValue = signTestP(votes.treatment, decisive);
-    const w = wilson(votes.treatment, decisive);
-    ci = { ...w, method: 'wilson' };
+    const w = exactInterval(votes.treatment, decisive);
+    ci = { ...w, method: 'exact' };
     if (n >= 5 && valid.length >= 2) {
       const boot = clusterBootstrap(items, seedFrom(trial.fingerprint));
       if (boot && boot.high - boot.low > w.high - w.low) ci = { ...boot, method: 'cluster-bootstrap' };
@@ -125,11 +126,46 @@ export function wilson(k: number, n: number, z = 1.96): { low: number; high: num
   return { low: Math.max(0, center - half), high: Math.min(1, center + half) };
 }
 
+/**
+ * Exact (Clopper-Pearson) 95% interval for k successes out of n. It excludes 0.5
+ * exactly when the two-sided sign test gives p < 0.05, so verdict and p-value agree.
+ */
+export function exactInterval(k: number, n: number, alpha = 0.05): { low: number; high: number } {
+  if (n <= 0) return { low: 0, high: 1 };
+  const lnFact = logFactorials(n);
+  const lnC = (i: number) => lnFact[n]! - lnFact[i]! - lnFact[n - i]!;
+  // P(X >= k) and P(X <= k) for success probability p.
+  const upperTail = (p: number) => {
+    let sum = 0;
+    for (let i = k; i <= n; i++) sum += Math.exp(lnC(i) + i * Math.log(p) + (n - i) * Math.log1p(-p));
+    return sum;
+  };
+  const lowerTail = (p: number) => {
+    let sum = 0;
+    for (let i = 0; i <= k; i++) sum += Math.exp(lnC(i) + i * Math.log(p) + (n - i) * Math.log1p(-p));
+    return sum;
+  };
+  // Bisection on monotone tails: upperTail rises with p, lowerTail falls with p.
+  const solve = (f: (p: number) => number, rising: boolean) => {
+    let lo = 0;
+    let hi = 1;
+    for (let iter = 0; iter < 60; iter++) {
+      const mid = (lo + hi) / 2;
+      if ((f(mid) < alpha / 2) === rising) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  return {
+    low: k === 0 ? 0 : solve(upperTail, true),
+    high: k === n ? 1 : solve(lowerTail, false),
+  };
+}
+
 /** Two-sided exact binomial (sign) test p-value, p = 0.5. */
 export function signTestP(k: number, n: number): number {
   if (n <= 0) return 1;
-  const lnFact = [0];
-  for (let i = 1; i <= n; i++) lnFact[i] = lnFact[i - 1]! + Math.log(i);
+  const lnFact = logFactorials(n);
   const pmf = (i: number) => Math.exp(lnFact[n]! - lnFact[i]! - lnFact[n - i]! - n * Math.LN2);
   const tail = Math.min(k, n - k);
   let sum = 0;
@@ -155,6 +191,12 @@ function clusterBootstrap(items: ItemResult[], seed: number): { low: number; hig
   rates.sort((a, b) => a - b);
   const at = (q: number) => rates[Math.min(rates.length - 1, Math.max(0, Math.floor(q * (rates.length - 1))))]!;
   return { low: at(0.025), high: at(0.975) };
+}
+
+function logFactorials(n: number): number[] {
+  const out = [0];
+  for (let i = 1; i <= n; i++) out[i] = out[i - 1]! + Math.log(i);
+  return out;
 }
 
 function seedFrom(fingerprint: string): number {

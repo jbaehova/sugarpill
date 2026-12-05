@@ -89,7 +89,7 @@ export function mulberry32(seed: number): () => number {
 /** URL/file-friendly slug; falls back to "trial". */
 export function slugify(text: string, maxLength = 40): string {
   const slug = text
-    .normalize('NFKD')
+    .normalize('NFKC')
     .toLowerCase()
     .replace(/[^\p{Letter}\p{Number}]+/gu, '-')
     .replace(/^-+|-+$/g, '')

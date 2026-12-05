@@ -8,10 +8,10 @@
     "sugarpill": "dist/cli.js"
   },
   "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "types": "dist/types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./dist/types/index.d.ts",
       "import": "./dist/index.js"
     }
   },
@@ -23,12 +23,13 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:envelope && npm run build:cli",
+    "build": "npm run build:envelope && npm run build:cli && npm run build:types",
     "build:envelope": "vite build",
     "build:cli": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test"
+    "e2e": "npm run build && playwright test",
+    "build:types": "tsc6 -p tsconfig.types.json"
   },
   "keywords": [
     "ai",
@@ -48,6 +49,7 @@
     "@preact/preset-vite": "^2.10.6",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.6.11",
+    "@typescript/typescript6": "^6.0.2",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

@@ -130,7 +130,8 @@ export interface ConfidenceInterval {
   /** Bounds on the treatment win rate among decisive votes, 0..1. */
   low: number;
   high: number;
-  method: 'wilson' | 'cluster-bootstrap';
+  /** exact = Clopper-Pearson (agrees with the sign test); cluster-bootstrap = resampling questions. */
+  method: 'exact' | 'cluster-bootstrap';
 }
 
 export type Verdict =
