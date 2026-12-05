@@ -4,6 +4,8 @@
 
 sugarpill은 회사에 도입한 AI와 싸고 아무 설정 없는 범용 모델을 실제 업무 질문으로 눈가림 비교하는 도구입니다. 그 업무를 하는 사람들이 어느 쪽이 쓴 답인지 모르는 채로 실제로 쓸 답을 고릅니다. 다 고른 뒤에 라벨을 공개하고, 쓸 수 있는 답 한 건이 각각 얼마인지 보여줍니다.
 
+**[데모 해 보기](https://jbaehova.github.io/sugarpill/)**: 지어낸 회사의 시험에 투표하고, 눈가림을 확인하고, 정답을 공개한 뒤 샘플 투표 코드로 개표까지 브라우저에서 해 볼 수 있습니다.
+
 [English](README.md)
 
 ## 왜 필요한가
@@ -209,7 +211,8 @@ npx sugarpill judge ci-trial.html --judge openai:<채점-모델> --require treat
 - [docs/method.md](docs/method.md): 무엇을 세는지, 통계 방법, 눈가림 확인, 모델 채점, 공정한 시험을 하는 법
 - [docs/format.md](docs/format.md): 시험 형식, 봉인, 지문, 투표 코드
 - [spec/README.md](spec/README.md): 다른 구현을 위한 테스트 벡터
-- [examples/](examples/): 예시 시험과 API 키가 필요 없는 명령 예시
+- [examples/](examples/): 예시 시험(영어, examples/ko/에 한국어)과 API 키가 필요 없는 명령 예시
+- [데모 사이트](https://jbaehova.github.io/sugarpill/): 이 저장소에서 `npm run site`로 만들고, main에 푸시할 때마다 GitHub Pages로 배포합니다
 
 ## 개발
 

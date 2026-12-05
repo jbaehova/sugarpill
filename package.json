@@ -28,8 +28,9 @@
     "build:cli": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "e2e": "npm run build && playwright test",
+    "e2e": "npm run build && npm run site && playwright test",
     "build:types": "tsc6 -p tsconfig.types.json",
+    "site": "node scripts/build-site.mjs",
     "vectors": "node scripts/gen-vectors.mjs",
     "vectors:check": "node scripts/gen-vectors.mjs --check"
   },

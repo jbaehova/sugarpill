@@ -4,6 +4,8 @@
 
 sugarpill runs a blind test between the AI you deployed and a cheap plain model, using your own real questions. The people who do the work pick the answer they would actually use without knowing which system wrote it. Then the labels come off, and you see what one usable answer from each system costs.
 
+**[Try the demo](https://jbaehova.github.io/sugarpill/)**: vote in a made-up company's trial, check the blind, reveal, and count sample ballots, all in your browser.
+
 [한국어](README.ko.md)
 
 ## Why
@@ -209,7 +211,8 @@ A blind test only means something if voters can't tell which answer is which. su
 - [docs/method.md](docs/method.md): what is counted, the statistics, the blinding check, the model judge, and how to run a fair trial
 - [docs/format.md](docs/format.md): the trial format, sealing, fingerprints, and the ballot code
 - [spec/README.md](spec/README.md): test vectors for other implementations
-- [examples/](examples/): a sample trial and a keyless command arm
+- [examples/](examples/): a sample trial (English, and Korean in examples/ko/) and a keyless command arm
+- [Demo site](https://jbaehova.github.io/sugarpill/): built from this repository by `npm run site` and deployed to GitHub Pages on every push to main
 
 ## Development
 

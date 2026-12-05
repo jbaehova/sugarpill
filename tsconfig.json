@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "test", "e2e", "*.config.ts"]
+  "include": ["src", "site", "test", "e2e", "*.config.ts"]
 }

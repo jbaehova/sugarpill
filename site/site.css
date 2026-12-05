@@ -1,0 +1,14 @@
+/*
+ * Cloudscape provides all visual styling. Only what it has no component for lives here.
+ */
+
+/* The sample chat log is long: scroll it inside its box instead of stretching the page. */
+.chat-log {
+  max-height: 320px;
+  overflow: auto;
+}
+.chat-log pre,
+.command pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
