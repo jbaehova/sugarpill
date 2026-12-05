@@ -322,6 +322,15 @@ import { sealTrial, unsealMapping, parseBallots, tally } from 'sugarpill';
 
 The build also writes `THIRD_PARTY_NOTICES.md`, the licenses of the packages bundled into the envelope. Each envelope carries the same text inside it. CI fails when the committed file is out of date.
 
+### Releasing
+
+GitHub Actions publishes each release to npm ([`release.yml`](.github/workflows/release.yml)). No npm token is involved: npm trusts that workflow through GitHub's OIDC (trusted publishing), and every release from it carries a provenance statement that links the package on npm to the commit it was built from.
+
+1. Set the new version in `package.json` and `package-lock.json` (`npm version patch --no-git-tag-version`) and merge it to main.
+2. Publish a GitHub release whose tag is `v` and that version: `gh release create v0.1.1 --generate-notes`.
+
+The workflow checks that the tag matches `package.json`, runs the tests, builds, verifies the blank envelope, and publishes.
+
 ## License
 
 MIT

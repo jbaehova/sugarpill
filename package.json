@@ -1,6 +1,6 @@
 {
   "name": "sugarpill",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Blind-test your AI against a sugar pill. Does it actually beat a cheap plain model on real questions?",
   "type": "module",
   "license": "MIT",
